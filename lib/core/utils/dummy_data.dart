@@ -1,0 +1,246 @@
+import 'package:danngam_app/shared/models/user.dart';
+import 'package:danngam_app/shared/models/job.dart';
+import 'package:danngam_app/shared/models/equipment.dart';
+import 'package:danngam_app/shared/models/chat_room.dart';
+import 'package:danngam_app/shared/models/message.dart';
+
+class DummyData {
+  static final List<User> users = [
+    User(
+      uid: 'user1',
+      displayName: '김철수',
+      region: '경기 이천시',
+      rating: 4.5,
+      completedJobsAsRequester: 12,
+      completedJobsAsProvider: 5,
+      totalReviews: 17,
+      hasEquipment: true,
+      createdAt: DateTime.now().subtract(const Duration(days: 365)),
+    ),
+    User(
+      uid: 'user2',
+      displayName: '이영수',
+      region: '경기 여주시',
+      rating: 4.8,
+      completedJobsAsRequester: 3,
+      completedJobsAsProvider: 32,
+      totalReviews: 35,
+      hasEquipment: true,
+      createdAt: DateTime.now().subtract(const Duration(days: 730)),
+    ),
+    User(
+      uid: 'user3',
+      displayName: '박민수',
+      region: '경기 안성시',
+      rating: 4.2,
+      completedJobsAsRequester: 8,
+      completedJobsAsProvider: 0,
+      totalReviews: 8,
+      hasEquipment: false,
+      createdAt: DateTime.now().subtract(const Duration(days: 180)),
+    ),
+  ];
+
+  static final List<Equipment> equipment = [
+    Equipment(
+      equipmentId: 'eq1',
+      ownerId: 'user1',
+      type: EquipmentType.tractor,
+      manufacturer: 'TYM',
+      model: 'T2540',
+      year: 2020,
+      createdAt: DateTime.now().subtract(const Duration(days: 300)),
+    ),
+    Equipment(
+      equipmentId: 'eq2',
+      ownerId: 'user2',
+      type: EquipmentType.tractor,
+      manufacturer: 'LS엠트론',
+      model: 'XR50',
+      year: 2019,
+      createdAt: DateTime.now().subtract(const Duration(days: 600)),
+    ),
+    Equipment(
+      equipmentId: 'eq3',
+      ownerId: 'user2',
+      type: EquipmentType.transplanter,
+      manufacturer: '대동',
+      model: 'PF80',
+      year: 2021,
+      createdAt: DateTime.now().subtract(const Duration(days: 400)),
+    ),
+  ];
+
+  static final List<Job> jobs = [
+    Job(
+      jobId: 'job1',
+      requesterId: 'user3',
+      type: '경운 작업',
+      location: JobLocation(
+        latitude: 37.2722,
+        longitude: 127.4353,
+        address: '경기 이천시 신둔면',
+      ),
+      schedule: JobSchedule(
+        startDate: DateTime.now().add(const Duration(days: 3)),
+        endDate: DateTime.now().add(const Duration(days: 5)),
+      ),
+      budget: 500000,
+      description: '논 5,000평 경운 작업 필요합니다. 물 빠짐이 좋지 않아 트랙터 작업 경험 많으신 분 찾습니다.',
+      status: JobStatus.open,
+      interestCount: 3,
+      chatCount: 2,
+      createdAt: DateTime.now().subtract(const Duration(hours: 12)),
+    ),
+    Job(
+      jobId: 'job2',
+      requesterId: 'user1',
+      type: '이앙 작업',
+      location: JobLocation(
+        latitude: 37.2985,
+        longitude: 127.5111,
+        address: '경기 여주시 대신면',
+      ),
+      schedule: JobSchedule(
+        startDate: DateTime.now().add(const Duration(days: 7)),
+        endDate: DateTime.now().add(const Duration(days: 8)),
+      ),
+      budget: 800000,
+      description: '벼 이앙 작업 부탁드립니다. 3,000평 규모입니다.',
+      status: JobStatus.open,
+      interestCount: 5,
+      chatCount: 3,
+      createdAt: DateTime.now().subtract(const Duration(hours: 24)),
+    ),
+    Job(
+      jobId: 'job3',
+      requesterId: 'user3',
+      type: '방제 작업',
+      location: JobLocation(
+        latitude: 37.0078,
+        longitude: 127.2798,
+        address: '경기 안성시 일죽면',
+      ),
+      schedule: JobSchedule(
+        startDate: DateTime.now().add(const Duration(days: 1)),
+        endDate: DateTime.now().add(const Duration(days: 1)),
+      ),
+      budget: 300000,
+      description: '드론 방제 작업 필요합니다. 논 2,000평',
+      status: JobStatus.open,
+      interestCount: 1,
+      chatCount: 1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 6)),
+    ),
+    Job(
+      jobId: 'job4',
+      requesterId: 'user2',
+      type: '수확 작업',
+      location: JobLocation(
+        latitude: 37.1538,
+        longitude: 127.4503,
+        address: '경기 이천시 마장면',
+      ),
+      schedule: JobSchedule(
+        startDate: DateTime.now().add(const Duration(days: 14)),
+        endDate: DateTime.now().add(const Duration(days: 16)),
+      ),
+      budget: 1200000,
+      description: '벼 수확 작업입니다. 콤바인 보유하신 분 연락 주세요. 4,000평 규모',
+      status: JobStatus.open,
+      interestCount: 2,
+      chatCount: 1,
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+    ),
+  ];
+
+  static User getUserById(String uid) {
+    return users.firstWhere((user) => user.uid == uid, orElse: () => users[0]);
+  }
+
+  static List<Equipment> getEquipmentByOwnerId(String ownerId) {
+    return equipment.where((eq) => eq.ownerId == ownerId).toList();
+  }
+
+  static final List<ChatRoom> chatRooms = [
+    ChatRoom(
+      chatRoomId: 'chat1',
+      jobId: 'job1',
+      requesterId: 'user3',
+      providerId: 'user1',
+      quotationSent: true,
+      quotationId: 'quote1',
+      status: ChatRoomStatus.active,
+      expiresAt: DateTime.now().add(const Duration(days: 5)),
+      lastMessageAt: DateTime.now().subtract(const Duration(minutes: 30)),
+      lastMessage: '견적서를 확인해주세요',
+      createdAt: DateTime.now().subtract(const Duration(hours: 10)),
+    ),
+    ChatRoom(
+      chatRoomId: 'chat2',
+      jobId: 'job2',
+      requesterId: 'user1',
+      providerId: 'user2',
+      quotationSent: false,
+      status: ChatRoomStatus.active,
+      expiresAt: DateTime.now().add(const Duration(days: 6)),
+      lastMessageAt: DateTime.now().subtract(const Duration(hours: 2)),
+      lastMessage: '작업 가능합니다. 견적 보내드릴게요',
+      createdAt: DateTime.now().subtract(const Duration(hours: 18)),
+    ),
+    ChatRoom(
+      chatRoomId: 'chat3',
+      jobId: 'job3',
+      requesterId: 'user3',
+      providerId: 'user2',
+      quotationSent: false,
+      status: ChatRoomStatus.active,
+      expiresAt: DateTime.now().add(const Duration(days: 3)),
+      lastMessageAt: DateTime.now().subtract(const Duration(hours: 5)),
+      lastMessage: '드론 방제 경험 많습니다',
+      createdAt: DateTime.now().subtract(const Duration(hours: 5)),
+    ),
+  ];
+
+  static final List<Message> messages = [
+    Message(
+      messageId: 'msg1',
+      chatRoomId: 'chat1',
+      senderId: 'user1',
+      receiverId: 'user3',
+      type: MessageType.text,
+      text: '안녕하세요. 경운 작업 가능합니다.',
+      createdAt: DateTime.now().subtract(const Duration(hours: 10)),
+    ),
+    Message(
+      messageId: 'msg2',
+      chatRoomId: 'chat1',
+      senderId: 'user3',
+      receiverId: 'user1',
+      type: MessageType.text,
+      text: '네 감사합니다. 견적 부탁드립니다',
+      createdAt: DateTime.now().subtract(const Duration(hours: 9)),
+    ),
+    Message(
+      messageId: 'msg3',
+      chatRoomId: 'chat1',
+      senderId: 'user1',
+      receiverId: 'user3',
+      type: MessageType.quotation,
+      quotationId: 'quote1',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
+    ),
+  ];
+
+  static ChatRoom? getChatRoomById(String chatRoomId) {
+    try {
+      return chatRooms.firstWhere((room) => room.chatRoomId == chatRoomId);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static List<Message> getMessagesByChatRoomId(String chatRoomId) {
+    return messages.where((msg) => msg.chatRoomId == chatRoomId).toList();
+  }
+}
