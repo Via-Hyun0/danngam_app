@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:danngam_app/core/constants/random_nick.dart';
 import 'package:danngam_app/core/widgets/root_tab.dart';
 import 'package:danngam_app/features/auth/views/dialogs/region_picker_dialog.dart';
-import 'package:danngam_app/features/auth/views/dialogs/partners_onboarding_dialog.dart';
+import 'package:danngam_app/features/equipment/views/equipment_registration_screen.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -71,9 +71,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       return;
     }
 
-    showDialog(
-      context: context,
-      builder: (context) => const PartnersOnboardingDialog(),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const EquipmentRegistrationScreen(),
+      ),
     );
   }
 

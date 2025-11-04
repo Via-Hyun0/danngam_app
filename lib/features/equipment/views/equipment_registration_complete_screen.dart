@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/widgets/root_tab.dart';
+import 'package:danngam_app/features/auth/views/dialogs/partners_onboarding_dialog.dart';
 
 class EquipmentRegistrationCompleteScreen extends StatelessWidget {
   const EquipmentRegistrationCompleteScreen({super.key});
 
-  void _onStart(BuildContext context) {
+  void _skipPartners(BuildContext context) {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const RootTab()),
     );
+  }
+
+  void _becomePartner(BuildContext context) async {
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (context) => const PartnersOnboardingDialog(),
+    );
+
+    if (agreed == true && context.mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const RootTab()),
+      );
+    }
   }
 
   @override
@@ -49,7 +64,7 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
 
               // 서브타이틀
               Text(
-                '단감 파트너스 활동 준비가 완료되었습니다',
+                '농기계가 등록되었습니다',
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[700],
@@ -58,7 +73,7 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
               ),
               const SizedBox(height: 48),
 
-              // 안내 사항
+              // 파트너스 활동 의사 확인
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -69,7 +84,7 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '파트너스 활동 시작하기',
+                      '단감 파트너스로 활동하시겠습니까?',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -77,31 +92,52 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      '• 홈에서 주변 작업 요청을 확인하세요',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey[800],
-                        height: 1.6,
-                      ),
+                    Row(
+                      children: [
+                        Icon(Icons.calendar_today, size: 20, color: Colors.grey[700]),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '자유로운 스케줄 관리',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[800],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '• 관심 있는 작업에 하트를 눌러 채팅을 시작하세요',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey[800],
-                        height: 1.6,
-                      ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Icon(Icons.attach_money, size: 20, color: Colors.grey[700]),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '장비 활용으로 부수입',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[800],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '• 견적서를 작성하여 전문성을 보여주세요',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey[800],
-                        height: 1.6,
-                      ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Icon(Icons.star, size: 20, color: Colors.grey[700]),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '우수 파트너 혜택 제공',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[800],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -109,13 +145,21 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
 
               const Spacer(),
 
-              // 시작하기 버튼
+              // 버튼들
               ElevatedButton(
-                onPressed: () => _onStart(context),
+                onPressed: () => _becomePartner(context),
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 56),
                 ),
-                child: const Text('시작하기'),
+                child: const Text('파트너스로 활동하기'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => _skipPartners(context),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 56),
+                ),
+                child: const Text('나중에 하기'),
               ),
               const SizedBox(height: 16),
             ],

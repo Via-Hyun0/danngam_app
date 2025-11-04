@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:danngam_app/features/equipment/views/equipment_registration_screen.dart';
 
 class PartnersOnboardingDialog extends StatefulWidget {
   const PartnersOnboardingDialog({super.key});
@@ -27,13 +26,7 @@ class _PartnersOnboardingDialogState extends State<PartnersOnboardingDialog> {
   }
 
   void _onStart() {
-    Navigator.pop(context);
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const EquipmentRegistrationScreen(),
-      ),
-    );
+    Navigator.pop(context, true);
   }
 
   @override
