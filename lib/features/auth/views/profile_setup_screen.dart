@@ -11,19 +11,23 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
-  late String _nickname;
+  late TextEditingController _nicknameController;
   String? _selectedRegion;
 
   @override
   void initState() {
     super.initState();
-    _nickname = generateRandomNickname();
+    _nicknameController = TextEditingController(text: generateRandomNickname());
+  }
+
+  @override
+  void dispose() {
+    _nicknameController.dispose();
+    super.dispose();
   }
 
   void _regenerateNickname() {
-    setState(() {
-      _nickname = generateRandomNickname();
-    });
+    _nicknameController.text = generateRandomNickname();
   }
 
   void _selectRegion() async {
@@ -86,10 +90,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 children: [
                   Expanded(
                     child: TextField(
-                      controller: TextEditingController(text: _nickname),
-                      readOnly: true,
+                      controller: _nicknameController,
+                      maxLength: 15,
                       decoration: const InputDecoration(
                         hintText: '닉네임',
+                        labelText: '닉네임',
                       ),
                     ),
                   ),
