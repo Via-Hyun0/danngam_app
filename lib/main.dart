@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
-import 'package:danngam_app/features/splash/views/splash_screen.dart';
+import 'package:danngam_app/core/router/app_router.dart';
 
 void main() {
   runApp(
@@ -16,11 +16,11 @@ class DanngamApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: '단감',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const SplashScreen(),
+      routerConfig: appRouter,
     );
   }
 }

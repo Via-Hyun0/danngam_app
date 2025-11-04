@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:danngam_app/features/auth/views/profile_setup_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -88,10 +88,7 @@ class _SignupScreenState extends State<SignupScreen> {
     }
 
     // 회원가입 성공 -> 프로필 설정으로 이동
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const ProfileSetupScreen()),
-    );
+    context.go('/profile-setup');
   }
 
   @override

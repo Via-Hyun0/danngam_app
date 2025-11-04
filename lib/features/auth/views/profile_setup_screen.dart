@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/constants/random_nick.dart';
-import 'package:danngam_app/core/widgets/root_tab.dart';
 import 'package:danngam_app/features/auth/views/dialogs/region_picker_dialog.dart';
-import 'package:danngam_app/features/equipment/views/equipment_registration_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -41,48 +40,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       setState(() {
         _selectedRegion = result;
       });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('지역이 선택되었습니다')),
-        );
-      }
     }
   }
 
   void _startAsUser() {
     if (_selectedRegion == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('활동 지역을 선택해주세요')),
-      );
       return;
     }
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const RootTab()),
-    );
+    context.go('/home');
   }
 
   void _startAsPartner() {
     if (_selectedRegion == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('활동 지역을 선택해주세요')),
-      );
       return;
     }
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const EquipmentRegistrationScreen(),
-      ),
-    );
-  }
-
-  void _showProfileImageSnackBar() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('프로필 이미지는 추후 등록 가능합니다')),
-    );
+    context.push('/equipment-registration');
   }
 
   @override
@@ -101,16 +75,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
               // 프로필 이미지
               Center(
-                child: GestureDetector(
-                  onTap: _showProfileImageSnackBar,
-                  child: CircleAvatar(
-                    radius: 60,
-                    backgroundColor: Colors.grey[300],
-                    child: Icon(
-                      Icons.account_circle,
-                      size: 120,
-                      color: Colors.grey[600],
-                    ),
+                child: CircleAvatar(
+                  radius: 60,
+                  backgroundColor: Colors.grey[300],
+                  child: Icon(
+                    Icons.account_circle,
+                    size: 120,
+                    color: Colors.grey[600],
                   ),
                 ),
               ),

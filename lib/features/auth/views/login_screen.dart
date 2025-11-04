@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:danngam_app/features/auth/views/profile_setup_screen.dart';
-import 'package:danngam_app/features/auth/views/signup_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -24,10 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _handleLogin() {
     // 더미로 바로 프로필 설정 화면으로 이동
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const ProfileSetupScreen()),
-    );
+    context.go('/profile-setup');
   }
 
   @override
@@ -130,12 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Center(
                   child: TextButton(
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignupScreen(),
-                        ),
-                      );
+                      context.push('/signup');
                     },
                     child: const Text('회원가입'),
                   ),

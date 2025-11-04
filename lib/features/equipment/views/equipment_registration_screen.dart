@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/shared/models/equipment.dart';
-import 'package:danngam_app/features/equipment/views/equipment_registration_complete_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class EquipmentRegistrationScreen extends StatefulWidget {
   const EquipmentRegistrationScreen({super.key});
@@ -72,12 +72,7 @@ class _EquipmentRegistrationScreenState
       });
     } else if (_currentStep == 2) {
       // 완료
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const EquipmentRegistrationCompleteScreen(),
-        ),
-      );
+      context.go('/equipment-registration-complete');
     }
   }
 
@@ -87,7 +82,7 @@ class _EquipmentRegistrationScreenState
         _currentStep -= 1;
       });
     } else {
-      Navigator.pop(context);
+      context.pop();
     }
   }
 

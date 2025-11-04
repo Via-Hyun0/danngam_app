@@ -3,7 +3,7 @@ import 'package:danngam_app/features/home/views/home_screen.dart';
 import 'package:danngam_app/features/my_jobs/views/my_jobs_screen.dart';
 import 'package:danngam_app/features/chats/views/chats_screen.dart';
 import 'package:danngam_app/features/my/views/my_screen.dart';
-import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class RootTab extends StatefulWidget {
   const RootTab({super.key});
@@ -58,10 +58,7 @@ class _RootTabState extends State<RootTab> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const JobCreateScreen()),
-          );
+          context.push('/job-create');
         },
         child: const Icon(Icons.add),
       ),

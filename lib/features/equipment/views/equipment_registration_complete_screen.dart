@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:danngam_app/core/widgets/root_tab.dart';
 import 'package:danngam_app/features/auth/views/dialogs/partners_onboarding_dialog.dart';
+import 'package:go_router/go_router.dart';
 
 class EquipmentRegistrationCompleteScreen extends StatelessWidget {
   const EquipmentRegistrationCompleteScreen({super.key});
 
   void _skipPartners(BuildContext context) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const RootTab()),
-    );
+    context.go('/home');
   }
 
   void _becomePartner(BuildContext context) async {
@@ -19,10 +16,7 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
     );
 
     if (agreed == true && context.mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const RootTab()),
-      );
+      context.go('/home');
     }
   }
 
