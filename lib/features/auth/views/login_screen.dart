@@ -22,8 +22,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _handleLogin() {
-    // 더미로 바로 프로필 설정 화면으로 이동
-    context.go('/profile-setup');
+    // 더미로 바로 홈 화면으로 이동
+    context.go('/home');
   }
 
   @override
