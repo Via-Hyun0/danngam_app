@@ -1,7 +1,104 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # 단감 (Danngam) 프로젝트 가이드
 
 ## 프로젝트 개요
 농가와 농기계 작업 전문가를 연결하는 양방향 매칭 플랫폼
+
+---
+
+## 개발 환경 및 커맨드
+
+### 앱 실행
+```bash
+# 개발 모드 실행 (디바이스/시뮬레이터)
+flutter run
+
+# 특정 디바이스 지정
+flutter run -d <device-id>
+
+# 디바이스 목록 확인
+flutter devices
+
+# Hot reload: r 키 입력
+# Hot restart: R 키 입력
+```
+
+### 빌드
+```bash
+# Android APK 빌드
+flutter build apk
+
+# iOS 빌드 (macOS에서만)
+flutter build ios
+
+# Release 모드 빌드
+flutter build apk --release
+flutter build ios --release
+```
+
+### 코드 생성
+```bash
+# freezed, json_serializable 코드 생성
+# (현재는 사용 안 하지만 pubspec.yaml에 포함됨)
+flutter pub run build_runner build
+
+# watch 모드 (파일 변경 시 자동 생성)
+flutter pub run build_runner watch
+
+# 기존 생성 파일 삭제 후 재생성
+flutter pub run build_runner build --delete-conflicting-outputs
+```
+
+### Lint & 분석
+```bash
+# 코드 분석 (analysis_options.yaml 기준)
+flutter analyze
+
+# 포맷팅
+flutter format lib/
+
+# 특정 파일 포맷팅
+flutter format lib/main.dart
+```
+
+### 테스트
+```bash
+# 모든 테스트 실행
+flutter test
+
+# 특정 테스트 파일 실행
+flutter test test/widget_test.dart
+
+# 통합 테스트
+flutter test integration_test/
+```
+
+### 패키지 관리
+```bash
+# 의존성 설치
+flutter pub get
+
+# 의존성 업데이트
+flutter pub upgrade
+
+# pub cache 정리
+flutter pub cache repair
+```
+
+### Firebase 설정
+- **중요**: 현재 Firebase는 pubspec.yaml에 추가되어 있으나 초기화 코드는 아직 없음
+- Firebase 프로젝트 생성 후 다음 명령으로 설정:
+```bash
+# FlutterFire CLI 설치
+dart pub global activate flutterfire_cli
+
+# Firebase 프로젝트 설정
+flutterfire configure
+```
+- 생성되는 `lib/firebase_options.dart` 파일을 `main.dart`에서 import 후 초기화 필요
 
 ---
 
@@ -18,6 +115,7 @@
 lib/
 ├── core/                       # 전역 리소스
 │   ├── theme/                  # 테마 설정 (Grayscale)
+│   ├── router/                 # 라우팅 설정 (go_router의 app_router.dart)
 │   ├── constants/              # 정적 데이터 (지역 목록, 닉네임 등)
 │   ├── utils/                  # 유틸리티 함수 (헬퍼 함수, 변환 함수 등)
 │   └── widgets/                # 전역 위젯 (root_tab 등)
@@ -29,16 +127,18 @@ lib/
 │       │   ├── dialogs/        # 다이얼로그 서브폴더
 │       │   │   └── *_dialog.dart
 │       │   └── *_bottom_sheet.dart
-│       ├── components/         # 재사용 컴포넌트
+│       ├── components/         # 재사용 컴포넌트 (선택사항)
 │       │   └── *_widget.dart
 │       ├── view_models/        # 비즈니스 로직 (Riverpod)
 │       └── models/             # Feature 전용 모델
 │
-├── shared/                     # 공유 리소스
-│   └── models/                 # 전역 데이터 모델 (User, Job, Equipment 등)
-│
-└── routes/                     # 라우팅 설정 (go_router)
+└── shared/                     # 공유 리소스
+    └── models/                 # 전역 데이터 모델 (User, Job, Equipment 등)
 ```
+
+**참고**:
+- 라우팅은 `lib/core/router/app_router.dart`에서 go_router로 관리
+- `lib/routes/` 폴더는 비어있음 (레거시)
 
 ### constants/ vs utils/ 구분
 
@@ -160,6 +260,53 @@ class HomeScreen extends ConsumerWidget {
 
 ---
 
+## 라우팅 (go_router)
+
+### 라우터 설정
+- **위치**: `lib/core/router/app_router.dart`
+- **패키지**: `go_router` ^14.6.2
+- **초기 경로**: `/` (스플래시 화면)
+
+### 라우트 추가 방법
+```dart
+// lib/core/router/app_router.dart에 추가
+GoRoute(
+  path: '/feature-name',
+  name: 'feature-name',
+  builder: (context, state) => const FeatureScreen(),
+),
+```
+
+### 네비게이션 사용
+```dart
+// Named route로 이동
+context.goNamed('home');
+
+// Path로 이동
+context.go('/login');
+
+// Push (스택에 추가)
+context.pushNamed('job-create');
+
+// Pop (뒤로 가기)
+context.pop();
+
+// 파라미터 전달
+context.pushNamed('job-detail', pathParameters: {'id': jobId});
+```
+
+### 현재 등록된 주요 라우트
+- `/` - 스플래시 (자동 로그인 체크)
+- `/login` - 로그인
+- `/signup` - 회원가입
+- `/profile-setup` - 프로필 설정
+- `/home` - 메인 화면 (RootTab - 4개 탭)
+- `/job-create` - 작업 등록
+- `/equipment-registration` - 장비 등록
+- `/equipment-registration-complete` - 장비 등록 완료
+
+---
+
 ## 코드 스타일
 
 | 항목 | 규칙 | 예시 |
@@ -243,4 +390,20 @@ lib/shared/models/
 
 ---
 
-**Last Updated**: 2025-11-04
+## 현재 구현된 Features
+
+### 완성된 기능
+- **Auth**: 스플래시, 로그인, 회원가입, 프로필 설정
+- **Home**: 작업 찾기 (지도/리스트 토글, 필터)
+- **My Jobs**: 내 작업 관리 (등록/관심 표시)
+- **Chats**: 채팅 목록
+- **My**: 마이페이지 (프로필, 평판, 장비)
+- **Job Create**: 작업 등록 (5단계)
+- **Equipment**: 장비 등록
+
+### 구현 예정 (PRD 참조)
+- Job Detail, Chat Detail, User Profile, Work Progress, Review
+
+---
+
+**Last Updated**: 2025-11-04 (Claude Code init 시 개발 커맨드 추가, 라우팅 섹션 추가, 폴더 구조 수정)

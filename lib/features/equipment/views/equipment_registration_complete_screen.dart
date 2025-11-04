@@ -1,23 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:danngam_app/features/auth/views/dialogs/partners_onboarding_dialog.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class EquipmentRegistrationCompleteScreen extends StatelessWidget {
+class EquipmentRegistrationCompleteScreen extends StatefulWidget {
   const EquipmentRegistrationCompleteScreen({super.key});
+
+  @override
+  State<EquipmentRegistrationCompleteScreen> createState() =>
+      _EquipmentRegistrationCompleteScreenState();
+}
+
+class _EquipmentRegistrationCompleteScreenState
+    extends State<EquipmentRegistrationCompleteScreen> {
+  bool _agreedToTerms = false;
+
+  Future<void> _openTermsUrl() async {
+    final url = Uri.parse('https://notion.so/danngam-partners-terms');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('링크를 열 수 없습니다')),
+        );
+      }
+    }
+  }
 
   void _skipPartners(BuildContext context) {
     context.go('/home');
   }
 
-  void _becomePartner(BuildContext context) async {
-    final agreed = await showDialog<bool>(
-      context: context,
-      builder: (context) => const PartnersOnboardingDialog(),
-    );
-
-    if (agreed == true && context.mounted) {
-      context.go('/home');
-    }
+  void _becomePartner(BuildContext context) {
+    if (!_agreedToTerms) return;
+    context.go('/home');
   }
 
   @override
@@ -88,11 +104,12 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        Icon(Icons.calendar_today, size: 20, color: Colors.grey[700]),
+                        Icon(Icons.calendar_today,
+                            size: 20, color: Colors.grey[700]),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            '자유로운 스케줄 관리',
+                            '원하는 시간에 작업 가능',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.grey[800],
@@ -104,7 +121,8 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Icon(Icons.attach_money, size: 20, color: Colors.grey[700]),
+                        Icon(Icons.attach_money,
+                            size: 20, color: Colors.grey[700]),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -136,12 +154,36 @@ class EquipmentRegistrationCompleteScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 16),
+
+              // 약관 동의 체크박스 (인라인)
+              CheckboxListTile(
+                value: _agreedToTerms,
+                onChanged: (value) {
+                  setState(() {
+                    _agreedToTerms = value ?? false;
+                  });
+                },
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: GestureDetector(
+                  onTap: _openTermsUrl,
+                  child: Text(
+                    '파트너스 약관에 동의합니다',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[800],
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ),
 
               const Spacer(),
 
               // 버튼들
               ElevatedButton(
-                onPressed: () => _becomePartner(context),
+                onPressed: _agreedToTerms ? () => _becomePartner(context) : null,
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 56),
                 ),

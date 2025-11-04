@@ -1,3 +1,4 @@
+import 'package:danngam_app/core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/constants/random_nick.dart';
 import 'package:danngam_app/features/auth/views/dialogs/region_picker_dialog.dart';
@@ -43,8 +44,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     }
   }
 
+  void _showRegionRequiredSnackBar() {
+    // 기존 스낵바 제거 후 새로 표시 (중복 방지)
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('활동 지역을 선택해주세요'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
   void _startAsUser() {
     if (_selectedRegion == null) {
+      _showRegionRequiredSnackBar();
       return;
     }
 
@@ -53,6 +66,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   void _startAsPartner() {
     if (_selectedRegion == null) {
+      _showRegionRequiredSnackBar();
       return;
     }
 
