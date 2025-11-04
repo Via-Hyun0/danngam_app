@@ -5,6 +5,7 @@ import 'package:danngam_app/features/auth/views/signup_screen.dart';
 import 'package:danngam_app/features/auth/views/profile_setup_screen.dart';
 import 'package:danngam_app/core/widgets/root_tab.dart';
 import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
+import 'package:danngam_app/features/job_detail/views/job_detail_screen.dart';
 import 'package:danngam_app/features/equipment/views/equipment_registration_screen.dart';
 import 'package:danngam_app/features/equipment/views/equipment_registration_complete_screen.dart';
 import 'package:danngam_app/features/chats/views/chat_room_screen.dart';
@@ -48,6 +49,14 @@ final GoRouter appRouter = GoRouter(
       path: '/job-create',
       name: 'job-create',
       builder: (context, state) => const JobCreateScreen(),
+    ),
+    GoRoute(
+      path: '/job/:jobId',
+      name: 'job-detail',
+      builder: (context, state) {
+        final jobId = state.pathParameters['jobId']!;
+        return JobDetailScreen(jobId: jobId);
+      },
     ),
 
     // Equipment
