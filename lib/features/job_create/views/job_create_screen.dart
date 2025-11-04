@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/shared/models/job.dart';
+import 'package:danngam_app/shared/models/crop.dart';
+import 'package:danngam_app/core/constants/crops.dart';
 
 class JobCreateScreen extends StatefulWidget {
   const JobCreateScreen({super.key});
@@ -12,6 +14,8 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
   int _currentStep = 0;
 
   // Form data
+  Crop? _selectedCrop; // 선택된 작물
+  FieldType? _fieldType; // 경작지 유형 (작물 선택 시 자동 설정)
   String? _selectedJobType;
   String? _selectedLocation;
   DateTime? _startDate;
@@ -24,8 +28,6 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
   PaymentType _paymentType = PaymentType.daily;
   List<String> _requirements = []; // 필수 요청사항
   final TextEditingController _requirementController = TextEditingController();
-
-  final List<String> _jobTypes = ['경운 작업', '이앙 작업', '방제 작업', '수확 작업', '기타'];
 
   @override
   void dispose() {
@@ -46,7 +48,7 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
       body: Stepper(
         currentStep: _currentStep,
         onStepContinue: () {
-          if (_currentStep < 4) {
+          if (_currentStep < 5) {
             setState(() => _currentStep++);
           } else {
             _submitJob();
@@ -67,7 +69,7 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: details.onStepContinue,
-                    child: Text(_currentStep == 4 ? '등록하기' : '다음'),
+                    child: Text(_currentStep == 5 ? '등록하기' : '다음'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -83,33 +85,39 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
         },
         steps: [
           Step(
-            title: const Text('작업 유형'),
+            title: const Text('작물 선택'),
             isActive: _currentStep >= 0,
             state: _currentStep > 0 ? StepState.complete : StepState.indexed,
+            content: _buildStep0(),
+          ),
+          Step(
+            title: const Text('작업 유형'),
+            isActive: _currentStep >= 1,
+            state: _currentStep > 1 ? StepState.complete : StepState.indexed,
             content: _buildStep1(),
           ),
           Step(
             title: const Text('위치'),
-            isActive: _currentStep >= 1,
-            state: _currentStep > 1 ? StepState.complete : StepState.indexed,
+            isActive: _currentStep >= 2,
+            state: _currentStep > 2 ? StepState.complete : StepState.indexed,
             content: _buildStep2(),
           ),
           Step(
             title: const Text('일정'),
-            isActive: _currentStep >= 2,
-            state: _currentStep > 2 ? StepState.complete : StepState.indexed,
+            isActive: _currentStep >= 3,
+            state: _currentStep > 3 ? StepState.complete : StepState.indexed,
             content: _buildStep3(),
           ),
           Step(
             title: const Text('작업 조건'),
-            isActive: _currentStep >= 3,
-            state: _currentStep > 3 ? StepState.complete : StepState.indexed,
+            isActive: _currentStep >= 4,
+            state: _currentStep > 4 ? StepState.complete : StepState.indexed,
             content: _buildStep4(),
           ),
           Step(
             title: const Text('희망 금액'),
-            isActive: _currentStep >= 4,
-            state: _currentStep > 4 ? StepState.complete : StepState.indexed,
+            isActive: _currentStep >= 5,
+            state: _currentStep > 5 ? StepState.complete : StepState.indexed,
             content: _buildStep5(),
           ),
         ],
@@ -117,14 +125,188 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
     );
   }
 
+  Widget _buildStep0() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '어떤 작물을 재배하시나요?',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 24),
+        // 식량작물
+        _buildCropCategoryButton(
+          CropCategory.grain,
+          Icons.grass,
+        ),
+        const SizedBox(height: 12),
+        // 채소류
+        _buildCropCategoryButton(
+          CropCategory.vegetable,
+          Icons.eco,
+        ),
+        const SizedBox(height: 12),
+        // 과실류
+        _buildCropCategoryButton(
+          CropCategory.fruit,
+          Icons.park,
+        ),
+        if (_selectedCrop != null) ...[
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.grey[700], size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  '선택된 작물: ${_selectedCrop!.name} (${_selectedCrop!.fieldType.displayName})',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[900],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCropCategoryButton(CropCategory category, IconData icon) {
+    return OutlinedButton(
+      onPressed: () => _showCropSelectionBottomSheet(category),
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.all(16),
+        alignment: Alignment.centerLeft,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 32, color: Colors.grey[700]),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  category.displayName,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey[900],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  category.description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[600]),
+        ],
+      ),
+    );
+  }
+
+  void _showCropSelectionBottomSheet(CropCategory category) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        final crops = Crops.getByCategory(category);
+        return Container(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${category.displayName} 선택',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: crops.map((crop) {
+                    return RadioListTile<String>(
+                      value: crop.id,
+                      groupValue: _selectedCrop?.id,
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedCrop = crop;
+                          _fieldType = crop.fieldType;
+                          // 작업 유형 초기화 (경작지 변경 시)
+                          _selectedJobType = null;
+                        });
+                        Navigator.pop(context);
+                      },
+                      title: Text(crop.name),
+                      subtitle: Text('(${crop.fieldType.displayName})'),
+                      contentPadding: EdgeInsets.zero,
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildStep1() {
+    // 작물이 선택되지 않았다면 안내 메시지
+    if (_selectedCrop == null || _fieldType == null) {
+      return const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('작물을 먼저 선택해주세요'),
+        ],
+      );
+    }
+
+    final tasks = TasksByFieldType.getTasksForFieldType(_fieldType!);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('어떤 작업이 필요하신가요?'),
+        const SizedBox(height: 8),
+        // 선택된 작물 표시
+        Chip(
+          avatar: Icon(Icons.agriculture, size: 18, color: Colors.grey[700]),
+          label: Text('${_selectedCrop!.name} (${_fieldType!.displayName})'),
+          backgroundColor: Colors.grey[200],
+        ),
         const SizedBox(height: 16),
-        ...List.generate(_jobTypes.length, (index) {
-          final type = _jobTypes[index];
+        ...List.generate(tasks.length, (index) {
+          final type = tasks[index];
           return RadioListTile<String>(
             title: Text(type),
             value: type,
@@ -405,6 +587,10 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
               ),
               const SizedBox(height: 16),
               Divider(color: Colors.grey[300]),
+              const SizedBox(height: 12),
+              _buildInfoRow('작물', _selectedCrop?.name ?? '-'),
+              const SizedBox(height: 12),
+              _buildInfoRow('경작지', _fieldType?.displayName ?? '-'),
               const SizedBox(height: 12),
               _buildInfoRow('작업 유형', _selectedJobType ?? '-'),
               const SizedBox(height: 12),

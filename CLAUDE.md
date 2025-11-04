@@ -347,14 +347,24 @@ lib/shared/models/
 - `startTime`, `endTime` (String?) - 작업 시작/종료 시간 (예: "09:00", "18:00")
 
 **Job**:
-- 기본: `jobId`, `requesterId`, `type`, `location`, `schedule`
-- **금액**: `budget` (int), `paymentType` (시급/일급) ⭐ 신규
-- **작업 정보**: `description` (String), `area` (double? - 평수) ⭐ 신규, `requirements` (List<String> - 필수 요청사항) ⭐ 신규
+- 기본: `jobId`, `requesterId`
+- **작물 정보**: `cropId` (String), `cropName` (String), `fieldType` (FieldType - 논/밭/과수) ⭐ 신규
+- 작업: `type`, `location`, `schedule`
+- **금액**: `budget` (int), `paymentType` (시급/일급)
+- **작업 정보**: `description` (String), `area` (double? - 평수), `requirements` (List<String> - 필수 요청사항)
 - 상태: `status`, `confirmedProviderId`, `agreedAmount`
 - 진행: `startedAt`, `completedAt`
 - 통계: `interestCount`, `chatCount`
 
-**신규 필드 (2025-11-04 추가)**:
+**작물 관련 모델 (2025-11-04 추가)**:
+- `CropCategory` enum: 식량작물, 채소류, 과실류
+- `FieldType` enum: 논(paddy), 밭(field), 과수원(orchard)
+- `Crop` class: id, name, category, fieldType
+- **20개 작물 등록**: 식량작물 5개 / 채소류 10개 / 과실류 5개
+- **경작지별 작업**: 논 5개 / 밭 7개 / 과수원 5개
+
+**신규 필드 (2025-11-04)**:
+- `cropId`, `cropName`, `fieldType` - 작물 선택 시 자동 설정
 - `area` (double?) - 작업 평수 (예: 5000.0)
 - `requirements` (List<String>) - 필수 요청사항 태그 (예: ["친환경 방제", "당일 작업"])
 - `paymentType` (PaymentType) - 시급/일급 구분
@@ -386,12 +396,13 @@ lib/shared/models/
 2. `my_jobs_screen` - 내 작업 (등록한 작업 / 관심 표시한 작업)
 3. `chats_screen` - 채팅 목록
 4. `my_screen` - MY 페이지 (프로필, 평판, 장비)
-5. `job_create_screen` - 작업 등록 (5단계 Stepper)
-   - Step 1: 작업 유형 선택
-   - Step 2: 위치 + 일정 (날짜 + **시간**) ⭐ 시간 선택 추가
-   - Step 3: 작업 조건 (**평수**, **필수 요청사항 태그**, 설명) ⭐ 평수/태그 추가
-   - Step 4: 희망 금액 (**시급/일급** 선택) ⭐ 지급 유형 추가
-   - Step 5: 입력 정보 확인 (확대된 요약 카드)
+5. `job_create_screen` - 작업 등록 (6단계 Stepper)
+   - Step 0: **작물 선택** (식량작물/채소류/과실류 → 세부 작물 선택, 경작지 자동 결정) ⭐ 신규
+   - Step 1: 작업 유형 (선택된 경작지에 따라 동적 필터링)
+   - Step 2: 위치
+   - Step 3: 일정 (날짜 + 시간)
+   - Step 4: 작업 조건 (평수, 필수 요청사항 태그, 설명)
+   - Step 5: 희망 금액 (시급/일급 선택) + 입력 정보 확인
 
 ### 남은 주요 화면
 - Auth: 스플래시, 로그인, 프로필 설정
@@ -427,7 +438,7 @@ lib/shared/models/
 - **My Jobs**: 내 작업 관리 (등록/관심 표시)
 - **Chats**: 채팅 목록
 - **My**: 마이페이지 (프로필, 평판, 장비)
-- **Job Create**: 작업 등록 (5단계)
+- **Job Create**: 작업 등록 (6단계 - 작물 선택 추가)
 - **Equipment**: 장비 등록
 
 ### 구현 예정 (PRD 참조)
@@ -435,4 +446,4 @@ lib/shared/models/
 
 ---
 
-**Last Updated**: 2025-11-04 (Job 모델 확장: 시간/평수/요청사항/지급유형 필드 추가, job_create_screen 5개 필드 개선)
+**Last Updated**: 2025-11-04 (작물 관리 시스템 추가: Crop 모델, 20개 작물 데이터, Job 모델에 작물 필드 추가, job_create_screen 6단계로 확장 - 작물 선택 Step 0 신규 추가, 경작지별 작업 동적 필터링)

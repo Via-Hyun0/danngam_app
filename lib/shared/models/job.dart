@@ -1,3 +1,5 @@
+import 'package:danngam_app/shared/models/crop.dart';
+
 enum JobStatus {
   open,
   matched,
@@ -40,6 +42,12 @@ class JobSchedule {
 class Job {
   final String jobId;
   final String requesterId;
+
+  // 작물 정보
+  final String cropId;
+  final String cropName;
+  final FieldType fieldType;
+
   final String type;
   final JobLocation location;
   final JobSchedule schedule;
@@ -69,6 +77,9 @@ class Job {
   Job({
     required this.jobId,
     required this.requesterId,
+    required this.cropId,
+    required this.cropName,
+    required this.fieldType,
     required this.type,
     required this.location,
     required this.schedule,
