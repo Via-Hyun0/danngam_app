@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
-import 'package:danngam_app/features/auth/views/splash_screen.dart';
+import 'package:danngam_app/features/splash/views/splash_screen.dart';
 
 void main() {
   runApp(
