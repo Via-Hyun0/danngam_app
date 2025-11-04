@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class JobCreateView extends StatefulWidget {
-  const JobCreateView({super.key});
+class JobCreateScreen extends StatefulWidget {
+  const JobCreateScreen({super.key});
 
   @override
-  State<JobCreateView> createState() => _JobCreateViewState();
+  State<JobCreateScreen> createState() => _JobCreateScreenState();
 }
 
-class _JobCreateViewState extends State<JobCreateView> {
+class _JobCreateScreenState extends State<JobCreateScreen> {
   int _currentStep = 0;
 
   // Form data

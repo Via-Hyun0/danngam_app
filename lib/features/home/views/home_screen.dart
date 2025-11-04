@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
-import 'package:danngam_app/features/home/views/widgets/job_card.dart';
+import 'package:danngam_app/features/home/components/job_card_widget.dart';
 
 enum HomeViewType { map, list }
 
-class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
   @override
-  State<HomeView> createState() => _HomeViewState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeViewState extends State<HomeView> {
+class _HomeScreenState extends State<HomeScreen> {
   HomeViewType _viewType = HomeViewType.list;
 
   @override

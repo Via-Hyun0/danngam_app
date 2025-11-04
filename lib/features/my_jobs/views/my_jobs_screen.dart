@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
-import 'package:danngam_app/features/home/views/widgets/job_card.dart';
+import 'package:danngam_app/features/home/components/job_card_widget.dart';
 
-class MyJobsView extends StatelessWidget {
-  const MyJobsView({super.key});
+class MyJobsScreen extends StatelessWidget {
+  const MyJobsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

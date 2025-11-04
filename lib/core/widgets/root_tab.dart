@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:danngam_app/features/home/views/home_view.dart';
-import 'package:danngam_app/features/my_jobs/views/my_jobs_view.dart';
-import 'package:danngam_app/features/chats/views/chats_view.dart';
-import 'package:danngam_app/features/my/views/my_view.dart';
-import 'package:danngam_app/features/job_create/views/job_create_view.dart';
+import 'package:danngam_app/features/home/views/home_screen.dart';
+import 'package:danngam_app/features/my_jobs/views/my_jobs_screen.dart';
+import 'package:danngam_app/features/chats/views/chats_screen.dart';
+import 'package:danngam_app/features/my/views/my_screen.dart';
+import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
 
-class MainScaffold extends StatefulWidget {
-  const MainScaffold({super.key});
+class RootTab extends StatefulWidget {
+  const RootTab({super.key});
 
   @override
-  State<MainScaffold> createState() => _MainScaffoldState();
+  State<RootTab> createState() => _RootTabState();
 }
 
-class _MainScaffoldState extends State<MainScaffold> {
+class _RootTabState extends State<RootTab> {
   int _currentIndex = 0;
 
   final List<Widget> _pages = const [
-    HomeView(),
-    MyJobsView(),
-    ChatsView(),
-    MyView(),
+    HomeScreen(),
+    MyJobsScreen(),
+    ChatsScreen(),
+    MyScreen(),
   ];
 
   @override
@@ -60,7 +60,7 @@ class _MainScaffoldState extends State<MainScaffold> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const JobCreateView()),
+            MaterialPageRoute(builder: (context) => const JobCreateScreen()),
           );
         },
         child: const Icon(Icons.add),

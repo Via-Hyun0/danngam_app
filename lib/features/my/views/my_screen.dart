@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 
-class MyView extends StatelessWidget {
-  const MyView({super.key});
+class MyScreen extends StatelessWidget {
+  const MyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
-import 'package:danngam_app/core/widgets/main_scaffold.dart';
+import 'package:danngam_app/core/widgets/root_tab.dart';
 
 void main() {
-  runApp(const DanngamApp());
+  runApp(
+    const ProviderScope(
+      child: DanngamApp(),
+    ),
+  );
 }
 
 class DanngamApp extends StatelessWidget {
@@ -15,7 +20,7 @@ class DanngamApp extends StatelessWidget {
       title: '단감',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const MainScaffold(),
+      home: const RootTab(),
     );
   }
 }

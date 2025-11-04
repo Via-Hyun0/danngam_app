@@ -3,8 +3,8 @@ import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:intl/intl.dart';
 
-class ChatsView extends StatelessWidget {
-  const ChatsView({super.key});
+class ChatsScreen extends StatelessWidget {
+  const ChatsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
