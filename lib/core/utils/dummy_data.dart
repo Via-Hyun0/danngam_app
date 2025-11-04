@@ -1,5 +1,6 @@
 import 'package:danngam_app/shared/models/user.dart';
 import 'package:danngam_app/shared/models/job.dart';
+import 'package:danngam_app/shared/models/crop.dart';
 import 'package:danngam_app/shared/models/equipment.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
@@ -76,7 +77,10 @@ class DummyData {
     Job(
       jobId: 'job1',
       requesterId: 'user3',
-      type: '경운 작업',
+      cropId: 'rice',
+      cropName: '벼',
+      fieldType: FieldType.paddy,
+      type: '경운/정지',
       location: JobLocation(
         latitude: 37.2722,
         longitude: 127.4353,
@@ -85,9 +89,14 @@ class DummyData {
       schedule: JobSchedule(
         startDate: DateTime.now().add(const Duration(days: 3)),
         endDate: DateTime.now().add(const Duration(days: 5)),
+        startTime: '09:00',
+        endTime: '17:00',
       ),
       budget: 500000,
-      description: '논 5,000평 경운 작업 필요합니다. 물 빠짐이 좋지 않아 트랙터 작업 경험 많으신 분 찾습니다.',
+      paymentType: PaymentType.daily,
+      area: 5000,
+      requirements: ['트랙터 작업 경험', '물 빠짐 고려'],
+      description: '논 경운 작업 필요합니다. 물 빠짐이 좋지 않아 트랙터 작업 경험 많으신 분 찾습니다.',
       status: JobStatus.open,
       interestCount: 3,
       chatCount: 2,
@@ -96,7 +105,10 @@ class DummyData {
     Job(
       jobId: 'job2',
       requesterId: 'user1',
-      type: '이앙 작업',
+      cropId: 'rice',
+      cropName: '벼',
+      fieldType: FieldType.paddy,
+      type: '이앙/파종',
       location: JobLocation(
         latitude: 37.2985,
         longitude: 127.5111,
@@ -105,9 +117,14 @@ class DummyData {
       schedule: JobSchedule(
         startDate: DateTime.now().add(const Duration(days: 7)),
         endDate: DateTime.now().add(const Duration(days: 8)),
+        startTime: '08:00',
+        endTime: '18:00',
       ),
       budget: 800000,
-      description: '벼 이앙 작업 부탁드립니다. 3,000평 규모입니다.',
+      paymentType: PaymentType.daily,
+      area: 3000,
+      requirements: ['이앙기 보유', '정밀 작업'],
+      description: '벼 이앙 작업 부탁드립니다.',
       status: JobStatus.open,
       interestCount: 5,
       chatCount: 3,
@@ -116,7 +133,10 @@ class DummyData {
     Job(
       jobId: 'job3',
       requesterId: 'user3',
-      type: '방제 작업',
+      cropId: 'rice',
+      cropName: '벼',
+      fieldType: FieldType.paddy,
+      type: '방제',
       location: JobLocation(
         latitude: 37.0078,
         longitude: 127.2798,
@@ -125,9 +145,14 @@ class DummyData {
       schedule: JobSchedule(
         startDate: DateTime.now().add(const Duration(days: 1)),
         endDate: DateTime.now().add(const Duration(days: 1)),
+        startTime: '06:00',
+        endTime: '12:00',
       ),
       budget: 300000,
-      description: '드론 방제 작업 필요합니다. 논 2,000평',
+      paymentType: PaymentType.daily,
+      area: 2000,
+      requirements: ['드론 방제', '친환경 약제'],
+      description: '드론 방제 작업 필요합니다.',
       status: JobStatus.open,
       interestCount: 1,
       chatCount: 1,
@@ -136,7 +161,10 @@ class DummyData {
     Job(
       jobId: 'job4',
       requesterId: 'user2',
-      type: '수확 작업',
+      cropId: 'rice',
+      cropName: '벼',
+      fieldType: FieldType.paddy,
+      type: '수확',
       location: JobLocation(
         latitude: 37.1538,
         longitude: 127.4503,
@@ -145,9 +173,14 @@ class DummyData {
       schedule: JobSchedule(
         startDate: DateTime.now().add(const Duration(days: 14)),
         endDate: DateTime.now().add(const Duration(days: 16)),
+        startTime: '07:00',
+        endTime: '19:00',
       ),
       budget: 1200000,
-      description: '벼 수확 작업입니다. 콤바인 보유하신 분 연락 주세요. 4,000평 규모',
+      paymentType: PaymentType.daily,
+      area: 4000,
+      requirements: ['콤바인 보유', '수확 경험'],
+      description: '벼 수확 작업입니다. 콤바인 보유하신 분 연락 주세요.',
       status: JobStatus.open,
       interestCount: 2,
       chatCount: 1,
