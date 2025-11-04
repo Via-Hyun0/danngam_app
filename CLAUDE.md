@@ -336,6 +336,30 @@ lib/shared/models/
 └── interest.dart          # 관심 표시
 ```
 
+### Job 모델 구조 (최근 업데이트)
+
+**PaymentType enum**:
+- `hourly` - 시급
+- `daily` - 일급
+
+**JobSchedule**:
+- `startDate`, `endDate` - 작업 기간
+- `startTime`, `endTime` (String?) - 작업 시작/종료 시간 (예: "09:00", "18:00")
+
+**Job**:
+- 기본: `jobId`, `requesterId`, `type`, `location`, `schedule`
+- **금액**: `budget` (int), `paymentType` (시급/일급) ⭐ 신규
+- **작업 정보**: `description` (String), `area` (double? - 평수) ⭐ 신규, `requirements` (List<String> - 필수 요청사항) ⭐ 신규
+- 상태: `status`, `confirmedProviderId`, `agreedAmount`
+- 진행: `startedAt`, `completedAt`
+- 통계: `interestCount`, `chatCount`
+
+**신규 필드 (2025-11-04 추가)**:
+- `area` (double?) - 작업 평수 (예: 5000.0)
+- `requirements` (List<String>) - 필수 요청사항 태그 (예: ["친환경 방제", "당일 작업"])
+- `paymentType` (PaymentType) - 시급/일급 구분
+- `startTime`, `endTime` (String?) - 작업 시작/종료 시간 in JobSchedule
+
 ### Feature 전용 모델
 특정 feature에서만 사용하는 모델은 `lib/features/*/models/`에 위치
 
@@ -363,6 +387,11 @@ lib/shared/models/
 3. `chats_screen` - 채팅 목록
 4. `my_screen` - MY 페이지 (프로필, 평판, 장비)
 5. `job_create_screen` - 작업 등록 (5단계 Stepper)
+   - Step 1: 작업 유형 선택
+   - Step 2: 위치 + 일정 (날짜 + **시간**) ⭐ 시간 선택 추가
+   - Step 3: 작업 조건 (**평수**, **필수 요청사항 태그**, 설명) ⭐ 평수/태그 추가
+   - Step 4: 희망 금액 (**시급/일급** 선택) ⭐ 지급 유형 추가
+   - Step 5: 입력 정보 확인 (확대된 요약 카드)
 
 ### 남은 주요 화면
 - Auth: 스플래시, 로그인, 프로필 설정
@@ -406,4 +435,4 @@ lib/shared/models/
 
 ---
 
-**Last Updated**: 2025-11-04 (Claude Code init 시 개발 커맨드 추가, 라우팅 섹션 추가, 폴더 구조 수정)
+**Last Updated**: 2025-11-04 (Job 모델 확장: 시간/평수/요청사항/지급유형 필드 추가, job_create_screen 5개 필드 개선)
