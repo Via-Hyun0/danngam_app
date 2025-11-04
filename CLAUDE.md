@@ -18,14 +18,16 @@
 lib/
 ├── core/                       # 전역 리소스
 │   ├── theme/                  # 테마 설정 (Grayscale)
-│   ├── utils/                  # 유틸리티 함수
+│   ├── constants/              # 정적 데이터 (지역 목록, 닉네임 등)
+│   ├── utils/                  # 유틸리티 함수 (헬퍼 함수, 변환 함수 등)
 │   └── widgets/                # 전역 위젯 (root_tab 등)
 │
 ├── features/                   # Feature별 모듈
 │   └── feature_name/
 │       ├── views/              # 화면, 다이얼로그, Bottom Sheet
 │       │   ├── *_screen.dart
-│       │   ├── *_dialog.dart
+│       │   ├── dialogs/        # 다이얼로그 서브폴더
+│       │   │   └── *_dialog.dart
 │       │   └── *_bottom_sheet.dart
 │       ├── components/         # 재사용 컴포넌트
 │       │   └── *_widget.dart
@@ -37,6 +39,17 @@ lib/
 │
 └── routes/                     # 라우팅 설정 (go_router)
 ```
+
+### constants/ vs utils/ 구분
+
+| 구분 | 용도 | 예시 |
+|------|------|------|
+| **constants/** | 정적 데이터, 상수 목록 | `regions.dart` (지역 목록)<br>`random_nick.dart` (닉네임 단어 목록) |
+| **utils/** | 헬퍼 함수, 변환 함수 | `logger.dart` (로깅 유틸)<br>`date_formatter.dart` (날짜 포맷) |
+
+**핵심 차이**:
+- `constants/`: 데이터 그 자체 (List, Map 등)
+- `utils/`: 데이터를 처리하는 함수
 
 ---
 

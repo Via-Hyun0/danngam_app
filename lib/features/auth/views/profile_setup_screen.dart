@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:danngam_app/core/utils/random_nick.dart';
+import 'package:danngam_app/core/constants/random_nick.dart';
 import 'package:danngam_app/core/widgets/root_tab.dart';
+import 'package:danngam_app/features/auth/views/dialogs/region_picker_dialog.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -25,14 +26,22 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     });
   }
 
-  void _selectRegion() {
-    // 더미로 지역 설정
-    setState(() {
-      _selectedRegion = '경기 이천시';
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('지역이 선택되었습니다')),
+  void _selectRegion() async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => const RegionPickerDialog(),
     );
+
+    if (result != null) {
+      setState(() {
+        _selectedRegion = result;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('지역이 선택되었습니다')),
+        );
+      }
+    }
   }
 
   void _complete() {
