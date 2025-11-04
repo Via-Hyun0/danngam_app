@@ -11,7 +11,7 @@ class JobCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currencyFormat = NumberFormat('#,###');
-    final dateFormat = DateFormat('MM월 dd일');
+    final dateFormat = DateFormat('MM/dd');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -27,76 +27,100 @@ class JobCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // 1. Budget + Interest (22px + 13px)
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                  Text(
+                    '${currencyFormat.format(job.budget)}원${job.paymentType == PaymentType.hourly ? '/시간' : '/일'}',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      '${job.cropName} (${job.fieldType.displayName}) · ${job.type}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                  ),
+                  Row(
+                    children: [
+                      Icon(Icons.favorite_border, size: 20, color: Colors.grey[600]),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${job.interestCount}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey[600],
+                        ),
                       ),
-                    ),
-                  ),
-                  const Spacer(),
-                  Icon(Icons.favorite_border, size: 20, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${job.interestCount}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(Icons.location_on_outlined, size: 16, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Text(
-                    job.location.address,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Icon(Icons.calendar_today_outlined, size: 16, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${dateFormat.format(job.schedule.startDate)} ~ ${dateFormat.format(job.schedule.endDate)}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '${currencyFormat.format(job.budget)}원${job.paymentType == PaymentType.hourly ? '/시간' : '/일'}',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+              const SizedBox(height: 10),
+
+              // 2. Job Type + Crop (16px)
+              Text(
+                '${job.type} · ${job.cropName} (${job.fieldType.displayName})',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
                 ),
               ),
+              const SizedBox(height: 10),
+
+              // 3. Location + Area (14px)
+              Text(
+                '${job.location.address}${job.area != null ? ' · ${job.area!.toStringAsFixed(0)}평' : ''}',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[700],
+                ),
+              ),
+              const SizedBox(height: 4),
+
+              // 4. Date + Time (14px)
+              Text(
+                '${dateFormat.format(job.schedule.startDate)} ~ ${dateFormat.format(job.schedule.endDate)}'
+                '${job.schedule.startTime != null && job.schedule.endTime != null ? ' · ${job.schedule.startTime}~${job.schedule.endTime}' : ''}',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[700],
+                ),
+              ),
+
+              // 5. Requirements Tags (12px, conditional)
+              if (job.requirements.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    ...job.requirements.take(2).map((req) =>
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          req,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[800],
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (job.requirements.length > 2)
+                      Text(
+                        '+${job.requirements.length - 2}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
