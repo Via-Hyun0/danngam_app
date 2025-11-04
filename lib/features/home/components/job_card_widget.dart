@@ -61,16 +61,6 @@ class JobCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                job.description,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 12),
               Row(
                 children: [
                   Icon(Icons.location_on_outlined, size: 16, color: Colors.grey[600]),
@@ -90,8 +80,7 @@ class JobCard extends StatelessWidget {
                   Icon(Icons.calendar_today_outlined, size: 16, color: Colors.grey[600]),
                   const SizedBox(width: 4),
                   Text(
-                    '${dateFormat.format(job.schedule.startDate)} ~ ${dateFormat.format(job.schedule.endDate)}'
-                    '${job.schedule.startTime != null && job.schedule.endTime != null ? ' · ${job.schedule.startTime}-${job.schedule.endTime}' : ''}',
+                    '${dateFormat.format(job.schedule.startDate)} ~ ${dateFormat.format(job.schedule.endDate)}',
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey[600],
@@ -99,54 +88,6 @@ class JobCard extends StatelessWidget {
                   ),
                 ],
               ),
-              // 평수 + 필수 요청사항 태그
-              if (job.area != null || job.requirements.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    if (job.area != null) ...[
-                      Icon(Icons.square_foot, size: 16, color: Colors.grey[600]),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${job.area!.toStringAsFixed(0)}평',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                      if (job.requirements.isNotEmpty) const Text(' · '),
-                    ],
-                    // 태그 최대 2개 표시
-                    ...job.requirements.take(2).map((req) =>
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: Colors.grey[200],
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            req,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (job.requirements.length > 2)
-                      Text(
-                        '+${job.requirements.length - 2}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                  ],
-                ),
-              ],
               const SizedBox(height: 12),
               const Divider(),
               const SizedBox(height: 8),
