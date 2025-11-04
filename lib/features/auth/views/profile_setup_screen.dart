@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:danngam_app/core/constants/random_nick.dart';
 import 'package:danngam_app/core/widgets/root_tab.dart';
 import 'package:danngam_app/features/auth/views/dialogs/region_picker_dialog.dart';
+import 'package:danngam_app/features/auth/views/dialogs/partners_onboarding_dialog.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -48,7 +49,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     }
   }
 
-  void _complete() {
+  void _startAsUser() {
     if (_selectedRegion == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('활동 지역을 선택해주세요')),
@@ -59,6 +60,26 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const RootTab()),
+    );
+  }
+
+  void _startAsPartner() {
+    if (_selectedRegion == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('활동 지역을 선택해주세요')),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => const PartnersOnboardingDialog(),
+    );
+  }
+
+  void _showProfileImageSnackBar() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('프로필 이미지는 추후 등록 가능합니다')),
     );
   }
 
@@ -76,6 +97,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             children: [
               const SizedBox(height: 24),
 
+              // 프로필 이미지
+              Center(
+                child: GestureDetector(
+                  onTap: _showProfileImageSnackBar,
+                  child: CircleAvatar(
+                    radius: 60,
+                    backgroundColor: Colors.grey[300],
+                    child: Icon(
+                      Icons.account_circle,
+                      size: 120,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
+
               // 닉네임 섹션
               Text(
                 '닉네임',
@@ -87,6 +125,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               ),
               const SizedBox(height: 12),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     child: TextField(
@@ -94,7 +133,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       maxLength: 15,
                       decoration: const InputDecoration(
                         hintText: '닉네임',
-                        labelText: '닉네임',
                       ),
                     ),
                   ),
@@ -130,10 +168,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
               const Spacer(),
 
-              // 완료 버튼
-              ElevatedButton(
-                onPressed: _complete,
-                child: const Text('시작하기'),
+              // 버튼들
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _startAsUser,
+                      child: const Text('시작하기'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _startAsPartner,
+                      child: const Text('농기계 등록하기'),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
             ],
