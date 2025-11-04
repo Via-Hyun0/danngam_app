@@ -6,6 +6,11 @@ enum JobStatus {
   cancelled,
 }
 
+enum PaymentType {
+  hourly, // 시급
+  daily, // 일급
+}
+
 class JobLocation {
   final double latitude;
   final double longitude;
@@ -21,10 +26,14 @@ class JobLocation {
 class JobSchedule {
   final DateTime startDate;
   final DateTime endDate;
+  final String? startTime; // "09:00" 형식
+  final String? endTime; // "18:00" 형식
 
   JobSchedule({
     required this.startDate,
     required this.endDate,
+    this.startTime,
+    this.endTime,
   });
 }
 
@@ -35,7 +44,10 @@ class Job {
   final JobLocation location;
   final JobSchedule schedule;
   final int budget;
+  final PaymentType paymentType; // 시급/일급
   final String description;
+  final double? area; // 평수
+  final List<String> requirements; // 필수 요청사항
 
   // 상태
   final JobStatus status;
@@ -61,7 +73,10 @@ class Job {
     required this.location,
     required this.schedule,
     required this.budget,
+    this.paymentType = PaymentType.daily,
     required this.description,
+    this.area,
+    this.requirements = const [],
     this.status = JobStatus.open,
     this.confirmedProviderId,
     this.agreedAmount,

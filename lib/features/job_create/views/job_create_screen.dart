@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:danngam_app/shared/models/job.dart';
 
 class JobCreateScreen extends StatefulWidget {
   const JobCreateScreen({super.key});
@@ -15,10 +16,22 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
   String? _selectedLocation;
   DateTime? _startDate;
   DateTime? _endDate;
+  TimeOfDay? _startTime;
+  TimeOfDay? _endTime;
   String _description = '';
   String _budget = '';
+  double? _area; // 평수
+  PaymentType _paymentType = PaymentType.daily;
+  List<String> _requirements = []; // 필수 요청사항
+  final TextEditingController _requirementController = TextEditingController();
 
   final List<String> _jobTypes = ['경운 작업', '이앙 작업', '방제 작업', '수확 작업', '기타'];
+
+  @override
+  void dispose() {
+    _requirementController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +64,18 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
             padding: const EdgeInsets.only(top: 16),
             child: Row(
               children: [
-                ElevatedButton(
-                  onPressed: details.onStepContinue,
-                  child: Text(_currentStep == 4 ? '등록하기' : '다음'),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: details.onStepContinue,
+                    child: Text(_currentStep == 4 ? '등록하기' : '다음'),
+                  ),
                 ),
                 const SizedBox(width: 12),
-                OutlinedButton(
-                  onPressed: details.onStepCancel,
-                  child: Text(_currentStep == 0 ? '취소' : '이전'),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: details.onStepCancel,
+                    child: Text(_currentStep == 0 ? '취소' : '이전'),
+                  ),
                 ),
               ],
             ),
@@ -190,6 +207,48 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
                 : '${_startDate!.month}/${_startDate!.day} ~ ${_endDate!.month}/${_endDate!.day}',
           ),
         ),
+        const SizedBox(height: 24),
+        const Text('작업 시간을 선택해주세요'),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final result = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay.now(),
+                  );
+                  if (result != null) {
+                    setState(() {
+                      _startTime = result;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.access_time),
+                label: Text(_startTime == null ? '시작 시간' : _startTime!.format(context)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final result = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay.now(),
+                  );
+                  if (result != null) {
+                    setState(() {
+                      _endTime = result;
+                    });
+                  }
+                },
+                icon: const Icon(Icons.access_time),
+                label: Text(_endTime == null ? '종료 시간' : _endTime!.format(context)),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -200,10 +259,75 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
       children: [
         const Text('작업 조건을 입력해주세요'),
         const SizedBox(height: 16),
+        // 평수 입력
+        TextField(
+          decoration: const InputDecoration(
+            labelText: '작업 평수',
+            hintText: '예: 5000',
+            suffix: Text('평'),
+          ),
+          keyboardType: TextInputType.number,
+          onChanged: (value) {
+            _area = double.tryParse(value);
+          },
+        ),
+        const SizedBox(height: 20),
+        // 필수 요청사항
+        const Text(
+          '필수 요청사항',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _requirementController,
+          decoration: InputDecoration(
+            labelText: '요청사항 입력',
+            hintText: '예: 친환경 방제, 당일 작업',
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: () {
+                if (_requirementController.text.isNotEmpty) {
+                  setState(() {
+                    _requirements.add(_requirementController.text);
+                    _requirementController.clear();
+                  });
+                }
+              },
+            ),
+          ),
+          onSubmitted: (value) {
+            if (value.isNotEmpty) {
+              setState(() {
+                _requirements.add(value);
+                _requirementController.clear();
+              });
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        // 태그 목록
+        if (_requirements.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _requirements.map((req) {
+              return Chip(
+                label: Text(req),
+                deleteIcon: const Icon(Icons.close, size: 18),
+                onDeleted: () {
+                  setState(() {
+                    _requirements.remove(req);
+                  });
+                },
+              );
+            }).toList(),
+          ),
+        const SizedBox(height: 20),
+        // 작업 설명
         TextField(
           decoration: const InputDecoration(
             labelText: '작업 설명',
-            hintText: '예: 논 5,000평 경운 작업 필요합니다',
+            hintText: '예: 논 경운 작업 필요합니다',
           ),
           maxLines: 3,
           onChanged: (value) {
@@ -216,45 +340,134 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
 
   Widget _buildStep5() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text('희망 금액을 입력해주세요'),
         const SizedBox(height: 16),
+        // 시급/일급 선택
+        SegmentedButton<PaymentType>(
+          segments: const [
+            ButtonSegment(
+              value: PaymentType.hourly,
+              label: Text('시급'),
+              icon: Icon(Icons.access_time),
+            ),
+            ButtonSegment(
+              value: PaymentType.daily,
+              label: Text('일급'),
+              icon: Icon(Icons.calendar_today),
+            ),
+          ],
+          selected: {_paymentType},
+          onSelectionChanged: (Set<PaymentType> newSelection) {
+            setState(() {
+              _paymentType = newSelection.first;
+            });
+          },
+        ),
+        const SizedBox(height: 16),
         TextField(
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: '희망 금액',
-            hintText: '예: 500000',
-            suffix: Text('원'),
+            hintText: _paymentType == PaymentType.hourly ? '예: 20000' : '예: 500000',
+            suffix: Text(_paymentType == PaymentType.hourly ? '원/시간' : '원/일'),
           ),
           keyboardType: TextInputType.number,
           onChanged: (value) {
             _budget = value;
           },
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
+        // 입력하신 정보 (확대)
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.grey[100],
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey[300]!),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '입력하신 정보',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[800],
-                ),
+              Row(
+                children: [
+                  Icon(Icons.info_outline, size: 20, color: Colors.grey[700]),
+                  const SizedBox(width: 8),
+                  Text(
+                    '입력하신 정보',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[900],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Text('작업 유형: ${_selectedJobType ?? '-'}'),
-              Text('위치: ${_selectedLocation ?? '-'}'),
-              Text('일정: ${_startDate != null ? '${_startDate!.month}/${_startDate!.day} ~ ${_endDate!.month}/${_endDate!.day}' : '-'}'),
-              Text('설명: ${_description.isEmpty ? '-' : _description}'),
-              Text('희망 금액: ${_budget.isEmpty ? '-' : '$_budget원'}'),
+              const SizedBox(height: 16),
+              Divider(color: Colors.grey[300]),
+              const SizedBox(height: 12),
+              _buildInfoRow('작업 유형', _selectedJobType ?? '-'),
+              const SizedBox(height: 12),
+              _buildInfoRow('위치', _selectedLocation ?? '-'),
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                '일정',
+                _startDate != null
+                    ? '${_startDate!.month}/${_startDate!.day} ~ ${_endDate!.month}/${_endDate!.day}'
+                    : '-',
+              ),
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                '시간',
+                _startTime != null && _endTime != null
+                    ? '${_startTime!.format(context)} ~ ${_endTime!.format(context)}'
+                    : '-',
+              ),
+              const SizedBox(height: 12),
+              _buildInfoRow('작업 평수', _area != null ? '${_area!.toStringAsFixed(0)}평' : '-'),
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                '필수 요청사항',
+                _requirements.isEmpty ? '-' : _requirements.join(', '),
+              ),
+              const SizedBox(height: 12),
+              _buildInfoRow('설명', _description.isEmpty ? '-' : _description),
+              const SizedBox(height: 12),
+              _buildInfoRow(
+                '희망 금액',
+                _budget.isEmpty
+                    ? '-'
+                    : '$_budget원${_paymentType == PaymentType.hourly ? '/시간' : '/일'}',
+              ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey[700],
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey[900],
+            ),
           ),
         ),
       ],
