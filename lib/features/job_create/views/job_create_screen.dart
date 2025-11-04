@@ -170,67 +170,46 @@ class _JobCreateScreenState extends State<JobCreateScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          // 경작지 선택 (수정 가능)
-          const Text(
-            '경작지 유형',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '기본값: ${_selectedCrop!.fieldType.displayName} (변경 가능)',
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-          ),
-          const SizedBox(height: 12),
-          // 논/밭/과수원 선택
-          RadioListTile<FieldType>(
-            title: const Text('논'),
-            subtitle: Text(
-              '예: 벼, 논콩 등',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          // 과수원이 아닌 경우만 경작지 선택 표시 (논/밭 구분)
+          if (_selectedCrop!.fieldType != FieldType.orchard) ...[
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Text(
+                  '경작지',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[900],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: SegmentedButton<FieldType>(
+                    segments: const [
+                      ButtonSegment(
+                        value: FieldType.paddy,
+                        label: Text('논'),
+                        icon: Icon(Icons.water, size: 18),
+                      ),
+                      ButtonSegment(
+                        value: FieldType.field,
+                        label: Text('밭'),
+                        icon: Icon(Icons.grass, size: 18),
+                      ),
+                    ],
+                    selected: {_fieldType ?? _selectedCrop!.fieldType},
+                    onSelectionChanged: (Set<FieldType> newSelection) {
+                      setState(() {
+                        _fieldType = newSelection.first;
+                        _selectedJobType = null; // 작업 유형 초기화
+                      });
+                    },
+                  ),
+                ),
+              ],
             ),
-            value: FieldType.paddy,
-            groupValue: _fieldType,
-            onChanged: (value) {
-              setState(() {
-                _fieldType = value;
-                _selectedJobType = null; // 작업 유형 초기화
-              });
-            },
-            contentPadding: EdgeInsets.zero,
-          ),
-          RadioListTile<FieldType>(
-            title: const Text('밭'),
-            subtitle: Text(
-              '예: 콩, 고구마, 배추, 고추 등',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-            ),
-            value: FieldType.field,
-            groupValue: _fieldType,
-            onChanged: (value) {
-              setState(() {
-                _fieldType = value;
-                _selectedJobType = null;
-              });
-            },
-            contentPadding: EdgeInsets.zero,
-          ),
-          RadioListTile<FieldType>(
-            title: const Text('과수원'),
-            subtitle: Text(
-              '예: 사과, 배, 포도 등',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-            ),
-            value: FieldType.orchard,
-            groupValue: _fieldType,
-            onChanged: (value) {
-              setState(() {
-                _fieldType = value;
-                _selectedJobType = null;
-              });
-            },
-            contentPadding: EdgeInsets.zero,
-          ),
+          ],
         ],
       ],
     );
