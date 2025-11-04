@@ -3,9 +3,11 @@ import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/user.dart';
 import 'package:danngam_app/shared/models/job.dart';
+import 'package:danngam_app/shared/models/quotation.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/features/chats/components/message_bubble_widget.dart';
 import 'package:danngam_app/features/chats/components/quotation_card_widget.dart';
+import 'package:danngam_app/features/chats/views/quotation_form_bottom_sheet.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   final String chatRoomId;
@@ -96,6 +98,72 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     });
   }
 
+  Future<void> _showQuotationForm() async {
+    final quotation = await showModalBottomSheet<Quotation>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => QuotationFormBottomSheet(
+        chatRoomId: widget.chatRoomId,
+        jobId: chatRoom!.jobId,
+        providerId: currentUserId,
+      ),
+    );
+
+    if (quotation != null) {
+      // Add quotation to dummy data
+      DummyData.quotations.add(quotation);
+
+      // Send quotation message
+      setState(() {
+        messages.add(
+          Message(
+            messageId: 'msg${DateTime.now().millisecondsSinceEpoch}',
+            chatRoomId: widget.chatRoomId,
+            senderId: currentUserId,
+            receiverId: otherUser?.uid ?? '',
+            type: MessageType.quotation,
+            quotationId: quotation.quotationId,
+            createdAt: DateTime.now(),
+          ),
+        );
+
+        // Update chat room quotation status
+        chatRoom = ChatRoom(
+          chatRoomId: chatRoom!.chatRoomId,
+          jobId: chatRoom!.jobId,
+          requesterId: chatRoom!.requesterId,
+          providerId: chatRoom!.providerId,
+          quotationSent: true,
+          quotationId: quotation.quotationId,
+          status: chatRoom!.status,
+          expiresAt: chatRoom!.expiresAt,
+          lastMessageAt: DateTime.now(),
+          lastMessage: '견적서가 전송되었습니다',
+          createdAt: chatRoom!.createdAt,
+        );
+      });
+
+      // Scroll to bottom
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (_scrollController.hasClients) {
+          _scrollController.animateTo(
+            _scrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+        }
+      });
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('견적서가 전송되었습니다')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (chatRoom == null || otherUser == null || job == null) {
@@ -158,7 +226,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Icon(Icons.chevron_right, size: 20, color: Colors.grey[600]),
+                // Show quotation button for provider if not sent yet
+                if (chatRoom!.providerId == currentUserId && !chatRoom!.quotationSent) ...[
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: _showQuotationForm,
+                    icon: const Icon(Icons.description, size: 16),
+                    label: const Text('견적서 작성', style: TextStyle(fontSize: 13)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.grey[900],
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      minimumSize: Size.zero,
+                    ),
+                  ),
+                ] else ...[
+                  Icon(Icons.chevron_right, size: 20, color: Colors.grey[600]),
+                ],
               ],
             ),
           ),

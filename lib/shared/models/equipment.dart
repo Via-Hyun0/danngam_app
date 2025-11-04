@@ -6,6 +6,23 @@ enum EquipmentType {
   etc,
 }
 
+extension EquipmentTypeExtension on EquipmentType {
+  String get displayName {
+    switch (this) {
+      case EquipmentType.tractor:
+        return '트랙터';
+      case EquipmentType.transplanter:
+        return '이앙기';
+      case EquipmentType.drone:
+        return '드론';
+      case EquipmentType.combine:
+        return '콤바인';
+      case EquipmentType.etc:
+        return '기타';
+    }
+  }
+}
+
 class Equipment {
   final String equipmentId;
   final String ownerId;
