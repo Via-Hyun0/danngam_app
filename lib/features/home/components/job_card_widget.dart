@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/shared/models/job.dart';
+import 'package:danngam_app/shared/models/crop.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:intl/intl.dart';
 
