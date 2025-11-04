@@ -3,6 +3,7 @@ import 'package:danngam_app/shared/models/job.dart';
 import 'package:danngam_app/shared/models/equipment.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
+import 'package:danngam_app/shared/models/quotation.dart';
 
 class DummyData {
   static final List<User> users = [
@@ -232,6 +233,26 @@ class DummyData {
     ),
   ];
 
+  static final List<Quotation> quotations = [
+    Quotation(
+      quotationId: 'quote1',
+      chatRoomId: 'chat1',
+      jobId: 'job1',
+      providerId: 'user1',
+      proposedAmount: 480000,
+      availableDates: QuotationDates(
+        startDate: DateTime.now().add(const Duration(days: 3)),
+        endDate: DateTime.now().add(const Duration(days: 5)),
+      ),
+      workPlan: '논 5,000평 경운 작업 진행하겠습니다.\n\n'
+          '- 트랙터(TYM T2540) 활용하여 작업\n'
+          '- 물 빠짐 고려한 작업 순서 계획\n'
+          '- 2일 소요 예상 (날씨 양호 시)',
+      equipmentIds: ['eq1'],
+      createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
+    ),
+  ];
+
   static ChatRoom? getChatRoomById(String chatRoomId) {
     try {
       return chatRooms.firstWhere((room) => room.chatRoomId == chatRoomId);
@@ -242,5 +263,21 @@ class DummyData {
 
   static List<Message> getMessagesByChatRoomId(String chatRoomId) {
     return messages.where((msg) => msg.chatRoomId == chatRoomId).toList();
+  }
+
+  static Quotation? getQuotationById(String quotationId) {
+    try {
+      return quotations.firstWhere((q) => q.quotationId == quotationId);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Equipment? getEquipmentById(String equipmentId) {
+    try {
+      return equipment.firstWhere((eq) => eq.equipmentId == equipmentId);
+    } catch (e) {
+      return null;
+    }
   }
 }

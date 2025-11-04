@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:intl/intl.dart';
@@ -137,9 +138,9 @@ class _ChatRoomTile extends StatelessWidget {
         ],
       ),
       onTap: () {
-        // TODO: Navigate to chat detail
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('채팅 상세 화면으로 이동')),
+        context.pushNamed(
+          'chat-room',
+          pathParameters: {'roomId': chatRoom.chatRoomId},
         );
       },
     );

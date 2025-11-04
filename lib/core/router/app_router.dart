@@ -7,6 +7,7 @@ import 'package:danngam_app/core/widgets/root_tab.dart';
 import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
 import 'package:danngam_app/features/equipment/views/equipment_registration_screen.dart';
 import 'package:danngam_app/features/equipment/views/equipment_registration_complete_screen.dart';
+import 'package:danngam_app/features/chats/views/chat_room_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -59,6 +60,16 @@ final GoRouter appRouter = GoRouter(
       path: '/equipment-registration-complete',
       name: 'equipment-registration-complete',
       builder: (context, state) => const EquipmentRegistrationCompleteScreen(),
+    ),
+
+    // Chat
+    GoRoute(
+      path: '/chats/:roomId',
+      name: 'chat-room',
+      builder: (context, state) {
+        final roomId = state.pathParameters['roomId']!;
+        return ChatRoomScreen(chatRoomId: roomId);
+      },
     ),
   ],
 );
