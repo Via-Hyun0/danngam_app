@@ -11,6 +11,11 @@ import 'package:danngam_app/features/user_profile/views/user_profile_screen.dart
 import 'package:danngam_app/features/equipment/views/equipment_registration_screen.dart';
 import 'package:danngam_app/features/equipment/views/equipment_registration_complete_screen.dart';
 import 'package:danngam_app/features/chats/views/chat_room_screen.dart';
+import 'package:danngam_app/features/partners/views/interest_jobs_list_screen.dart';
+import 'package:danngam_app/features/partners/views/contract_works_list_screen.dart';
+import 'package:danngam_app/features/partners/views/contract_work_detail_screen.dart';
+import 'package:danngam_app/features/partners/views/work_log_create_screen.dart';
+import 'package:danngam_app/features/reviews/views/review_create_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -98,6 +103,47 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final roomId = state.pathParameters['roomId']!;
         return ChatRoomScreen(chatRoomId: roomId);
+      },
+    ),
+
+    // Partners
+    GoRoute(
+      path: '/partners/interests',
+      name: 'interest-jobs-list',
+      builder: (context, state) => const InterestJobsListScreen(),
+    ),
+    GoRoute(
+      path: '/partners/contracts',
+      name: 'contract-works-list',
+      builder: (context, state) => const ContractWorksListScreen(),
+    ),
+    GoRoute(
+      path: '/partners/contract/:jobId',
+      name: 'contract-work-detail',
+      builder: (context, state) {
+        final jobId = state.pathParameters['jobId']!;
+        return ContractWorkDetailScreen(jobId: jobId);
+      },
+    ),
+    GoRoute(
+      path: '/work-log-create/:jobId',
+      name: 'work-log-create',
+      builder: (context, state) {
+        return const WorkLogCreateScreen();
+      },
+    ),
+
+    // Review
+    GoRoute(
+      path: '/review-create/:workId/:revieweeId',
+      name: 'review-create',
+      builder: (context, state) {
+        final workId = state.pathParameters['workId']!;
+        final revieweeId = state.pathParameters['revieweeId']!;
+        return ReviewCreateScreen(
+          workId: workId,
+          revieweeId: revieweeId,
+        );
       },
     ),
   ],
