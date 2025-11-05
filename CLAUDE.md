@@ -375,20 +375,25 @@ lib/shared/models/
 
 ## 주요 Features
 
-### 완성된 화면 (8개)
-1. `home_screen` - 작업 찾기 (지도/리스트, CompactJobCard/JobCard)
-2. `my_jobs_screen` - 내 작업 (등록/관심 표시)
-3. `chats_screen` - 채팅 목록
-4. `my_screen` - MY 페이지
-5. `job_create_screen` - 작업 등록 (6단계: 작물→유형→위치→일정→조건→금액)
-6. `job_detail_screen` - 작업 상세 (역할별 UI)
-7. `received_interests_screen` - 받은 관심 목록
-8. `user_profile_screen` - 타인 프로필 조회
+### 완성된 화면 (14개)
+1. `my_jobs_screen` - 작업 (등록한 작업 관리) - 하단 탭 "홈"에 표시
+2. `home_screen` - 작업 찾기 (전체 작업 지도/리스트, CompactJobCard/JobCard) - 하단 탭 "작업"에 표시
+3. `partners_screen` - 파트너스 (2섹션: 관심 작업 + 진행 작업) - 하단 탭 "파트너스"
+4. `interest_jobs_list_screen` - 관심 작업 전체 목록
+5. `contract_works_list_screen` - 진행 작업 전체 목록 (필터: 전체/착수대기/진행중/완료)
+6. `contract_work_detail_screen` - 계약 작업 상세 (견적서 + 원본 작업 정보 + 작업 일지)
+7. `chats_screen` - 채팅 목록
+8. `chat_room_screen` - 채팅 상세 (견적서 작성/상세, floating job info)
+9. `my_screen` - MY 페이지
+10. `job_create_screen` - 작업 등록 (6단계: 작물→유형→위치→일정→조건→금액)
+11. `job_detail_screen` - 작업 상세 (역할별 UI)
+12. `received_interests_screen` - 받은 관심 목록
+13. `user_profile_screen` - 타인 프로필 조회
+14. `equipment_registration_screen` - 장비 등록
 
 ### 남은 주요 화면
 - Auth: 스플래시, 로그인, 프로필 설정
-- Chat Detail: 채팅 상세, 견적서 작성/상세
-- Work Progress: 착수, 진행 상황, 일지, 완료
+- Work Progress: 작업 시작, 일지 작성 폼, 완료 처리
 - Review: 평가 작성
 
 ---

@@ -14,7 +14,10 @@ void main() {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const DanngamApp());
 
-    // Verify that the app starts
-    expect(find.text('작업 찾기'), findsOneWidget);
+    // Wait for initial frame
+    await tester.pump();
+
+    // Verify that the app starts with splash screen
+    expect(find.text('단감'), findsOneWidget);
   });
 }

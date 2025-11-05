@@ -19,7 +19,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('작업 찾기'),
+        title: const Text('작업'),
         actions: [
           IconButton(
             icon: Icon(_viewType == HomeViewType.map
