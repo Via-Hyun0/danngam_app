@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
+import 'package:go_router/go_router.dart';
 
 class MyScreen extends StatelessWidget {
   const MyScreen({super.key});
@@ -12,7 +13,17 @@ class MyScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('MY'),
+        title: const Text('내 단감'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('설정 화면으로 이동')),
+              );
+            },
+          ),
+        ],
       ),
       body: ListView(
         children: [
@@ -234,16 +245,57 @@ class MyScreen extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.settings_outlined),
-            title: const Text('설정'),
+            leading: const Icon(Icons.logout),
+            title: const Text('로그아웃'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('설정 화면으로 이동')),
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('로그아웃'),
+                  content: const Text('로그아웃 하시겠습니까?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('취소'),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        context.go('/login');
+                      },
+                      child: const Text('로그아웃'),
+                    ),
+                  ],
+                ),
               );
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 32),
+          // Copyright
+          Center(
+            child: Column(
+              children: [
+                Text(
+                  '단감',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[500],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '© 2025 Danngam. All rights reserved.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey[400],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
         ],
       ),
     );
