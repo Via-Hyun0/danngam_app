@@ -6,6 +6,7 @@ class WorkLog {
 
   final String content;
   final List<String> imageUrls;
+  final int progressRate; // 작업 진행률 (0-100)
 
   final bool isSystemLog;
   final DateTime createdAt;
@@ -17,6 +18,7 @@ class WorkLog {
     required this.authorId,
     required this.content,
     this.imageUrls = const [],
+    this.progressRate = 0,
     this.isSystemLog = false,
     required this.createdAt,
   });
