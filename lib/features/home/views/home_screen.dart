@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/features/home/components/job_card_widget.dart';
+import 'package:danngam_app/features/home/components/compact_job_card_widget.dart';
 
 enum HomeViewType { map, list }
 
@@ -93,9 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: ListView.builder(
                       controller: scrollController,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       itemCount: DummyData.jobs.length,
                       itemBuilder: (context, index) {
-                        return JobCard(job: DummyData.jobs[index]);
+                        return CompactJobCard(job: DummyData.jobs[index]);
                       },
                     ),
                   ),
