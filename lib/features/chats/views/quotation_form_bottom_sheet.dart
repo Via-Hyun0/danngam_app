@@ -160,6 +160,29 @@ class _QuotationFormBottomSheetState extends State<QuotationFormBottomSheet> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+
+                // Import Job Info Button
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      // TODO: Implement auto-fill from Job data
+                      // - Proposed amount based on Job.budget
+                      // - Work dates based on Job.preferredDates
+                      // - Work plan template based on Job.type and requirements
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('작업 정보를 불러왔습니다')),
+                      );
+                    },
+                    icon: const Icon(Icons.file_download_outlined, size: 18),
+                    label: const Text('작업 정보 가져오기'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      side: BorderSide(color: Colors.grey[400]!),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 24),
 
                 // 1. Proposed Amount
@@ -288,17 +311,47 @@ class _QuotationFormBottomSheetState extends State<QuotationFormBottomSheet> {
                 ),
                 const SizedBox(height: 20),
 
-                // 4. Equipment Selection (Optional)
-                if (_availableEquipment.isNotEmpty) ...[
+                // 4. Equipment Selection
+                Row(
+                  children: [
+                    Text(
+                      '사용 장비',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey[900],
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: () {
+                        // TODO: Navigate to equipment registration
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('장비 등록 화면으로 이동')),
+                        );
+                      },
+                      icon: const Icon(Icons.add, size: 16),
+                      label: const Text('추가', style: TextStyle(fontSize: 13)),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.grey[700],
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (_availableEquipment.isEmpty) ...[
                   Text(
-                    '사용 장비 (선택)',
+                    '등록된 장비가 없습니다',
                     style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey[900],
+                      fontSize: 13,
+                      color: Colors.grey[600],
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 20),
+                ] else ...[
                   ..._availableEquipment.map((equipment) {
                     final isSelected = _selectedEquipmentIds.contains(equipment.equipmentId);
                     return CheckboxListTile(
@@ -312,9 +365,24 @@ class _QuotationFormBottomSheetState extends State<QuotationFormBottomSheet> {
                           }
                         });
                       },
-                      title: Text(
-                        '${equipment.type.displayName} - ${equipment.manufacturer} ${equipment.model}',
-                        style: const TextStyle(fontSize: 14),
+                      title: Row(
+                        children: [
+                          Text(
+                            equipment.type.displayName,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '(${equipment.year}년형)',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
                       ),
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,

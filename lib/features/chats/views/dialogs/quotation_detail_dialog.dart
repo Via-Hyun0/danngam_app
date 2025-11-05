@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:danngam_app/shared/models/quotation.dart';
+import 'package:danngam_app/shared/models/equipment.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 
 class QuotationDetailDialog extends StatelessWidget {
@@ -122,16 +123,25 @@ class QuotationDetailDialog extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(
-                            _getEquipmentIcon(equipment.type.toString()),
+                            _getEquipmentIcon(equipment.type),
                             color: Colors.grey[700],
                             size: 20,
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '${equipment.manufacturer} ${equipment.model}',
+                            equipment.type.displayName,
                             style: TextStyle(
                               fontSize: 15,
                               color: Colors.grey[800],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '(${equipment.year}년형)',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.grey[600],
                             ),
                           ),
                         ],
@@ -145,26 +155,53 @@ class QuotationDetailDialog extends StatelessWidget {
             // Footer
             Padding(
               padding: const EdgeInsets.fromLTRB(20.0, 0, 20.0, 20.0),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey[800],
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        side: BorderSide(color: Colors.grey[400]!),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                      ),
+                      child: Text(
+                        '닫기',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey[800],
+                        ),
+                      ),
                     ),
                   ),
-                  child: const Text(
-                    '닫기',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // TODO: 견적서 승인 처리
+                        Navigator.of(context).pop('approved');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.grey[800],
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                      ),
+                      child: const Text(
+                        '승인',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ],
@@ -184,11 +221,18 @@ class QuotationDetailDialog extends StatelessWidget {
     );
   }
 
-  IconData _getEquipmentIcon(String type) {
-    if (type.contains('tractor')) return Icons.agriculture;
-    if (type.contains('transplanter')) return Icons.spa;
-    if (type.contains('harvester')) return Icons.grass;
-    if (type.contains('sprayer')) return Icons.water_drop;
-    return Icons.build;
+  IconData _getEquipmentIcon(EquipmentType type) {
+    switch (type) {
+      case EquipmentType.tractor:
+        return Icons.agriculture;
+      case EquipmentType.transplanter:
+        return Icons.spa;
+      case EquipmentType.drone:
+        return Icons.flight;
+      case EquipmentType.combine:
+        return Icons.grass;
+      case EquipmentType.etc:
+        return Icons.build;
+    }
   }
 }
