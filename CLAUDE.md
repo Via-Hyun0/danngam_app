@@ -229,34 +229,30 @@ static const Color white = Color(0xFFFFFFFF);
 
 ## 상태 관리
 
-### Riverpod (without code generation)
-- View Model은 `StateNotifier`, `ChangeNotifier`, 또는 단순 `Provider` 사용
-- **코드 생성 사용 안 함** (riverpod_generator 미사용)
+### 현재: 와이어프레임 단계 (Riverpod 미사용)
+- 로컬 state로 충분 (`StatefulWidget`, `setState`)
+- 더미 데이터 사용 (`lib/core/utils/dummy_data.dart`)
 
-### 예시
-```dart
-// view_models/home_view_model.dart
-final homeViewModelProvider = StateNotifierProvider<HomeViewModel, HomeState>((ref) {
-  return HomeViewModel();
-});
+### 향후: Riverpod 도입 예정
+- **패키지**: `riverpod` (without code generation)
+- **설계 문서**: `docs/STATE_MANAGEMENT.md` ⭐ 필독
+  - Job/Contract/WorkLog 3단계 분리 설계
+  - 견적서 버전 관리 플로우
+  - Provider 설계 가이드
 
-class HomeViewModel extends StateNotifier<HomeState> {
-  HomeViewModel() : super(HomeState.initial());
+### ⚠️ 중요: 임시 상태 구조
+현재 `JobStatus` enum은 와이어프레임용 임시 구조입니다.
+Riverpod 도입 시 다음과 같이 분리됩니다:
 
-  void loadJobs() {
-    // 로직
-  }
-}
+| 임시 (현재) | 최종 (Riverpod 도입 시) | 책임 |
+|------------|----------------------|------|
+| `JobStatus.open` | `JobPostingStatus.open` | 공고 모집중 |
+| `JobStatus.negotiating` | `ContractStatus.negotiating` | 계약 협의중 |
+| `JobStatus.matched` | `ContractStatus.farmerConfirmed` | 계약 완료 |
+| `JobStatus.inProgress` | `WorkStatus.inProgress` | 작업 진행중 |
+| `JobStatus.completed` | `WorkStatus.completed` | 작업 완료 |
 
-// views/home_screen.dart
-class HomeScreen extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(homeViewModelProvider);
-    // UI 구현
-  }
-}
-```
+**참고**: `docs/STATE_MANAGEMENT.md`에 상세 설계 및 마이그레이션 가이드 포함
 
 ---
 
@@ -302,8 +298,12 @@ context.pushNamed('job-detail', pathParameters: {'id': jobId});
 - `/profile-setup` - 프로필 설정
 - `/home` - 메인 화면 (RootTab - 4개 탭)
 - `/job-create` - 작업 등록
+- `/job/:jobId` - 작업 상세
+- `/job/:jobId/interests` - 받은 관심 목록
+- `/user/:userId` - 타인 프로필 조회
 - `/equipment-registration` - 장비 등록
 - `/equipment-registration-complete` - 장비 등록 완료
+- `/chats/:roomId` - 채팅방
 
 ---
 
@@ -336,39 +336,23 @@ lib/shared/models/
 └── interest.dart          # 관심 표시
 ```
 
-### Job 모델 구조 (최근 업데이트)
+### 주요 모델 구조
 
-**PaymentType enum**:
-- `hourly` - 시급
-- `daily` - 일급
+**Job (작업 공고)**:
+- 작물 정보: `cropId`, `cropName`, `fieldType` (논/밭/과수)
+- 금액: `budget`, `paymentType` (시급/일급)
+- 작업 조건: `area` (평수), `requirements` (태그)
+- 상태: `status` (임시, Riverpod 도입 시 분리 예정)
 
-**JobSchedule**:
-- `startDate`, `endDate` - 작업 기간
-- `startTime`, `endTime` (String?) - 작업 시작/종료 시간 (예: "09:00", "18:00")
+**Interest (관심 표시)** - 2단계 플로우:
+- `status`: pending (대기) → accepted (채팅 생성)
+- `chatRoomId`: nullable (농가 수락 전까지 null)
+- **플로우**: 파트너 관심 표시 → 농가 확인 → 채팅하기 클릭 → 채팅방 생성
 
-**Job**:
-- 기본: `jobId`, `requesterId`
-- **작물 정보**: `cropId` (String), `cropName` (String), `fieldType` (FieldType - 논/밭/과수) ⭐ 신규
-- 작업: `type`, `location`, `schedule`
-- **금액**: `budget` (int), `paymentType` (시급/일급)
-- **작업 정보**: `description` (String), `area` (double? - 평수), `requirements` (List<String> - 필수 요청사항)
-- 상태: `status`, `confirmedProviderId`, `agreedAmount`
-- 진행: `startedAt`, `completedAt`
-- 통계: `interestCount`, `chatCount`
-
-**작물 관련 모델 (2025-11-04 추가)**:
-- `CropCategory` enum: 식량작물, 채소류, 과실류
-- `FieldType` enum: 논(paddy), 밭(field), 과수원(orchard)
-- `Crop` class: id, name, category, fieldType
-- **20개 작물 등록**: 식량작물 5개 / 채소류 10개 / 과실류 5개
-- **경작지별 작업**: 논 5개 / 밭 7개 / 과수원 5개
-
-**신규 필드 (2025-11-04)**:
-- `cropId`, `cropName`, `fieldType` - 작물 선택 시 자동 설정
-- `area` (double?) - 작업 평수 (예: 5000.0)
-- `requirements` (List<String>) - 필수 요청사항 태그 (예: ["친환경 방제", "당일 작업"])
-- `paymentType` (PaymentType) - 시급/일급 구분
-- `startTime`, `endTime` (String?) - 작업 시작/종료 시간 in JobSchedule
+**Crop (작물)**:
+- 20개 작물 등록 (식량 5 / 채소 10 / 과실 5)
+- `FieldType` enum: 논, 밭, 과수원
+- 경작지별 작업 유형 (논 5개 / 밭 7개 / 과수원 5개)
 
 ### Feature 전용 모델
 특정 feature에서만 사용하는 모델은 `lib/features/*/models/`에 위치
@@ -391,27 +375,19 @@ lib/shared/models/
 
 ## 주요 Features
 
-### 완성된 화면 (5개)
-1. `home_screen` - 작업 찾기 (지도/리스트 토글, 필터)
-2. `my_jobs_screen` - 내 작업 (등록한 작업 / 관심 표시한 작업)
+### 완성된 화면 (8개)
+1. `home_screen` - 작업 찾기 (지도/리스트, CompactJobCard/JobCard)
+2. `my_jobs_screen` - 내 작업 (등록/관심 표시)
 3. `chats_screen` - 채팅 목록
-4. `my_screen` - MY 페이지 (프로필, 평판, 장비)
-5. `job_create_screen` - 작업 등록 (6단계 Stepper)
-   - Step 0: **작물 선택** + **논/밭 구분** ⭐ 신규
-     - 식량작물/채소류/과실류 → 세부 작물 선택
-     - 과실류 → 과수원 자동 설정 (수정 불가)
-     - 식량작물/채소류 → 논/밭 선택 가능 (예: 논콩)
-   - Step 1: 작업 유형 (선택된 경작지에 따라 동적 필터링)
-   - Step 2: 위치
-   - Step 3: 일정 (날짜 + 시간)
-   - Step 4: 작업 조건 (평수, 필수 요청사항 태그, 설명)
-   - Step 5: 희망 금액 (시급/일급 선택) + 입력 정보 확인
+4. `my_screen` - MY 페이지
+5. `job_create_screen` - 작업 등록 (6단계: 작물→유형→위치→일정→조건→금액)
+6. `job_detail_screen` - 작업 상세 (역할별 UI)
+7. `received_interests_screen` - 받은 관심 목록
+8. `user_profile_screen` - 타인 프로필 조회
 
 ### 남은 주요 화면
 - Auth: 스플래시, 로그인, 프로필 설정
-- Job Detail: 작업 상세, 받은 관심 목록
 - Chat Detail: 채팅 상세, 견적서 작성/상세
-- User Profile: 타인 프로필 조회 (⭐ 중요)
 - Work Progress: 착수, 진행 상황, 일지, 완료
 - Review: 평가 작성
 
@@ -436,17 +412,13 @@ lib/shared/models/
 ## 현재 구현된 Features
 
 ### 완성된 기능
-- **Auth**: 스플래시, 로그인, 회원가입, 프로필 설정
-- **Home**: 작업 찾기 (지도/리스트 토글, 필터)
-- **My Jobs**: 내 작업 관리 (등록/관심 표시)
-- **Chats**: 채팅 목록
-- **My**: 마이페이지 (프로필, 평판, 장비)
-- **Job Create**: 작업 등록 (6단계 - 작물 선택 추가)
-- **Equipment**: 장비 등록
+- Auth, Home, My Jobs, Chats, My, Equipment
+- Job Create (6단계), Job Detail (역할별 UI)
+- Interest System (2단계), User Profile
 
 ### 구현 예정 (PRD 참조)
-- Job Detail, Chat Detail, User Profile, Work Progress, Review
+- Chat Detail, Work Progress, Review
 
 ---
 
-**Last Updated**: 2025-11-04 (작물 관리 시스템 추가: Crop 모델, 20개 작물 데이터, Job 모델에 작물 필드 추가, job_create_screen 6단계로 확장 - 작물 선택 Step 0 신규 추가, 경작지별 작업 동적 필터링)
+**Last Updated**: 2025-11-05 (상태 관리 설계 문서 추가: docs/STATE_MANAGEMENT.md, Job/Contract/WorkLog 3단계 분리 설계)
