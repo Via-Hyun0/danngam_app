@@ -1,11 +1,64 @@
 import 'package:danngam_app/shared/models/crop.dart';
 
+// TODO: Riverpod 도입 시 상태 관리 리팩토링 필요
+// 현재는 와이어프레임용 임시 구조로 하나의 enum에 모든 상태 혼재
+// 최종 구조: Job(공고), Contract(계약), WorkLog(작업) 3단계 분리
+// 상세 설계: docs/STATE_MANAGEMENT.md 참고
+//
+// 마이그레이션:
+//   JobStatus.open → JobPostingStatus.open
+//   JobStatus.negotiating → ContractStatus.negotiating
+//   JobStatus.matched → ContractStatus.farmerConfirmed
+//   JobStatus.inProgress → WorkStatus.inProgress
+//   JobStatus.completed → WorkStatus.completed
 enum JobStatus {
-  open,
-  matched,
-  inProgress,
-  completed,
-  cancelled,
+  open,        // 모집중
+  negotiating, // 논의중 (채팅 활발)
+  matched,     // 마감 (파트너 확정)
+  inProgress,  // 진행중
+  completed,   // 완료
+  cancelled,   // 취소 (사용 안함, deprecated)
+  deleted,     // 삭제
+}
+
+extension JobStatusExtension on JobStatus {
+  String get displayName {
+    switch (this) {
+      case JobStatus.open:
+        return '모집중';
+      case JobStatus.negotiating:
+        return '논의중';
+      case JobStatus.matched:
+        return '마감';
+      case JobStatus.inProgress:
+        return '진행중';
+      case JobStatus.completed:
+        return '완료';
+      case JobStatus.cancelled:
+        return '취소됨';
+      case JobStatus.deleted:
+        return '삭제됨';
+    }
+  }
+
+  int get badgeColorValue {
+    switch (this) {
+      case JobStatus.open:
+        return 0xFFE0E0E0; // Colors.grey[300]
+      case JobStatus.negotiating:
+        return 0xFFBDBDBD; // Colors.grey[400]
+      case JobStatus.matched:
+        return 0xFF757575; // Colors.grey[600]
+      case JobStatus.inProgress:
+        return 0xFF424242; // Colors.grey[800]
+      case JobStatus.completed:
+        return 0xFF000000; // Colors.black
+      case JobStatus.cancelled:
+        return 0xFFBDBDBD; // Colors.grey[400]
+      case JobStatus.deleted:
+        return 0xFFBDBDBD; // Colors.grey[400]
+    }
+  }
 }
 
 enum PaymentType {
@@ -57,14 +110,14 @@ class Job {
   final double? area; // 평수
   final List<String> requirements; // 필수 요청사항
 
-  // 상태
+  // 상태 (TODO: Riverpod 도입 시 아래 필드들을 Contract/WorkLog 모델로 분리)
   final JobStatus status;
 
-  // 매칭
+  // 매칭 (TODO: Contract 모델로 이동 예정)
   final String? confirmedProviderId;
   final int? agreedAmount;
 
-  // 진행
+  // 진행 (TODO: WorkLog 모델로 이동 예정)
   final DateTime? startedAt;
   final DateTime? completedAt;
 

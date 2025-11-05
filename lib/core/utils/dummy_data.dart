@@ -5,6 +5,7 @@ import 'package:danngam_app/shared/models/equipment.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/quotation.dart';
+import 'package:danngam_app/shared/models/interest.dart';
 
 class DummyData {
   static final List<User> users = [
@@ -40,6 +41,17 @@ class DummyData {
       totalReviews: 8,
       hasEquipment: false,
       createdAt: DateTime.now().subtract(const Duration(days: 180)),
+    ),
+    User(
+      uid: 'user4',
+      displayName: '정한솔',
+      region: '경기 평택시',
+      rating: 4.6,
+      completedJobsAsRequester: 2,
+      completedJobsAsProvider: 18,
+      totalReviews: 20,
+      hasEquipment: true,
+      createdAt: DateTime.now().subtract(const Duration(days: 450)),
     ),
   ];
 
@@ -125,7 +137,7 @@ class DummyData {
       area: 3000,
       requirements: ['이앙기 보유', '정밀 작업'],
       description: '벼 이앙 작업 부탁드립니다.',
-      status: JobStatus.open,
+      status: JobStatus.negotiating, // 채팅 활발 - 논의중
       interestCount: 5,
       chatCount: 3,
       createdAt: DateTime.now().subtract(const Duration(hours: 24)),
@@ -153,7 +165,9 @@ class DummyData {
       area: 2000,
       requirements: ['드론 방제', '친환경 약제'],
       description: '드론 방제 작업 필요합니다.',
-      status: JobStatus.open,
+      status: JobStatus.matched, // 파트너 확정 - 마감
+      confirmedProviderId: 'user2',
+      agreedAmount: 300000,
       interestCount: 1,
       chatCount: 1,
       createdAt: DateTime.now().subtract(const Duration(hours: 6)),
@@ -181,10 +195,145 @@ class DummyData {
       area: 4000,
       requirements: ['콤바인 보유', '수확 경험'],
       description: '벼 수확 작업입니다. 콤바인 보유하신 분 연락 주세요.',
-      status: JobStatus.open,
+      status: JobStatus.inProgress, // 작업 진행중
+      confirmedProviderId: 'user1',
+      agreedAmount: 1150000,
+      startedAt: DateTime.now().subtract(const Duration(hours: 2)),
       interestCount: 2,
       chatCount: 1,
       createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+    ),
+    Job(
+      jobId: 'job5',
+      requesterId: 'user3',
+      cropId: 'rice',
+      cropName: '벼',
+      fieldType: FieldType.paddy,
+      type: '경운/정지',
+      location: JobLocation(
+        latitude: 37.2000,
+        longitude: 127.3500,
+        address: '경기 이천시 백사면',
+      ),
+      schedule: JobSchedule(
+        startDate: DateTime.now().subtract(const Duration(days: 10)),
+        endDate: DateTime.now().subtract(const Duration(days: 8)),
+        startTime: '09:00',
+        endTime: '17:00',
+      ),
+      budget: 450000,
+      paymentType: PaymentType.daily,
+      area: 4500,
+      requirements: ['트랙터 작업'],
+      description: '논 경운 작업 완료되었습니다.',
+      status: JobStatus.completed, // 작업 완료
+      confirmedProviderId: 'user1',
+      agreedAmount: 450000,
+      startedAt: DateTime.now().subtract(const Duration(days: 10)),
+      completedAt: DateTime.now().subtract(const Duration(days: 8)),
+      interestCount: 2,
+      chatCount: 1,
+      createdAt: DateTime.now().subtract(const Duration(days: 15)),
+    ),
+    Job(
+      jobId: 'job6',
+      requesterId: 'user1',
+      cropId: 'rice',
+      cropName: '벼',
+      fieldType: FieldType.paddy,
+      type: '이앙/파종',
+      location: JobLocation(
+        latitude: 37.2500,
+        longitude: 127.4000,
+        address: '경기 이천시 장호원읍',
+      ),
+      schedule: JobSchedule(
+        startDate: DateTime.now().add(const Duration(days: 5)),
+        endDate: DateTime.now().add(const Duration(days: 6)),
+        startTime: '08:00',
+        endTime: '18:00',
+      ),
+      budget: 700000,
+      paymentType: PaymentType.daily,
+      area: 3500,
+      requirements: ['이앙기 보유'],
+      description: '계획 변경으로 삭제된 작업입니다.',
+      status: JobStatus.deleted, // 삭제됨
+      interestCount: 0,
+      chatCount: 0,
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+    ),
+  ];
+
+  // Interest 데이터 (새로운 2단계 플로우)
+  static final List<Interest> interests = [
+    // job1 (user3이 요청자) - 3개의 관심
+    Interest(
+      interestId: 'int1',
+      jobId: 'job1',
+      userId: 'user1', // 김철수
+      chatRoomId: 'chat1', // 농가가 채팅 시작함
+      status: InterestStatus.accepted,
+      createdAt: DateTime.now().subtract(const Duration(hours: 11)),
+    ),
+    Interest(
+      interestId: 'int2',
+      jobId: 'job1',
+      userId: 'user2', // 이영수
+      chatRoomId: null, // 아직 채팅 시작 안함
+      status: InterestStatus.pending,
+      createdAt: DateTime.now().subtract(const Duration(hours: 8)),
+    ),
+    Interest(
+      interestId: 'int3',
+      jobId: 'job1',
+      userId: 'user4', // 정한솔
+      chatRoomId: null,
+      status: InterestStatus.pending,
+      createdAt: DateTime.now().subtract(const Duration(hours: 5)),
+    ),
+    // job2 (user1이 요청자) - 5개 중 2개만 샘플
+    Interest(
+      interestId: 'int4',
+      jobId: 'job2',
+      userId: 'user2', // 이영수
+      chatRoomId: 'chat2',
+      status: InterestStatus.accepted,
+      createdAt: DateTime.now().subtract(const Duration(hours: 20)),
+    ),
+    Interest(
+      interestId: 'int5',
+      jobId: 'job2',
+      userId: 'user4', // 정한솔
+      chatRoomId: null,
+      status: InterestStatus.pending,
+      createdAt: DateTime.now().subtract(const Duration(hours: 15)),
+    ),
+    // job3 (user3이 요청자) - 1개 관심
+    Interest(
+      interestId: 'int6',
+      jobId: 'job3',
+      userId: 'user2', // 이영수
+      chatRoomId: 'chat3',
+      status: InterestStatus.accepted,
+      createdAt: DateTime.now().subtract(const Duration(hours: 6)),
+    ),
+    // job4 (user2가 요청자) - 2개 관심
+    Interest(
+      interestId: 'int7',
+      jobId: 'job4',
+      userId: 'user1', // 김철수
+      chatRoomId: null,
+      status: InterestStatus.pending,
+      createdAt: DateTime.now().subtract(const Duration(hours: 4)),
+    ),
+    Interest(
+      interestId: 'int8',
+      jobId: 'job4',
+      userId: 'user4', // 정한솔
+      chatRoomId: null,
+      status: InterestStatus.pending,
+      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
     ),
   ];
 
@@ -194,6 +343,14 @@ class DummyData {
 
   static List<Equipment> getEquipmentByOwnerId(String ownerId) {
     return equipment.where((eq) => eq.ownerId == ownerId).toList();
+  }
+
+  static List<Interest> getInterestsByJobId(String jobId) {
+    return interests.where((interest) => interest.jobId == jobId).toList();
+  }
+
+  static List<Interest> getInterestsByUserId(String userId) {
+    return interests.where((interest) => interest.userId == userId).toList();
   }
 
   static final List<ChatRoom> chatRooms = [
