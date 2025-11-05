@@ -6,6 +6,7 @@ import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/quotation.dart';
 import 'package:danngam_app/shared/models/interest.dart';
+import 'package:danngam_app/shared/models/work_log.dart';
 
 class DummyData {
   // 현재 로그인한 사용자 (user3 - 박민수)
@@ -179,8 +180,8 @@ class DummyData {
       area: 2000,
       requirements: ['드론 방제', '친환경 약제'],
       description: '드론 방제 작업 필요합니다.',
-      status: JobStatus.matched, // 파트너 확정 - 마감
-      confirmedProviderId: 'user2',
+      status: JobStatus.matched, // 파트너 확정 - 착수대기
+      confirmedProviderId: 'user3',
       agreedAmount: 300000,
       interestCount: 1,
       chatCount: 1,
@@ -210,7 +211,7 @@ class DummyData {
       requirements: ['콤바인 보유', '수확 경험'],
       description: '벼 수확 작업입니다. 콤바인 보유하신 분 연락 주세요.',
       status: JobStatus.inProgress, // 작업 진행중
-      confirmedProviderId: 'user1',
+      confirmedProviderId: 'user3',
       agreedAmount: 1150000,
       startedAt: DateTime.now().subtract(const Duration(hours: 2)),
       interestCount: 2,
@@ -241,7 +242,7 @@ class DummyData {
       requirements: ['트랙터 작업'],
       description: '논 경운 작업 완료되었습니다.',
       status: JobStatus.completed, // 작업 완료
-      confirmedProviderId: 'user1',
+      confirmedProviderId: 'user2', // 이영수 파트너스
       agreedAmount: 450000,
       startedAt: DateTime.now().subtract(const Duration(days: 10)),
       completedAt: DateTime.now().subtract(const Duration(days: 8)),
@@ -348,6 +349,23 @@ class DummyData {
       chatRoomId: null,
       status: InterestStatus.pending,
       createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+    ),
+    // user3 (박민수)가 파트너스로서 관심 표시한 작업들
+    Interest(
+      interestId: 'int9',
+      jobId: 'job2',
+      userId: 'user3', // 박민수
+      chatRoomId: 'chat4',
+      status: InterestStatus.accepted,
+      createdAt: DateTime.now().subtract(const Duration(hours: 18)),
+    ),
+    Interest(
+      interestId: 'int10',
+      jobId: 'job4',
+      userId: 'user3', // 박민수
+      chatRoomId: 'chat5',
+      status: InterestStatus.accepted,
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
     ),
   ];
 
@@ -496,5 +514,73 @@ class DummyData {
     } catch (e) {
       return null;
     }
+  }
+
+  // WorkLog 데이터 (job4 - 진행중인 작업)
+  static final List<WorkLog> workLogs = [
+    // 작업 착수 - 20%
+    WorkLog(
+      logId: 'log1',
+      jobId: 'job4',
+      chatRoomId: 'chat4',
+      authorId: 'user3', // 박민수 (현재 파트너)
+      content: '작업을 시작했습니다. 콤바인 점검 완료 후 첫 구역 수확 진행 중입니다.',
+      imageUrls: [],
+      progressRate: 20,
+      isSystemLog: false,
+      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+    ),
+    // 중간 진척 - 50%
+    WorkLog(
+      logId: 'log2',
+      jobId: 'job4',
+      chatRoomId: 'chat4',
+      authorId: 'user3', // 박민수
+      content: '전체 작업의 절반 완료했습니다. 날씨가 좋아 순조롭게 진행되고 있습니다.',
+      imageUrls: [],
+      progressRate: 50,
+      isSystemLog: false,
+      createdAt: DateTime.now().subtract(const Duration(hours: 1, minutes: 30)),
+    ),
+    // 거의 완료 - 80%
+    WorkLog(
+      logId: 'log3',
+      jobId: 'job4',
+      chatRoomId: 'chat4',
+      authorId: 'user3', // 박민수
+      content: '마지막 구역 수확 중입니다. 예상보다 빨리 진행되어 오늘 중 완료 가능할 것 같습니다.',
+      imageUrls: [],
+      progressRate: 80,
+      isSystemLog: false,
+      createdAt: DateTime.now().subtract(const Duration(minutes: 45)),
+    ),
+    // 작업 완료 - 100%
+    WorkLog(
+      logId: 'log4',
+      jobId: 'job4',
+      chatRoomId: 'chat4',
+      authorId: 'user3', // 박민수
+      content: '수확 작업 완료했습니다. 장비 정리 후 현장 정리까지 마무리했습니다.',
+      imageUrls: [],
+      progressRate: 100,
+      isSystemLog: false,
+      createdAt: DateTime.now().subtract(const Duration(minutes: 15)),
+    ),
+    // job5 작업 완료 - 100%
+    WorkLog(
+      logId: 'log5',
+      jobId: 'job5',
+      chatRoomId: 'chat5',
+      authorId: 'user2', // 파트너스
+      content: '논 경운 작업 완료했습니다. 깔끔하게 정리했습니다.',
+      imageUrls: [],
+      progressRate: 100,
+      isSystemLog: false,
+      createdAt: DateTime.now().subtract(const Duration(days: 8)),
+    ),
+  ];
+
+  static List<WorkLog> getWorkLogsByJobId(String jobId) {
+    return workLogs.where((log) => log.jobId == jobId).toList();
   }
 }
