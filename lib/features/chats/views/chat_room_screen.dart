@@ -8,6 +8,7 @@ import 'package:danngam_app/shared/models/quotation.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/features/chats/components/message_bubble_widget.dart';
 import 'package:danngam_app/features/chats/components/quotation_card_widget.dart';
+import 'package:danngam_app/features/chats/components/collapsible_job_banner_widget.dart';
 import 'package:danngam_app/features/chats/views/quotation_form_bottom_sheet.dart';
 
 class ChatRoomScreen extends StatefulWidget {
@@ -28,6 +29,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   // Hardcoded current user for wireframe testing
   final String currentUserId = 'user3';
+
+  // Banner expand/collapse state
+  bool _isBannerExpanded = false;
 
   late ChatRoom? chatRoom;
   late User? otherUser;
@@ -228,62 +232,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          // Job Info Banner (클릭 시 작업 상세로 이동)
-          InkWell(
-            onTap: () {
-              context.pushNamed('job-detail', pathParameters: {'jobId': job!.jobId});
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                border: Border(
-                  bottom: BorderSide(color: Colors.grey[300]!),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.work_outline, size: 20, color: Colors.grey[700]),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${job!.location.address} · ${job!.budget ~/ 10000}만원',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[800],
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${job!.area}평 · ${job!.requirements.join(", ")}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey[600],
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, size: 20, color: Colors.grey[600]),
-                ],
-              ),
-            ),
-          ),
-
-          // Messages List
-          Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
+          // Main content (messages + input)
+          Column(
+            children: [
+              // Messages List
+              Expanded(
+                child: ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.symmetric(vertical: 12.0),
               itemCount: messages.length,
               itemBuilder: (context, index) {
                 final message = messages[index];
@@ -358,6 +316,24 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+            ],
+          ),
+
+          // Floating collapsible banner
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: CollapsibleJobBannerWidget(
+              job: job!,
+              isExpanded: _isBannerExpanded,
+              onToggle: () {
+                setState(() {
+                  _isBannerExpanded = !_isBannerExpanded;
+                });
+              },
             ),
           ),
         ],
