@@ -76,17 +76,7 @@ class _ReceivedInterestsScreenState extends State<ReceivedInterestsScreen> {
             child: ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
-                // TODO: Create chat room
-                // 1. Generate chatRoomId
-                // 2. Create ChatRoom object
-                // 3. Update Interest.status to accepted
-                // 4. Update Interest.chatRoomId
-                // 5. Navigate to chat room
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('채팅방 생성 기능은 Firebase 연동 후 구현됩니다'),
-                  ),
-                );
+                _createChatRoomAndNavigate(context, interest);
               },
               child: const Text('시작하기'),
             ),
@@ -94,6 +84,42 @@ class _ReceivedInterestsScreenState extends State<ReceivedInterestsScreen> {
         ],
       ),
     );
+  }
+
+  void _createChatRoomAndNavigate(BuildContext context, Interest interest) {
+    // TODO: Firebase 연동 시 실제 로직으로 교체
+    // 현재는 와이어프레임용 임시 구현
+
+    // 1. 임시 chatRoomId 생성 (interest ID 기반)
+    final chatRoomId = 'chat_${interest.interestId}';
+
+    // 2. Interest 업데이트 (Firebase 연동 시 실제 구현)
+    // - interest.status = InterestStatus.accepted
+    // - interest.chatRoomId = chatRoomId
+
+    // 3. ChatRoom 생성 (Firebase 연동 시 실제 구현)
+    // - chatRooms 컬렉션에 새 문서 생성
+
+    // 4. 채팅방으로 네비게이션
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${DummyData.getUserById(interest.userId).displayName}님과의 채팅방이 생성되었습니다'
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    // 와이어프레임: 기존 더미 채팅방으로 이동
+    // (실제로는 새로 생성된 chatRoomId로 이동해야 함)
+    final existingChatRoom = DummyData.chatRooms.firstWhere(
+      (room) => room.jobId == interest.jobId,
+      orElse: () => DummyData.chatRooms.first,
+    );
+
+    context.pushNamed('chat-room', pathParameters: {
+      'roomId': existingChatRoom.chatRoomId,
+    });
   }
 
   @override
