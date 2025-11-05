@@ -8,6 +8,20 @@ import 'package:danngam_app/shared/models/quotation.dart';
 import 'package:danngam_app/shared/models/interest.dart';
 
 class DummyData {
+  // 현재 로그인한 사용자 (user3 - 박민수)
+  // hasEquipment를 true로 설정하여 파트너스 탭 테스트 가능
+  static User currentUser = User(
+    uid: 'user3',
+    displayName: '박민수',
+    region: '경기 안성시',
+    rating: 4.2,
+    completedJobsAsRequester: 8,
+    completedJobsAsProvider: 0,
+    totalReviews: 8,
+    hasEquipment: true, // 파트너스 활동 중
+    createdAt: DateTime.now().subtract(const Duration(days: 180)),
+  );
+
   static final List<User> users = [
     User(
       uid: 'user1',
@@ -390,6 +404,19 @@ class DummyData {
       lastMessageAt: DateTime.now().subtract(const Duration(hours: 5)),
       lastMessage: '드론 방제 경험 많습니다',
       createdAt: DateTime.now().subtract(const Duration(hours: 5)),
+    ),
+    // user3이 파트너스 역할로 참여하는 채팅 (테스트용)
+    ChatRoom(
+      chatRoomId: 'chat4',
+      jobId: 'job4',
+      requesterId: 'user2',
+      providerId: 'user3',
+      quotationSent: false,
+      status: ChatRoomStatus.active,
+      expiresAt: DateTime.now().add(const Duration(days: 4)),
+      lastMessageAt: DateTime.now().subtract(const Duration(hours: 1)),
+      lastMessage: '수확 작업 가능합니다',
+      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
     ),
   ];
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/user.dart';
@@ -199,51 +200,82 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             ),
           ],
         ),
+        actions: [
+          // 파트너스 프로필 이동 (농가에게만 보임)
+          IconButton(
+            onPressed: () {
+              final otherUserId = chatRoom!.requesterId == currentUserId
+                  ? chatRoom!.providerId
+                  : chatRoom!.requesterId;
+              context.pushNamed('user-profile', pathParameters: {'userId': otherUserId});
+            },
+            icon: const Icon(Icons.person_outline),
+            tooltip: '프로필 보기',
+          ),
+          // 견적서 작성 버튼 (파트너스에게만 보임)
+          IconButton(
+            onPressed: _showQuotationForm,
+            icon: const Icon(Icons.description_outlined),
+            tooltip: '견적서 작성',
+          ),
+          // 작업 상세 보기
+          IconButton(
+            onPressed: () {
+              context.pushNamed('job-detail', pathParameters: {'jobId': job!.jobId});
+            },
+            icon: const Icon(Icons.info_outline),
+            tooltip: '작업 상세',
+          ),
+        ],
       ),
       body: Column(
         children: [
-          // Job Info Banner
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              border: Border(
-                bottom: BorderSide(color: Colors.grey[300]!),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.work_outline, size: 20, color: Colors.grey[700]),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${job!.location.address} · ${job!.budget ~/ 10000}만원',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[800],
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+          // Job Info Banner (클릭 시 작업 상세로 이동)
+          InkWell(
+            onTap: () {
+              context.pushNamed('job-detail', pathParameters: {'jobId': job!.jobId});
+            },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey[300]!),
                 ),
-                // Show quotation button for provider if not sent yet
-                if (chatRoom!.providerId == currentUserId && !chatRoom!.quotationSent) ...[
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.work_outline, size: 20, color: Colors.grey[700]),
                   const SizedBox(width: 8),
-                  ElevatedButton.icon(
-                    onPressed: _showQuotationForm,
-                    icon: const Icon(Icons.description, size: 16),
-                    label: const Text('견적서 작성', style: TextStyle(fontSize: 13)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey[900],
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      minimumSize: Size.zero,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${job!.location.address} · ${job!.budget ~/ 10000}만원',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[800],
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${job!.area}평 · ${job!.requirements.join(", ")}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[600],
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
-                ] else ...[
                   Icon(Icons.chevron_right, size: 20, color: Colors.grey[600]),
                 ],
-              ],
+              ),
             ),
           ),
 
