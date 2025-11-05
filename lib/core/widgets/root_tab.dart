@@ -23,8 +23,8 @@ class _RootTabState extends State<RootTab> {
   // 탭 페이지 생성 (조건부)
   List<Widget> get _pages {
     final pages = [
-      const HomeScreen(),
       const MyJobsScreen(),
+      const HomeScreen(),
       if (_hasEquipment) const PartnersScreen(),
       const ChatsScreen(),
       const MyScreen(),
@@ -44,7 +44,7 @@ class _RootTabState extends State<RootTab> {
       const BottomNavigationBarItem(
         icon: Icon(Icons.assignment_outlined),
         activeIcon: Icon(Icons.assignment),
-        label: '내 작업',
+        label: '작업',
       ),
       if (_hasEquipment)
         const BottomNavigationBarItem(
@@ -53,14 +53,14 @@ class _RootTabState extends State<RootTab> {
           label: '파트너스',
         ),
       const BottomNavigationBarItem(
-        icon: Icon(Icons.chat_bubble_outline),
-        activeIcon: Icon(Icons.chat_bubble),
+        icon: Icon(Icons.chat_outlined),
+        activeIcon: Icon(Icons.chat),
         label: '채팅',
       ),
       const BottomNavigationBarItem(
         icon: Icon(Icons.person_outline),
         activeIcon: Icon(Icons.person),
-        label: 'MY',
+        label: '내 단감',
       ),
     ];
 
@@ -75,12 +75,14 @@ class _RootTabState extends State<RootTab> {
         },
         items: items,
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          context.push('/job-create');
-        },
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: (_currentIndex == 0 || _currentIndex == 1)
+          ? FloatingActionButton(
+              onPressed: () {
+                context.push('/job-create');
+              },
+              child: const Icon(Icons.add),
+            )
+          : null,
     );
   }
 }
