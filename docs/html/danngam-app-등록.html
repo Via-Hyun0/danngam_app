@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>작업 등록 - 농장 대행 앱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+            background: #fff;
+            max-width: 480px;
+            margin: 0 auto;
+            overflow-x: hidden;
+            padding-bottom: 60px;
+        }
+
+        /* 상단 헤더 - 진행 단계 */
+        .progress-header {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-button {
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+            color: #333;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 4px;
+            background: #f0f0f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #FF774A;
+            transition: width 0.4s ease;
+            border-radius: 2px;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #999;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* 이전 입력 요약 */
+        .summary-section {
+            padding: 12px 20px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #f0f0f0;
+            display: none;
+        }
+
+        .summary-section.show {
+            display: block;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* 메인 컨텐츠 영역 */
+        .step-container {
+            display: none;
+            padding: 40px 20px 160px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .step-container.active {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 질문 제목 */
+        .step-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 32px;
+            line-height: 1.3;
+        }
+
+        /* 입력 필드 */
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #FF774A;
+            box-shadow: 0 0 0 3px rgba(255, 119, 74, 0.1);
+        }
+
+        textarea.input-field {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        /* 카테고리 버튼 그리드 */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .category-card {
+            padding: 24px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-card:hover {
+            border-color: #FF774A;
+            transform: translateY(-2px);
+        }
+
+        .category-card.selected {
+            background: #fff0eb;
+            border-color: #FF774A;
+            box-shadow: 0 4px 12px rgba(255, 119, 74, 0.2);
+        }
+
+        .category-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .category-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .category-caption {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.4;
+        }
+
+        /* 기계 선택 그리드 */
+        .machine-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .machine-card {
+            padding: 20px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .machine-card:hover {
+            border-color: #FF774A;
+            transform: translateY(-2px);
+        }
+
+        .machine-card.selected {
+            background: #fff0eb;
+            border-color: #FF774A;
+            box-shadow: 0 4px 12px rgba(255, 119, 74, 0.2);
+        }
+
+        .machine-card.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .machine-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .machine-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .machine-desc {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .machine-use {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* 선택된 기계 태그 */
+        .machine-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #fff0eb;
+            color: #FF774A;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .machine-tag-remove {
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        /* 장비 선택 탭 */
+        .equipment-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 24px;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .equipment-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .equipment-tabs::-webkit-scrollbar-thumb {
+            background: #e0e0e0;
+            border-radius: 2px;
+        }
+
+        .equipment-tab {
+            flex-shrink: 0;
+            padding: 10px 20px;
+            border: none;
+            background: #f5f5f5;
+            color: #666;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .equipment-tab:hover {
+            background: #ebebeb;
+        }
+
+        .equipment-tab.active {
+            background: #FF774A;
+            color: white;
+        }
+
+        /* 장비 리스트 */
+        .equipment-list {
+            display: none;
+        }
+
+        .equipment-list.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .equipment-category-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .equipment-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 장비 카드 V2 */
+        .equipment-card-v2 {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .equipment-card-v2:hover {
+            border-color: #FF774A;
+            background: #fffbfa;
+        }
+
+        .equipment-card-v2.selected {
+            background: #fff0eb;
+            border-color: #FF774A;
+        }
+
+        .equipment-card-v2.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .equipment-card-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .equipment-card-content {
+            flex: 1;
+        }
+
+        .equipment-card-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .equipment-card-desc {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .equipment-card-check {
+            font-size: 20px;
+            color: #FF774A;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .equipment-card-v2.selected .equipment-card-check {
+            opacity: 1;
+        }
+
+        /* 장비 없음 옵션 */
+        .no-equipment-option {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* 장비 추가 요청 */
+        .add-equipment-request {
+            margin-top: 16px;
+        }
+
+        .request-button {
+            width: 100%;
+            padding: 14px;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .request-button:hover {
+            background: #ebebeb;
+            border-color: #d0d0d0;
+        }
+
+        /* 선택된 장비 요약바 */
+        .selected-equipment-bar {
+            position: fixed;
+            bottom: 136px;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            padding: 12px 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 90;
+        }
+
+        .selected-equipment-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .selected-equipment-items {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .selected-equipment-count {
+            font-size: 13px;
+            font-weight: 600;
+            color: #FF774A;
+            padding: 4px 12px;
+            background: #fff0eb;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        /* 위치 입력 */
+        .location-option {
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .location-option:hover {
+            border-color: #FF774A;
+            background: #fff9f7;
+        }
+
+        .location-icon {
+            font-size: 24px;
+        }
+
+        .location-text {
+            flex: 1;
+        }
+
+        .location-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .location-subtitle {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* 지도 미리보기 */
+        .map-preview {
+            height: 200px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* 달력 스타일 */
+        .calendar-container {
+            background: #f9f9f9;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .calendar-month {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #333;
+        }
+
+        .calendar-day.header {
+            color: #999;
+            font-weight: 600;
+            cursor: default;
+        }
+
+        .calendar-day.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .calendar-day:not(.header):not(.disabled):hover {
+            background: #f0f0f0;
+        }
+
+        .calendar-day.selected {
+            background: #FF774A;
+            color: white;
+        }
+
+        .calendar-day.range {
+            background: #fff0eb;
+            color: #FF774A;
+        }
+
+        /* 유연한 일정 토글 */
+        .flexible-schedule {
+            padding: 16px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+
+        .flexible-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .flexible-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #FF774A;
+        }
+
+        .flexible-checkbox label {
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .flexible-desc {
+            font-size: 13px;
+            color: #999;
+            margin-top: 8px;
+            margin-left: 32px;
+        }
+
+        /* 규모/단가 입력 */
+        .input-row {
+            margin-bottom: 20px;
+        }
+
+        .input-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-with-unit {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .input-with-unit .input-field {
+            flex: 1;
+            border-radius: 8px 0 0 8px;
+            margin-bottom: 0;
+        }
+
+        .input-unit {
+            padding: 16px 20px;
+            border: 1px solid #e0e0e0;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+            font-size: 16px;
+            background: #f9f9f9;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        /* 단가 기준 선택 */
+        .price-type-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: #f5f5f5;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .price-type-tab {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .price-type-tab small {
+            font-size: 11px;
+            font-weight: 400;
+            display: block;
+            margin-top: 2px;
+            opacity: 0.8;
+        }
+
+        .price-type-tab:hover {
+            background: #ebebeb;
+        }
+
+        .price-type-tab.active {
+            background: white;
+            color: #FF774A;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .price-type-tab.active small {
+            color: #FF774A;
+        }
+
+        /* 입력 레이블 */
+        .input-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        /* 단위 고정 표시 */
+        .input-unit-fixed {
+            padding: 0 16px;
+            font-size: 15px;
+            color: #666;
+            font-weight: 500;
+            white-space: nowrap;
+            background: #f9f9f9;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* 단가 안내 */
+        .price-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 16px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            margin-top: 24px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .notice-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .notice-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* 총 예상 금액 표시 */
+        .total-amount-display {
+            margin-top: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff5f2 0%, #ffe8e0 100%);
+            border-radius: 12px;
+            border: 2px solid #FFD4C4;
+            font-size: 16px;
+            font-weight: 700;
+            color: #FF774A;
+            text-align: center;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 선택 옵션 체크박스 */
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .option-item {
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-item:hover {
+            border-color: #FF774A;
+        }
+
+        .option-item.selected {
+            border-color: #FF774A;
+            background: #fff0eb;
+        }
+
+        .option-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .option-item.selected .option-checkbox {
+            background: #FF774A;
+            border-color: #FF774A;
+        }
+
+        .option-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            display: none;
+        }
+
+        .option-item.selected .option-checkbox::after {
+            display: block;
+        }
+
+        .option-text {
+            flex: 1;
+        }
+
+        .option-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .option-desc {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* 섹션 타이틀 */
+        .section-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            margin-top: 24px;
+        }
+
+        /* 장비 선택 */
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .equipment-item {
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .equipment-item:hover {
+            border-color: #FF774A;
+        }
+
+        .equipment-item.selected {
+            background: #fff0eb;
+            border-color: #FF774A;
+            color: #FF774A;
+            font-weight: 600;
+        }
+
+        /* 사진 업로드 */
+        .photo-upload {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .photo-item {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed #e0e0e0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 32px;
+            color: #ccc;
+        }
+
+        .photo-item:hover {
+            border-color: #FF774A;
+            color: #FF774A;
+        }
+
+        .photo-item.uploaded {
+            border-style: solid;
+            background: #f5f5f5;
+        }
+
+        /* 요약 페이지 */
+        .summary-page {
+            padding: 0;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+
+        .summary-card:hover {
+            border-color: #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .summary-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .summary-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #666;
+        }
+
+        .edit-link {
+            font-size: 13px;
+            color: #FF774A;
+            text-decoration: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .edit-link:hover {
+            opacity: 0.7;
+            gap: 6px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-row-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .summary-row-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            text-align: right;
+        }
+
+        /* 하단 고정 버튼 */
+        .fixed-bottom {
+            position: fixed;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            padding: 16px 20px 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .next-button {
+            width: 100%;
+            padding: 16px;
+            background: #FF774A;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(255, 119, 74, 0.3);
+        }
+
+        .next-button:hover {
+            background: #FF5A28;
+            box-shadow: 0 6px 16px rgba(255, 119, 74, 0.4);
+        }
+
+        .next-button:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .next-button:not(:disabled):active {
+            transform: scale(0.98);
+        }
+
+        /* 하단 네비게이션 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            border-top: 1px solid #f0f0f0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 200;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+            text-decoration: none;
+            font-size: 11px;
+            flex: 1;
+            padding: 4px;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: #FF774A;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* SVG 아이콘 스타일 */
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* 완료 화면 */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 80px 20px 100px;
+        }
+
+        .success-screen.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            animation: bounce 0.6s ease;
+            color: #FF774A;
+            font-weight: 300;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .success-text {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .success-button {
+            width: 100%;
+            padding: 16px;
+            background: #FF774A;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .helper-text {
+            font-size: 14px;
+            color: #999;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 상단 헤더 (진행 단계) -->
+    <div class="progress-header">
+        <div class="back-button" onclick="previousStep()">←</div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">1/7</div>
+    </div>
+
+    <!-- 이전 입력 요약 -->
+    <div class="summary-section" id="summarySection">
+        <div class="summary-item">
+            <span class="summary-label">작업</span>
+            <span class="summary-value" id="summaryJob">-</span>
+        </div>
+    </div>
+
+    <!-- Step 1: 작업 기본 정보 -->
+    <div class="step-container active" id="step1">
+        <h1 class="step-title" style="padding-top: 8px;">의뢰할 작업의 종류를<br>선택해주세요</h1>
+        
+        <input type="text" 
+               class="input-field" 
+               id="jobName"
+               placeholder="예: 콤바인 벼 수확 작업 / 과수원 방제 작업"
+               oninput="validateStep1()">
+
+        <div class="category-grid">
+            <div class="category-card" onclick="selectCategory(this, '경운·정지 작업')">
+                <div class="category-icon">🌾</div>
+                <div class="category-name">경운·정지 작업</div>
+                <div class="category-caption">로터베이터, 도저 작업 등</div>
+            </div>
+            <div class="category-card" onclick="selectCategory(this, '파종·이식 작업')">
+                <div class="category-icon">🌱</div>
+                <div class="category-name">파종·이식 작업</div>
+                <div class="category-caption">이앙, 정식 등</div>
+            </div>
+            <div class="category-card" onclick="selectCategory(this, '방제·시비 작업')">
+                <div class="category-icon">☁️</div>
+                <div class="category-name">방제·시비 작업</div>
+                <div class="category-caption">드론 방제, 비료 살포 등</div>
+            </div>
+            <div class="category-card" onclick="selectCategory(this, '재배·관리 작업')">
+                <div class="category-icon">🍅</div>
+                <div class="category-name">재배·관리 작업</div>
+                <div class="category-caption">제초, 전정 등</div>
+            </div>
+            <div class="category-card" onclick="selectCategory(this, '수확·운반 작업')">
+                <div class="category-icon">🚜</div>
+                <div class="category-name">수확·운반 작업</div>
+                <div class="category-caption">콤바인, 감자 수확 등</div>
+            </div>
+            <div class="category-card" onclick="selectCategory(this, '기타 지원 작업')">
+                <div class="category-icon">🧰</div>
+                <div class="category-name">기타 지원 작업</div>
+                <div class="category-caption">장비 점검, 운반 지원 등</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: 위치 선택 -->
+    <div class="step-container" id="step2">
+        <h1 class="step-title">작업 위치를<br>알려주세요</h1>
+
+        <div class="location-option" onclick="useCurrentLocation()">
+            <div class="location-icon">◉</div>
+            <div class="location-text">
+                <div class="location-title">현재 위치로 설정</div>
+                <div class="location-subtitle">GPS로 자동 입력됩니다</div>
+            </div>
+        </div>
+
+        <div class="location-option" onclick="showMapPicker()">
+            <div class="location-icon">⊕</div>
+            <div class="location-text">
+                <div class="location-title">지도에서 위치 선택</div>
+                <div class="location-subtitle">정확한 위치를 직접 지정</div>
+            </div>
+        </div>
+
+        <input type="text" 
+               class="input-field" 
+               id="location"
+               placeholder="또는 주소를 직접 입력하세요"
+               oninput="validateStep2()">
+
+        <div class="map-preview">지도 미리보기 영역</div>
+
+        <div class="helper-text">예: 전북 전주시 완산구</div>
+    </div>
+
+    <!-- Step 3: 기계 선택 -->
+    <div class="step-container" id="step3">
+        <h1 class="step-title">어떤 장비를<br>사용할 예정이신가요?</h1>
+
+        <div class="helper-text" style="margin-bottom: 24px; margin-top: -16px;">
+            작업에 필요한 장비를 선택해주세요 (최대 2개)
+        </div>
+
+        <!-- 카테고리 탭 -->
+        <div class="equipment-tabs">
+            <button class="equipment-tab active" onclick="switchEquipmentTab(this, 'plowing')">경운·정지</button>
+            <button class="equipment-tab" onclick="switchEquipmentTab(this, 'planting')">파종·이식</button>
+            <button class="equipment-tab" onclick="switchEquipmentTab(this, 'protection')">방제·시비</button>
+            <button class="equipment-tab" onclick="switchEquipmentTab(this, 'care')">재배·관리</button>
+            <button class="equipment-tab" onclick="switchEquipmentTab(this, 'harvest')">수확·운반</button>
+        </div>
+
+        <!-- 장비 리스트 - 경운·정지 -->
+        <div class="equipment-list active" id="plowing">
+            <div class="equipment-category-title">🌾 경운·정지 작업용</div>
+            <div class="equipment-cards">
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '트랙터')">
+                    <div class="equipment-card-icon">🚜</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">트랙터</div>
+                        <div class="equipment-card-desc">다목적 농작업 기계, 다양한 부속 장비 운용 가능</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '로터베이터')">
+                    <div class="equipment-card-icon">⚙️</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">로터베이터</div>
+                        <div class="equipment-card-desc">파종 전 토양을 미세하게 정리하고 균일화하는 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '쟁기/하로우')">
+                    <div class="equipment-card-icon">🔧</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">쟁기 / 하로우</div>
+                        <div class="equipment-card-desc">경운 및 토양 평탄화 작업에 사용되는 기계</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '도저 블레이드')">
+                    <div class="equipment-card-icon">🏗️</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">도저 블레이드</div>
+                        <div class="equipment-card-desc">농지 정리, 제방 조성 등 대형 토공 작업용 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 장비 리스트 - 파종·이식 -->
+        <div class="equipment-list" id="planting">
+            <div class="equipment-category-title">🌱 파종·이식 작업용</div>
+            <div class="equipment-cards">
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '이앙기')">
+                    <div class="equipment-card-icon">🌾</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">이앙기</div>
+                        <div class="equipment-card-desc">벼 모내기 자동화 장비, 일정 간격으로 균일 식재</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '파종기/정식기')">
+                    <div class="equipment-card-icon">🌱</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">파종기 / 정식기</div>
+                        <div class="equipment-card-desc">밭작물 및 채소류 종자 또는 묘 이식 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '묘이식 로봇')">
+                    <div class="equipment-card-icon">🤖</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">묘이식 로봇</div>
+                        <div class="equipment-card-desc">스마트팜용 자동 묘 이식 시스템</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 장비 리스트 - 방제·시비 -->
+        <div class="equipment-list" id="protection">
+            <div class="equipment-category-title">✈️ 방제·시비 작업용</div>
+            <div class="equipment-cards">
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '무인항공방제기')">
+                    <div class="equipment-card-icon">🚁</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">무인항공방제기</div>
+                        <div class="equipment-card-desc">드론 기반 농약 및 비료 살포 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '분무기/비료살포기')">
+                    <div class="equipment-card-icon">💧</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">분무기 / 비료살포기</div>
+                        <div class="equipment-card-desc">중·대형 밭작물 대상 살포 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '동력살분기')">
+                    <div class="equipment-card-icon">💨</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">동력살분기</div>
+                        <div class="equipment-card-desc">소규모 농지용 휴대형 살포 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 장비 리스트 - 재배·관리 -->
+        <div class="equipment-list" id="care">
+            <div class="equipment-category-title">🍅 재배·관리 작업용</div>
+            <div class="equipment-cards">
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '제초기')">
+                    <div class="equipment-card-icon">🌿</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">제초기</div>
+                        <div class="equipment-card-desc">잡초 제거 및 논·밭 관리용 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '적과/적심 로봇')">
+                    <div class="equipment-card-icon">🤖</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">적과 / 적심 로봇</div>
+                        <div class="equipment-card-desc">과수의 품질 향상을 위한 생육 관리 로봇</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '순지르기 장비/전정기')">
+                    <div class="equipment-card-icon">✂️</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">순지르기 장비 / 전정기</div>
+                        <div class="equipment-card-desc">채소 및 과수 전정·순 관리용 전동 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 장비 리스트 - 수확·운반 -->
+        <div class="equipment-list" id="harvest">
+            <div class="equipment-category-title">🚚 수확·운반 작업용</div>
+            <div class="equipment-cards">
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '콤바인')">
+                    <div class="equipment-card-icon">🌾</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">콤바인</div>
+                        <div class="equipment-card-desc">곡물 수확 및 탈곡 통합형 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '감자·고구마 수확기')">
+                    <div class="equipment-card-icon">🥔</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">감자·고구마 수확기</div>
+                        <div class="equipment-card-desc">뿌리작물 수확 전용 기계</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+                <div class="equipment-card-v2" onclick="selectEquipment(this, '이송로봇/트레일러')">
+                    <div class="equipment-card-icon">🚛</div>
+                    <div class="equipment-card-content">
+                        <div class="equipment-card-name">이송로봇 / 트레일러</div>
+                        <div class="equipment-card-desc">수확물 운반 및 하역 보조 장비</div>
+                    </div>
+                    <div class="equipment-card-check">✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 장비 없음 옵션 -->
+        <div class="no-equipment-option">
+            <div class="equipment-card-v2" onclick="toggleNoEquipment(this)">
+                <div class="equipment-card-icon">🙋‍♂️</div>
+                <div class="equipment-card-content">
+                    <div class="equipment-card-name">장비 없음</div>
+                    <div class="equipment-card-desc">장비 없이 인력 중심으로 수행하는 작업 (선택 시 다른 항목 비활성화)</div>
+                </div>
+                <div class="equipment-card-check">✓</div>
+            </div>
+        </div>
+
+        <!-- 장비 추가 요청 -->
+        <div class="add-equipment-request">
+            <button class="request-button" onclick="requestNewEquipment()">
+                ➕ 목록에 없는 장비를 요청해주세요 (검토 후 추가 반영됩니다)
+            </button>
+        </div>
+    </div>
+
+    <!-- 선택된 장비 요약바 -->
+    <div class="selected-equipment-bar" id="selectedEquipmentBar" style="display: none;">
+        <div class="selected-equipment-label">선택된 장비</div>
+        <div class="selected-equipment-items" id="selectedEquipmentItems"></div>
+        <div class="selected-equipment-count" id="selectedEquipmentCount">0/2</div>
+    </div>
+
+    <!-- Step 4: 일정 선택 -->
+    <div class="step-container" id="step4">
+        <h1 class="step-title">작업 일정은<br>언제인가요?</h1>
+
+        <div class="calendar-container">
+            <div class="calendar-month">2024년 11월</div>
+            <div class="calendar-grid">
+                <div class="calendar-day header">일</div>
+                <div class="calendar-day header">월</div>
+                <div class="calendar-day header">화</div>
+                <div class="calendar-day header">수</div>
+                <div class="calendar-day header">목</div>
+                <div class="calendar-day header">금</div>
+                <div class="calendar-day header">토</div>
+                
+                <div class="calendar-day disabled">27</div>
+                <div class="calendar-day disabled">28</div>
+                <div class="calendar-day disabled">29</div>
+                <div class="calendar-day disabled">30</div>
+                <div class="calendar-day disabled">31</div>
+                <div class="calendar-day" onclick="selectDate(this, 1)">1</div>
+                <div class="calendar-day" onclick="selectDate(this, 2)">2</div>
+                <div class="calendar-day" onclick="selectDate(this, 3)">3</div>
+                <div class="calendar-day" onclick="selectDate(this, 4)">4</div>
+                <div class="calendar-day" onclick="selectDate(this, 5)">5</div>
+                <div class="calendar-day" onclick="selectDate(this, 6)">6</div>
+                <div class="calendar-day" onclick="selectDate(this, 7)">7</div>
+                <div class="calendar-day" onclick="selectDate(this, 8)">8</div>
+                <div class="calendar-day" onclick="selectDate(this, 9)">9</div>
+                <div class="calendar-day selected" onclick="selectDate(this, 10)">10</div>
+                <div class="calendar-day range" onclick="selectDate(this, 11)">11</div>
+                <div class="calendar-day selected" onclick="selectDate(this, 12)">12</div>
+                <div class="calendar-day" onclick="selectDate(this, 13)">13</div>
+                <div class="calendar-day" onclick="selectDate(this, 14)">14</div>
+                <div class="calendar-day" onclick="selectDate(this, 15)">15</div>
+                <div class="calendar-day" onclick="selectDate(this, 16)">16</div>
+                <div class="calendar-day" onclick="selectDate(this, 17)">17</div>
+                <div class="calendar-day" onclick="selectDate(this, 18)">18</div>
+                <div class="calendar-day" onclick="selectDate(this, 19)">19</div>
+                <div class="calendar-day" onclick="selectDate(this, 20)">20</div>
+                <div class="calendar-day" onclick="selectDate(this, 21)">21</div>
+                <div class="calendar-day" onclick="selectDate(this, 22)">22</div>
+                <div class="calendar-day" onclick="selectDate(this, 23)">23</div>
+                <div class="calendar-day" onclick="selectDate(this, 24)">24</div>
+                <div class="calendar-day" onclick="selectDate(this, 25)">25</div>
+                <div class="calendar-day" onclick="selectDate(this, 26)">26</div>
+                <div class="calendar-day" onclick="selectDate(this, 27)">27</div>
+                <div class="calendar-day" onclick="selectDate(this, 28)">28</div>
+                <div class="calendar-day" onclick="selectDate(this, 29)">29</div>
+                <div class="calendar-day" onclick="selectDate(this, 30)">30</div>
+            </div>
+        </div>
+
+        <div class="flexible-schedule">
+            <div class="flexible-checkbox">
+                <input type="checkbox" id="flexibleDate">
+                <label for="flexibleDate">날씨나 일정에 따라 조정 가능</label>
+            </div>
+            <div class="flexible-desc">
+                대행자와 일정을 유연하게 조율할 수 있습니다
+            </div>
+        </div>
+
+        <div class="helper-text">선택: 11월 10일 - 11월 12일</div>
+    </div>
+
+    <!-- Step 5: 규모 및 단가 -->
+    <div class="step-container" id="step5">
+        <h1 class="step-title">작업 규모와<br>단가 기준을 입력해주세요</h1>
+
+        <div class="section-label">단가 기준 선택</div>
+        <div class="price-type-tabs">
+            <button class="price-type-tab active" onclick="selectPriceType(this, 'area')">면적 단가<br><small>(ha당)</small></button>
+            <button class="price-type-tab" onclick="selectPriceType(this, 'time')">시간 단가<br><small>(시간당)</small></button>
+            <button class="price-type-tab" onclick="selectPriceType(this, 'job')">건당 단가</button>
+        </div>
+
+        <div id="areaInputs">
+            <div class="input-row">
+                <div class="input-label">작업 면적</div>
+                <div class="input-with-unit">
+                    <input type="number" 
+                           class="input-field" 
+                           id="area"
+                           placeholder="1.5"
+                           oninput="validateStep5()">
+                    <div class="input-unit-fixed">ha</div>
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="input-label">면적당 단가</div>
+                <div class="input-with-unit">
+                    <input type="number" 
+                           class="input-field" 
+                           id="price"
+                           placeholder="25"
+                           oninput="validateStep5()">
+                    <div class="input-unit-fixed">만원 / ha</div>
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="input-label">예상 작업 시간</div>
+                <input type="text" 
+                       class="input-field" 
+                       id="duration"
+                       placeholder="예: 약 4시간"
+                       oninput="validateStep5()">
+            </div>
+        </div>
+
+        <div class="price-notice">
+            <span class="notice-icon">ℹ️</span>
+            <span class="notice-text">입력한 기준(면적·시간·건당)에 따라 총 예상 금액이 계산됩니다.</span>
+        </div>
+        
+        <div id="totalAmountDisplay" class="total-amount-display" style="display: none;">
+            총 예상 금액: 0만원
+        </div>
+    </div>
+
+    <!-- Step 6: 추가 정보 -->
+    <div class="step-container" id="step6">
+        <h1 class="step-title">추가 정보를<br>입력해주세요</h1>
+
+        <textarea class="input-field" 
+                  id="description"
+                  placeholder="작업 설명 (선택사항)&#10;&#10;예: 지형 평탄, 주차 가능, 장비 진입 쉬움"></textarea>
+
+        <div class="section-label">보조 도구 (선택사항)</div>
+        <div class="equipment-grid">
+            <div class="equipment-item" onclick="toggleEquipment(this)">소형 운반기</div>
+            <div class="equipment-item" onclick="toggleEquipment(this)">작업용 장갑</div>
+            <div class="equipment-item" onclick="toggleEquipment(this)">포장 도구</div>
+            <div class="equipment-item" onclick="toggleEquipment(this)">측정 기구</div>
+            <div class="equipment-item" onclick="toggleEquipment(this)">안전 장비</div>
+            <div class="equipment-item" onclick="toggleEquipment(this)">기타</div>
+        </div>
+
+        <div class="section-label">대행자 선호 (선택사항)</div>
+        <div class="option-list">
+            <div class="option-item" onclick="toggleOption(this)">
+                <div class="option-checkbox"></div>
+                <div class="option-text">
+                    <div class="option-title">인근 지역 우선</div>
+                    <div class="option-desc">같은 지역 대행자를 우선 매칭</div>
+                </div>
+            </div>
+
+            <div class="option-item" onclick="toggleOption(this)">
+                <div class="option-checkbox"></div>
+                <div class="option-text">
+                    <div class="option-title">경험 많은 작업자 선호</div>
+                    <div class="option-desc">평점 4.5 이상의 숙련자</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-label">제공 항목</div>
+        <div class="option-list">
+            <div class="option-item" onclick="toggleOption(this)">
+                <div class="option-checkbox"></div>
+                <div class="option-text">
+                    <div class="option-title">식사 제공</div>
+                    <div class="option-desc">작업자에게 식사를 제공합니다</div>
+                </div>
+            </div>
+
+            <div class="option-item" onclick="toggleOption(this)">
+                <div class="option-checkbox"></div>
+                <div class="option-text">
+                    <div class="option-title">숙소 제공</div>
+                    <div class="option-desc">작업자에게 숙소를 제공합니다</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-label">현장 사진 첨부 (최대 3장)</div>
+        <div class="photo-upload">
+            <div class="photo-item" onclick="uploadPhoto(this)">📷</div>
+            <div class="photo-item" onclick="uploadPhoto(this)">➕</div>
+            <div class="photo-item" onclick="uploadPhoto(this)">➕</div>
+        </div>
+    </div>
+
+    <!-- Step 7: 등록 요약 -->
+    <div class="step-container" id="step7">
+        <h1 class="step-title">등록 내용을<br>확인해주세요</h1>
+
+        <div class="summary-page" style="padding-top: 8px;">
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-title">기본 정보</div>
+                    <a class="edit-link" onclick="goToStep(1)">
+                        <span>수정</span>
+                        <span>✏️</span>
+                    </a>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">작업명</div>
+                    <div class="summary-row-value">콤바인 벼 수확 작업</div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">카테고리</div>
+                    <div class="summary-row-value">수확·운반 작업</div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-title">위치 및 일정</div>
+                    <a class="edit-link" onclick="goToStep(2)">
+                        <span>수정</span>
+                        <span>✏️</span>
+                    </a>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">작업 위치</div>
+                    <div class="summary-row-value">전북 전주시 완산구</div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">필요 기계</div>
+                    <div class="summary-row-value">
+                        트랙터, 콤바인
+                        <a style="color: #FF774A; font-size: 12px; margin-left: 8px; cursor: pointer; font-weight: 500;" onclick="goToStep(3)">수정</a>
+                    </div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">작업 기간</div>
+                    <div class="summary-row-value">2024.11.10 - 11.12</div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">일정 조정</div>
+                    <div class="summary-row-value">유연함</div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-title">규모 및 단가</div>
+                    <a class="edit-link" onclick="goToStep(5)">
+                        <span>수정</span>
+                        <span>✏️</span>
+                    </a>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">단가 기준</div>
+                    <div class="summary-row-value">면적 단가 (ha당)</div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">작업 면적</div>
+                    <div class="summary-row-value">1.5 ha</div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">면적당 단가</div>
+                    <div class="summary-row-value">25만원 / ha</div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">예상 작업 시간</div>
+                    <div class="summary-row-value">약 4시간</div>
+                </div>
+                <div class="summary-row" style="border-top: 2px solid #f0f0f0; padding-top: 16px; margin-top: 8px;">
+                    <div class="summary-row-label" style="font-weight: 700; color: #333;">총 예상 금액</div>
+                    <div class="summary-row-value" style="font-size: 18px; font-weight: 700; color: #FF774A;">37.5만원</div>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-card-header">
+                    <div class="summary-card-title">추가 정보</div>
+                    <a class="edit-link" onclick="goToStep(6)">
+                        <span>수정</span>
+                        <span>✏️</span>
+                    </a>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">제공 항목</div>
+                    <div class="summary-row-value">식사, 숙소</div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-row-label">첨부 사진</div>
+                    <div class="summary-row-value">2장</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 완료 화면 -->
+    <div class="success-screen" id="successScreen">
+        <div class="success-icon">✓</div>
+        <h1 class="success-title">작업이 등록되었습니다!</h1>
+        <p class="success-text">대행자들이 등록된 작업을 확인하고<br>곧 연락할 예정입니다</p>
+        <button class="success-button" onclick="location.href='my-jobs.html'">
+            내가 등록한 작업 보기
+        </button>
+    </div>
+
+    <!-- 선택된 장비 요약바 -->
+    <div class="selected-equipment-bar" id="selectedEquipmentBar" style="display: none;">
+        <div class="selected-equipment-label">선택된 장비</div>
+        <div class="selected-equipment-items" id="selectedEquipmentItems"></div>
+        <div class="selected-equipment-count" id="selectedEquipmentCount">0/2</div>
+    </div>
+
+    <!-- 하단 버튼 -->
+    <div class="fixed-bottom" id="fixedBottom">
+        <button class="next-button" id="nextButton" onclick="nextStep()" disabled>
+            다음
+        </button>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+            </div>
+            <div>홈</div>
+        </a>
+        <a href="#" class="nav-item active">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+            </div>
+            <div>등록</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+            </div>
+            <div>채팅</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <line x1="8" y1="6" x2="21" y2="6"/>
+                    <line x1="8" y1="12" x2="21" y2="12"/>
+                    <line x1="8" y1="18" x2="21" y2="18"/>
+                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                    <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+            </div>
+            <div>작업</div>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+            <div>MY</div>
+        </a>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 7;
+        
+        // 작업 데이터 저장
+        const jobData = {
+            name: '',
+            category: '',
+            location: '',
+            machines: [],
+            dates: '2024.11.10 - 2024.11.12',
+            flexible: false,
+            priceType: 'area',
+            area: '',
+            price: '',
+            duration: '',
+            description: '',
+            equipment: [],
+            preferences: [],
+            provisions: [],
+            photos: 0
+        };
+
+        // 진행률 업데이트
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${currentStep}/${totalSteps}`;
+        }
+
+        // Step 1 검증
+        function validateStep1() {
+            const jobName = document.getElementById('jobName').value;
+            const nextBtn = document.getElementById('nextButton');
+            
+            if (jobName && jobData.category) {
+                nextBtn.disabled = false;
+                jobData.name = jobName;
+            } else {
+                nextBtn.disabled = true;
+            }
+        }
+
+        // 카테고리 선택
+        function selectCategory(element, category) {
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            jobData.category = category;
+            validateStep1();
+        }
+
+        // Step 2 검증
+        function validateStep2() {
+            const location = document.getElementById('location').value;
+            const nextBtn = document.getElementById('nextButton');
+            
+            if (location) {
+                nextBtn.disabled = false;
+                jobData.location = location;
+            } else {
+                nextBtn.disabled = true;
+            }
+        }
+
+        // 현재 위치 사용
+        function useCurrentLocation() {
+            document.getElementById('location').value = '전북 전주시 완산구';
+            validateStep2();
+        }
+
+        // 지도 선택
+        function showMapPicker() {
+            alert('지도 선택 기능 (실제로는 지도 모달 표시)');
+            document.getElementById('location').value = '전북 전주시 완산구 (지도 선택)';
+            validateStep2();
+        }
+
+        // 기계 토글
+        function toggleMachine(element, machineName) {
+            const index = jobData.machines.indexOf(machineName);
+            
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                if (index > -1) {
+                    jobData.machines.splice(index, 1);
+                }
+            } else {
+                element.classList.add('selected');
+                if (index === -1) {
+                    jobData.machines.push(machineName);
+                }
+            }
+            
+            updateMachineTags();
+            validateStep3();
+        }
+
+        // 기계 없음 토글
+        function toggleMachineNone(element) {
+            const allCards = document.querySelectorAll('.machine-card');
+            
+            if (element.classList.contains('selected')) {
+                // 선택 해제
+                element.classList.remove('selected');
+                allCards.forEach(card => {
+                    if (card !== element) {
+                        card.classList.remove('disabled');
+                    }
+                });
+                jobData.machines = [];
+            } else {
+                // 선택
+                element.classList.add('selected');
+                allCards.forEach(card => {
+                    if (card !== element) {
+                        card.classList.remove('selected');
+                        card.classList.add('disabled');
+                    }
+                });
+                jobData.machines = ['기계 없음'];
+            }
+            
+            updateMachineTags();
+            validateStep3();
+        }
+
+        // 선택된 기계 태그 업데이트
+        function updateMachineTags() {
+            const tagsContainer = document.getElementById('selectedMachineTags');
+            
+            if (jobData.machines.length > 0) {
+                tagsContainer.style.display = 'flex';
+                tagsContainer.innerHTML = jobData.machines.map(machine => 
+                    `<div class="machine-tag">
+                        ${machine}
+                        <span class="machine-tag-remove" onclick="removeMachineTag('${machine}')">×</span>
+                    </div>`
+                ).join('');
+            } else {
+                tagsContainer.style.display = 'none';
+            }
+        }
+
+        // 기계 태그 제거
+        function removeMachineTag(machineName) {
+            const cards = document.querySelectorAll('.machine-card');
+            cards.forEach(card => {
+                if (card.querySelector('.machine-name').textContent === machineName) {
+                    card.click();
+                }
+            });
+        }
+
+        // 장비 탭 전환
+        function switchEquipmentTab(tabElement, categoryId) {
+            // 탭 활성화
+            document.querySelectorAll('.equipment-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            tabElement.classList.add('active');
+
+            // 리스트 전환
+            document.querySelectorAll('.equipment-list').forEach(list => {
+                list.classList.remove('active');
+            });
+            document.getElementById(categoryId).classList.add('active');
+        }
+
+        // 장비 선택 (최대 2개)
+        function selectEquipment(cardElement, equipmentName) {
+            const selectedBar = document.getElementById('selectedEquipmentBar');
+            const selectedItems = document.getElementById('selectedEquipmentItems');
+            const selectedCount = document.getElementById('selectedEquipmentCount');
+
+            if (cardElement.classList.contains('selected')) {
+                // 선택 해제
+                cardElement.classList.remove('selected');
+                const index = jobData.machines.indexOf(equipmentName);
+                if (index > -1) {
+                    jobData.machines.splice(index, 1);
+                }
+            } else {
+                // 선택 (최대 2개)
+                if (jobData.machines.length >= 2 && !jobData.machines.includes('장비 없음')) {
+                    alert('장비는 최대 2개까지 선택할 수 있습니다.');
+                    return;
+                }
+                cardElement.classList.add('selected');
+                jobData.machines.push(equipmentName);
+            }
+
+            // 요약바 업데이트
+            if (jobData.machines.length > 0 && !jobData.machines.includes('장비 없음')) {
+                selectedBar.style.display = 'flex';
+                if (jobData.machines.length === 1) {
+                    selectedItems.textContent = jobData.machines[0];
+                } else {
+                    selectedItems.textContent = `${jobData.machines[0]} 외 ${jobData.machines.length - 1}개`;
+                }
+                selectedCount.textContent = `${jobData.machines.length}/2`;
+            } else {
+                selectedBar.style.display = 'none';
+            }
+
+            validateStep3();
+        }
+
+        // 장비 없음 토글
+        function toggleNoEquipment(cardElement) {
+            const allEquipmentCards = document.querySelectorAll('.equipment-card-v2');
+            const selectedBar = document.getElementById('selectedEquipmentBar');
+
+            if (cardElement.classList.contains('selected')) {
+                // 선택 해제
+                cardElement.classList.remove('selected');
+                allEquipmentCards.forEach(card => {
+                    if (card !== cardElement) {
+                        card.classList.remove('disabled');
+                    }
+                });
+                jobData.machines = [];
+                selectedBar.style.display = 'none';
+            } else {
+                // 선택
+                cardElement.classList.add('selected');
+                allEquipmentCards.forEach(card => {
+                    if (card !== cardElement) {
+                        card.classList.remove('selected');
+                        card.classList.add('disabled');
+                    }
+                });
+                jobData.machines = ['장비 없음'];
+                selectedBar.style.display = 'none';
+            }
+
+            validateStep3();
+        }
+
+        // 장비 추가 요청
+        function requestNewEquipment() {
+            const equipmentName = prompt('추가하고 싶은 장비명을 입력해주세요:');
+            if (equipmentName && equipmentName.trim()) {
+                alert(`"${equipmentName}" 장비 추가 요청이 접수되었습니다.\n운영팀 검토 후 반영될 예정입니다.`);
+            }
+        }
+
+        // Step 3 검증 (기계 선택은 선택사항이므로 항상 활성화)
+        function validateStep3() {
+            const nextBtn = document.getElementById('nextButton');
+            nextBtn.disabled = false;
+        }
+
+        // 날짜 선택
+        function selectDate(element, day) {
+            console.log('Selected date:', day);
+        }
+
+        // 단가 기준 선택
+        function selectPriceType(element, type) {
+            document.querySelectorAll('.price-type-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            element.classList.add('active');
+            jobData.priceType = type;
+            
+            // 입력 필드 동적 변경
+            const inputsContainer = document.getElementById('areaInputs');
+            
+            if (type === 'area') {
+                inputsContainer.innerHTML = `
+                    <div class="input-row">
+                        <div class="input-label">작업 면적</div>
+                        <div class="input-with-unit">
+                            <input type="number" 
+                                   class="input-field" 
+                                   id="area"
+                                   placeholder="1.5"
+                                   oninput="validateStep5()">
+                            <div class="input-unit-fixed">ha</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-label">면적당 단가</div>
+                        <div class="input-with-unit">
+                            <input type="number" 
+                                   class="input-field" 
+                                   id="price"
+                                   placeholder="25"
+                                   oninput="validateStep5()">
+                            <div class="input-unit-fixed">만원 / ha</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-label">예상 작업 시간</div>
+                        <input type="text" 
+                               class="input-field" 
+                               id="duration"
+                               placeholder="예: 약 4시간"
+                               oninput="validateStep5()">
+                    </div>
+                `;
+            } else if (type === 'time') {
+                inputsContainer.innerHTML = `
+                    <div class="input-row">
+                        <div class="input-label">예상 작업 시간</div>
+                        <div class="input-with-unit">
+                            <input type="number" 
+                                   class="input-field" 
+                                   id="hours"
+                                   placeholder="4"
+                                   oninput="validateStep5()">
+                            <div class="input-unit-fixed">시간</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-label">시간당 단가</div>
+                        <div class="input-with-unit">
+                            <input type="number" 
+                                   class="input-field" 
+                                   id="price"
+                                   placeholder="10"
+                                   oninput="validateStep5()">
+                            <div class="input-unit-fixed">만원 / 시간</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-label">작업 면적 (참고)</div>
+                        <input type="text" 
+                               class="input-field" 
+                               id="areaRef"
+                               placeholder="예: 약 1.5ha">
+                    </div>
+                `;
+            } else if (type === 'job') {
+                inputsContainer.innerHTML = `
+                    <div class="input-row">
+                        <div class="input-label">건당 단가</div>
+                        <div class="input-with-unit">
+                            <input type="number" 
+                                   class="input-field" 
+                                   id="price"
+                                   placeholder="50"
+                                   oninput="validateStep5()">
+                            <div class="input-unit-fixed">만원 / 건</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-label">예상 작업 시간</div>
+                        <input type="text" 
+                               class="input-field" 
+                               id="duration"
+                               placeholder="예: 약 8시간">
+                    </div>
+                    <div class="input-row">
+                        <div class="input-label">작업 면적 (참고)</div>
+                        <input type="text" 
+                               class="input-field" 
+                               id="areaRef"
+                               placeholder="예: 약 2ha">
+                    </div>
+                `;
+            }
+            
+            validateStep5();
+        }
+
+        // Step 5 검증 및 자동 계산
+        function validateStep5() {
+            const nextBtn = document.getElementById('nextButton');
+            const priceType = jobData.priceType;
+            
+            let isValid = false;
+            let totalAmount = 0;
+            
+            if (priceType === 'area') {
+                const area = document.getElementById('area')?.value;
+                const price = document.getElementById('price')?.value;
+                const duration = document.getElementById('duration')?.value;
+                isValid = area && price && duration;
+                
+                if (isValid) {
+                    jobData.area = area;
+                    jobData.price = price;
+                    jobData.duration = duration;
+                    totalAmount = parseFloat(area) * parseFloat(price);
+                    jobData.totalAmount = totalAmount;
+                    jobData.priceTypeLabel = '면적 단가 (ha당)';
+                }
+            } else if (priceType === 'time') {
+                const hours = document.getElementById('hours')?.value;
+                const price = document.getElementById('price')?.value;
+                isValid = hours && price;
+                
+                if (isValid) {
+                    jobData.hours = hours;
+                    jobData.price = price;
+                    totalAmount = parseFloat(hours) * parseFloat(price);
+                    jobData.totalAmount = totalAmount;
+                    jobData.priceTypeLabel = '시간 단가 (시간당)';
+                }
+            } else if (priceType === 'job') {
+                const price = document.getElementById('price')?.value;
+                isValid = price;
+                
+                if (isValid) {
+                    jobData.price = price;
+                    totalAmount = parseFloat(price);
+                    jobData.totalAmount = totalAmount;
+                    jobData.priceTypeLabel = '건당 단가';
+                }
+            }
+            
+            nextBtn.disabled = !isValid;
+            
+            // 총 예상 금액 실시간 표시 (옵션)
+            updateTotalAmountDisplay(totalAmount);
+        }
+        
+        // 총 예상 금액 표시 업데이트
+        function updateTotalAmountDisplay(amount) {
+            const displayElement = document.getElementById('totalAmountDisplay');
+            if (displayElement && amount > 0) {
+                displayElement.textContent = `총 예상 금액: ${amount.toFixed(1)}만원`;
+                displayElement.style.display = 'block';
+            } else if (displayElement) {
+                displayElement.style.display = 'none';
+            }
+        }
+
+        // 장비 토글
+        function toggleEquipment(element) {
+            element.classList.toggle('selected');
+        }
+
+        // 옵션 토글
+        function toggleOption(element) {
+            element.classList.toggle('selected');
+        }
+
+        // 사진 업로드
+        function uploadPhoto(element) {
+            if (!element.classList.contains('uploaded')) {
+                element.classList.add('uploaded');
+                element.textContent = '✓';
+                jobData.photos++;
+            }
+        }
+
+        // 특정 단계로 이동
+        function goToStep(step) {
+            // 현재 장비 요약바 숨김
+            if (currentStep === 3) {
+                document.getElementById('selectedEquipmentBar').style.display = 'none';
+            }
+            
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            updateProgress();
+            
+            // Step 3으로 이동 시 장비 요약바 표시
+            if (currentStep === 3 && jobData.machines.length > 0 && !jobData.machines.includes('장비 없음')) {
+                document.getElementById('selectedEquipmentBar').style.display = 'flex';
+            }
+            
+            // 버튼 텍스트 업데이트
+            const nextBtn = document.getElementById('nextButton');
+            nextBtn.textContent = currentStep === totalSteps ? '등록 완료' : '다음';
+        }
+
+        // 다음 단계
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                // 현재 단계 숨김
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                
+                // 장비 요약바 숨김 (Step 3 벗어날 때)
+                if (currentStep === 3) {
+                    document.getElementById('selectedEquipmentBar').style.display = 'none';
+                }
+                
+                // 다음 단계로
+                currentStep++;
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                updateProgress();
+                
+                // 장비 요약바 표시 (Step 3 진입 시)
+                if (currentStep === 3 && jobData.machines.length > 0 && !jobData.machines.includes('장비 없음')) {
+                    document.getElementById('selectedEquipmentBar').style.display = 'flex';
+                }
+                
+                // 요약 섹션 업데이트
+                if (currentStep > 1) {
+                    document.getElementById('summarySection').classList.add('show');
+                    document.getElementById('summaryJob').textContent = 
+                        jobData.name + ' (' + jobData.category + ')';
+                }
+                
+                // 다음 버튼 상태
+                const nextBtn = document.getElementById('nextButton');
+                if (currentStep === 2) {
+                    nextBtn.disabled = !jobData.location;
+                } else if (currentStep === 3) {
+                    nextBtn.disabled = false; // 기계 선택은 선택사항
+                } else if (currentStep === 4) {
+                    nextBtn.disabled = false; // 날짜는 기본 선택되어 있음
+                } else if (currentStep === 5) {
+                    nextBtn.disabled = true;
+                } else if (currentStep === 6) {
+                    nextBtn.disabled = false; // 추가 정보는 선택사항
+                } else if (currentStep === 7) {
+                    nextBtn.textContent = '등록 완료';
+                    nextBtn.disabled = false;
+                }
+            } else {
+                // 마지막 단계 - 완료 화면 표시
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                document.getElementById('fixedBottom').style.display = 'none';
+                document.querySelector('.progress-header').style.display = 'none';
+                document.getElementById('summarySection').style.display = 'none';
+                document.querySelector('.bottom-nav').style.display = 'none';
+                document.getElementById('selectedEquipmentBar').style.display = 'none';
+                document.getElementById('successScreen').classList.add('show');
+            }
+        }
+
+        // 이전 단계
+        function previousStep() {
+            if (currentStep > 1) {
+                // 장비 요약바 숨김 (Step 3 벗어날 때)
+                if (currentStep === 3) {
+                    document.getElementById('selectedEquipmentBar').style.display = 'none';
+                }
+                
+                document.getElementById(`step${currentStep}`).classList.remove('active');
+                currentStep--;
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                updateProgress();
+                
+                // 장비 요약바 표시 (Step 3로 돌아갈 때)
+                if (currentStep === 3 && jobData.machines.length > 0 && !jobData.machines.includes('장비 없음')) {
+                    document.getElementById('selectedEquipmentBar').style.display = 'flex';
+                }
+                
+                // 버튼 텍스트 복구
+                const nextBtn = document.getElementById('nextButton');
+                nextBtn.textContent = '다음';
+                
+                // 요약 섹션 숨김
+                if (currentStep === 1) {
+                    document.getElementById('summarySection').classList.remove('show');
+                }
+            }
+        }
+
+        // 초기화
+        updateProgress();
+    </script>
+</body>
+</html>

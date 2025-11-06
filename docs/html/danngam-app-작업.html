@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>작업 - 농작업 대행</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+            background: #FAFAFA;
+            color: #1F1F1F;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 70px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 16px 20px 0;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1F1F1F;
+            margin-bottom: 20px;
+        }
+
+        .tab-nav {
+            display: flex;
+            border-bottom: 2px solid #F0F0F0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            background: transparent;
+            color: #999999;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #FF8A34;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #FF8A34;
+        }
+
+        /* Filter */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 16px 20px;
+            background: white;
+        }
+
+        .filter-tab {
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            color: #666666;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 16px;
+            transition: all 0.3s;
+        }
+
+        .filter-tab.active {
+            background: #FFE8D6;
+            color: #FF8A34;
+        }
+
+        /* Notification */
+        .notification-banner {
+            margin: 0 20px 16px;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #FFF4E6 0%, #FFE8CC 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .notification-icon {
+            font-size: 24px;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #CC6600;
+            margin-bottom: 2px;
+        }
+
+        .notification-text {
+            font-size: 12px;
+            color: #996633;
+        }
+
+        .notification-arrow {
+            font-size: 18px;
+            color: #CC6600;
+        }
+
+        /* Work List */
+        .work-list {
+            padding: 0 20px 20px;
+        }
+
+        .work-card {
+            background: #FFFFFF;
+            border: 1.5px solid #E8E8E8;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            position: relative;
+            transition: all 0.2s;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        .work-card:hover {
+            border-color: #D0D0D0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+
+        /* Badge */
+        .role-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .role-badge.farmer {
+            background: #F4EDFF;
+            color: #B695FF;
+        }
+
+        .role-badge.worker {
+            background: #FFF2E8;
+            color: #FFA654;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-badge.today {
+            background: #FFF2E8;
+            color: #FF7A00;
+        }
+
+        .status-badge.scheduled {
+            background: #F5F5F5;
+            color: #888888;
+        }
+
+        .status-badge.progress {
+            background: #E8F5E9;
+            color: #4CAF50;
+        }
+
+        .status-badge.inspection {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+        }
+
+        .status-badge.inspection {
+            background: #E3F2FD;
+            color: #2196F3;
+        }
+
+        .work-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1F1F1F;
+            margin-bottom: 10px;
+        }
+
+        .work-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: #666666;
+            font-weight: 500;
+        }
+
+        .meta-icon {
+            font-size: 14px;
+            color: #999999;
+        }
+
+        /* Buttons */
+        .work-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* 기본 버튼 - 선형(border) */
+        .btn-default {
+            background: white;
+            color: #444444;
+            border: 1.5px solid #E5E5E5;
+        }
+
+        .btn-default:hover {
+            background: #FAFAFA;
+            border-color: #D0D0D0;
+        }
+
+        /* 주요 액션 버튼 - 포인트 컬러 */
+        .btn-primary {
+            background: #FF7A00;
+            color: white;
+            border: 1.5px solid #FF7A00;
+        }
+
+        .btn-primary:hover {
+            background: #E66D00;
+            border-color: #E66D00;
+        }
+
+        /* 비활성화 버튼 */
+        .btn-disabled {
+            background: #F7F7F7;
+            color: #B3B3B3;
+            border: 1.5px solid #E8E8E8;
+            cursor: not-allowed;
+        }
+
+        /* 이전 스타일 제거 */
+        .btn-farmer {
+            background: white;
+            color: #444444;
+            border: 1.5px solid #E5E5E5;
+        }
+
+        .btn-farmer:hover {
+            background: #FAFAFA;
+            border-color: #D0D0D0;
+        }
+
+        .btn-worker {
+            background: #FF7A00;
+            color: white;
+            border: 1.5px solid #FF7A00;
+        }
+
+        .btn-worker:hover {
+            background: #E66D00;
+            border-color: #E66D00;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #444444;
+            border: 1.5px solid #E5E5E5;
+        }
+
+        .btn-secondary:hover {
+            background: #FAFAFA;
+            border-color: #D0D0D0;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: #FFFFFF;
+            border-top: 1px solid #EAEAEA;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 8px;
+            height: 60px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #999999;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: #FF7A00;
+        }
+
+        .nav-item.active .nav-icon {
+            color: #FF7A00;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            color: #C0C0C0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-item.active .nav-icon {
+            color: #FF7A00;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: -2px;
+            right: -6px;
+            background: #FF7A00;
+            color: #FFFFFF;
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px;
+            border-radius: 50%;
+            min-width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: flex-end;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        /* 음성 인식 애니메이션 */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        #voiceBtn.recording {
+            background: #FFF0F0 !important;
+            border-color: #FF4444 !important;
+            animation: pulse 1.5s infinite;
+        }
+
+        #voiceBtn.recording #voiceIcon path {
+            stroke: #FF4444 !important;
+        }
+
+        #voiceBtn:hover {
+            background: #F8F8F8;
+            border-color: #D0D0D0;
+        }
+
+        .modal {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            border-radius: 24px 24px 0 0;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid #F0F0F0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1F1F1F;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #F0F0F0;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1F1F1F;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1F1F1F;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #E8E8E8;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #1F1F1F;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #FF8A34;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1.5px solid #E8E8E8;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: vertical;
+            font-family: inherit;
+            color: #1F1F1F;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #FF8A34;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #FF7A00;
+            color: white;
+            border: 1.5px solid #FF7A00;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-submit:active {
+            background: #E66D00;
+            border-color: #E66D00;
+        }
+
+        .btn-secondary {
+            background: #F0F0F0;
+            color: #666666;
+        }
+
+        .btn-secondary:active {
+            background: #E0E0E0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>작업</h1>
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="switchTab('progress')">진행 중</button>
+                <button class="tab-btn" onclick="switchTab('complete')">완료</button>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterRole('all')">전체</button>
+            <button class="filter-tab" onclick="filterRole('farmer')">농가</button>
+            <button class="filter-tab" onclick="filterRole('worker')">파트너</button>
+        </div>
+
+        <!-- Notification -->
+        <div class="notification-banner">
+            <div class="notification-icon">🔔</div>
+            <div class="notification-content">
+                <div class="notification-title">오늘의 작업</div>
+                <div class="notification-text" id="todayText">알림을 불러오는 중...</div>
+            </div>
+            <div class="notification-arrow">›</div>
+        </div>
+
+        <!-- Work List -->
+        <div class="work-list">
+            <!-- Card 1 - 농가 -->
+            <div class="work-card farmer-card" data-role="farmer">
+                <span class="role-badge farmer">농가</span>
+                <span class="status-badge progress">진행중</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                        <path d="M12 2L4 7V12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12V7L12 2Z" stroke="#B695FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 12L12 8" stroke="#B695FF" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M9 14H15" stroke="#B695FF" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <h3 class="work-title" style="margin: 0;">이앙 작업</h3>
+                </div>
+                <div class="work-meta" style="margin-top: 10px;">
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <path d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="3" stroke="#999999" stroke-width="2"/>
+                        </svg>
+                        <span>전주시 완산구</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M3 10H21" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>11.10~11.12</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <circle cx="12" cy="8" r="5" stroke="#999999" stroke-width="2"/>
+                            <path d="M3 21C3 17 7 14 12 14C17 14 21 17 21 21" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>원주동성</span>
+                    </div>
+                </div>
+                <div class="work-actions">
+                    <button class="btn btn-default" onclick="openFarmerDetail()">작업 기록 보기</button>
+                </div>
+            </div>
+
+            <!-- Card 2 - 파트너 Today -->
+            <div class="work-card worker-card" data-role="worker">
+                <span class="role-badge worker">파트너</span>
+                <span class="status-badge today">Today</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                        <rect x="3" y="10" width="18" height="12" rx="2" stroke="#FFA654" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M7 10V6C7 4.89543 7.89543 4 9 4H15C16.1046 4 17 4.89543 17 6V10" stroke="#FFA654" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="16" r="2" stroke="#FFA654" stroke-width="2"/>
+                    </svg>
+                    <h3 class="work-title" style="margin: 0;">콤바인 벼 수확 작업</h3>
+                </div>
+                <div class="work-meta" style="margin-top: 10px;">
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <path d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="3" stroke="#999999" stroke-width="2"/>
+                        </svg>
+                        <span>익산시 삼기면</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M3 10H21" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>11.13~11.15</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <circle cx="12" cy="8" r="5" stroke="#999999" stroke-width="2"/>
+                            <path d="M3 21C3 17 7 14 12 14C17 14 21 17 21 21" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>박파트너</span>
+                    </div>
+                </div>
+                <div class="work-actions">
+                    <button class="btn btn-primary" onclick="startWork()">작업 시작하기</button>
+                </div>
+            </div>
+
+            <!-- Card 3 - 농가 D-4 -->
+            <div class="work-card farmer-card" data-role="farmer">
+                <span class="role-badge farmer">농가</span>
+                <span class="status-badge scheduled">D-4</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                        <path d="M12 2.69L9 6H15L12 2.69Z" stroke="#B695FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 6V14" stroke="#B695FF" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="12" cy="18" r="3" stroke="#B695FF" stroke-width="2"/>
+                        <path d="M16 11C17.6569 11 19 9.65685 19 8C19 6.34315 17.6569 5 16 5" stroke="#B695FF" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M8 11C6.34315 11 5 9.65685 5 8C5 6.34315 6.34315 5 8 5" stroke="#B695FF" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <h3 class="work-title" style="margin: 0;">과수원 방제 작업</h3>
+                </div>
+                <div class="work-meta" style="margin-top: 10px;">
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <path d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="3" stroke="#999999" stroke-width="2"/>
+                        </svg>
+                        <span>군산시 옥구읍</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M3 10H21" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>11.16~11.18</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <circle cx="12" cy="8" r="5" stroke="#999999" stroke-width="2"/>
+                            <path d="M3 21C3 17 7 14 12 14C17 14 21 17 21 21" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>김농부</span>
+                    </div>
+                </div>
+                <div class="work-actions">
+                    <button class="btn btn-default" onclick="openFarmerDetail()">작업 기록 보기</button>
+                </div>
+            </div>
+
+            <!-- Card 4 - 파트너 검수 요청됨 -->
+            <div class="work-card worker-card" data-role="worker">
+                <span class="role-badge worker">파트너</span>
+                <span class="status-badge inspection">검수 요청됨</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                        <path d="M12 2V6" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="12" cy="12" r="3" stroke="#FFA654" stroke-width="2"/>
+                        <path d="M12 18V22" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M4.22 4.22L7.05 7.05" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M16.95 16.95L19.78 19.78" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M2 12H6" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M18 12H22" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M4.22 19.78L7.05 16.95" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M16.95 7.05L19.78 4.22" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <h3 class="work-title" style="margin: 0;">하우스 온습도 점검</h3>
+                </div>
+                <div class="work-meta" style="margin-top: 10px;">
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <path d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="3" stroke="#999999" stroke-width="2"/>
+                        </svg>
+                        <span>완주군 고산면</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M3 10H21" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>11.20~11.22</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <circle cx="12" cy="8" r="5" stroke="#999999" stroke-width="2"/>
+                            <path d="M3 21C3 17 7 14 12 14C17 14 21 17 21 21" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>이대행</span>
+                    </div>
+                </div>
+                <div class="work-actions">
+                    <button class="btn btn-disabled" disabled>검수 중</button>
+                </div>
+            </div>
+
+            <!-- Card 5 - 파트너 작업 중 (작업 기록하기) -->
+            <div class="work-card worker-card" data-role="worker">
+                <span class="role-badge worker">파트너</span>
+                <span class="status-badge today">Today</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                        <circle cx="12" cy="8" r="4" stroke="#FFA654" stroke-width="2"/>
+                        <path d="M12 12C9 12 6 13 6 16V18H18V16C18 13 15 12 12 12Z" stroke="#FFA654" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M8 18V20C8 21.1046 8.89543 22 10 22H14C15.1046 22 16 21.1046 16 20V18" stroke="#FFA654" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <h3 class="work-title" style="margin: 0;">콩 선별 작업</h3>
+                </div>
+                <div class="work-meta" style="margin-top: 10px;">
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <path d="M21 10C21 17 12 23 12 23C12 23 3 17 3 10C3 7.61305 3.94821 5.32387 5.63604 3.63604C7.32387 1.94821 9.61305 1 12 1C14.3869 1 16.6761 1.94821 18.364 3.63604C20.0518 5.32387 21 7.61305 21 10Z" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="3" stroke="#999999" stroke-width="2"/>
+                        </svg>
+                        <span>익산시 왕궁면</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M8 2V6" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M3 10H21" stroke="#999999" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>11.12~11.14</span>
+                    </div>
+                    <div class="meta-item">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                            <circle cx="12" cy="8" r="5" stroke="#999999" stroke-width="2"/>
+                            <path d="M3 21C3 17 7 14 12 14C17 14 21 17 21 21" stroke="#999999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>박파트너</span>
+                    </div>
+                </div>
+                <div class="work-actions">
+                    <button class="btn btn-primary" onclick="openDiaryModal()">작업 기록하기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item">
+                <div class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9 22V12H15V22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>홈</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>등록</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 15C21 15.5304 20.7893 16.0391 20.4142 16.4142C20.0391 16.7893 19.5304 17 19 17H7L3 21V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>채팅</div>
+            </div>
+            <div class="nav-item active">
+                <div class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 6H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M8 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M8 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M3 6H3.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M3 12H3.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M3 18H3.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="nav-badge">3</span>
+                </div>
+                <div>작업</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>MY</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal (농가용) -->
+    <div class="modal-overlay" id="detailModal" onclick="closeModal('detailModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title" id="detailModalTitle">작업 상세</h2>
+                <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+                <!-- 동적 내용 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Work Detail Modal (완료 작업 상세) -->
+    <div class="modal-overlay" id="completeDetailModal" onclick="closeModal('completeDetailModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title">작업 상세</h2>
+                <button class="modal-close" onclick="closeModal('completeDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="completeDetailModalBody">
+                <!-- 동적 내용 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Work Confirmation Modal (작업 시작 확인) -->
+    <div class="modal-overlay" id="startWorkModal" onclick="closeModal('startWorkModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title">작업 시작 확인</h2>
+                <button class="modal-close" onclick="closeModal('startWorkModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- 작업 정보 -->
+                <div style="background: #FFF7ED; padding: 16px; border-radius: 12px; margin-bottom: 20px; border: 1.5px solid #FDBA74;">
+                    <h3 style="font-size: 16px; font-weight: 700; color: #1F1F1F; margin-bottom: 12px;">📋 콤바인 벼 수확 작업</h3>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666666;">
+                            <span>📍</span>
+                            <span>익산시 삼기면</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666666;">
+                            <span>📅</span>
+                            <span>11.13 ~ 11.15 (3일간)</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666666;">
+                            <span>👤</span>
+                            <span>의뢰인: 박파트너</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666666;">
+                            <span>💰</span>
+                            <span>시급: ₩15,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 작업 전 체크리스트 -->
+                <div style="margin-bottom: 24px;">
+                    <h4 style="font-size: 15px; font-weight: 700; color: #1F1F1F; margin-bottom: 12px;">작업 시작 전 확인사항</h4>
+                    <div style="background: white; border: 1.5px solid #E8E8E8; border-radius: 12px; padding: 16px;">
+                        <label style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; cursor: pointer;">
+                            <input type="checkbox" id="check1" style="width: 20px; height: 20px; margin-top: 2px; cursor: pointer;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 14px; font-weight: 600; color: #1F1F1F; margin-bottom: 2px;">작업 위치 및 범위 확인</div>
+                                <div style="font-size: 12px; color: #666666;">작업 장소와 작업 범위를 정확히 파악했습니다</div>
+                            </div>
+                        </label>
+                        <label style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; cursor: pointer;">
+                            <input type="checkbox" id="check2" style="width: 20px; height: 20px; margin-top: 2px; cursor: pointer;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 14px; font-weight: 600; color: #1F1F1F; margin-bottom: 2px;">장비 및 도구 점검 완료</div>
+                                <div style="font-size: 12px; color: #666666;">필요한 장비와 도구가 정상 작동합니다</div>
+                            </div>
+                        </label>
+                        <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                            <input type="checkbox" id="check3" style="width: 20px; height: 20px; margin-top: 2px; cursor: pointer;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 14px; font-weight: 600; color: #1F1F1F; margin-bottom: 2px;">안전 수칙 숙지</div>
+                                <div style="font-size: 12px; color: #666666;">작업 안전 수칙을 숙지하고 준수하겠습니다</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 안내 메시지 -->
+                <div style="background: #EFF6FF; padding: 14px; border-radius: 12px; margin-bottom: 20px; border: 1.5px solid #BFDBFE;">
+                    <div style="font-size: 13px; color: #1E40AF; line-height: 1.6;">
+                        💡 <strong>작업 시작 후에는</strong><br>
+                        • 작업 일지를 수시로 기록해주세요<br>
+                        • 현장 사진을 첨부하면 신뢰도가 높아집니다<br>
+                        • 작업 완료 시 검수 요청을 보낼 수 있습니다
+                    </div>
+                </div>
+
+                <!-- 버튼 -->
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-default" style="flex: 1; padding: 14px; font-size: 15px;" onclick="closeModal('startWorkModal')">취소</button>
+                    <button class="btn btn-primary" style="flex: 2; padding: 14px; font-size: 15px;" onclick="confirmStartWork()">작업 시작하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diary Modal (파트너용) -->
+    <div class="modal-overlay" id="diaryModal" onclick="closeModal('diaryModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title">작업 일지 작성</h2>
+                <button class="modal-close" onclick="closeModal('diaryModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- 작업 요약 카드 -->
+                <div style="background: #FFF7ED; padding: 14px; border-radius: 12px; margin-bottom: 20px; border: 1.5px solid #FDBA74;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 12px; color: #C2410C; margin-bottom: 4px;">📍 작업 위치</div>
+                            <div style="font-size: 14px; font-weight: 600; color: #9A3412;">익산시 왕궁면</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; color: #C2410C; margin-bottom: 4px;">현재 진행률</div>
+                            <div style="font-size: 18px; font-weight: 700; color: #EA580C;">40%</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid #FED7AA;">
+                        <div style="font-size: 12px; color: #9A3412;">
+                            <span style="opacity: 0.7;">시급</span> <span style="font-weight: 600;">₩11,000</span>
+                        </div>
+                        <div style="font-size: 12px; color: #9A3412;">
+                            <span style="opacity: 0.7;">예상 총액</span> <span style="font-weight: 700;">₩88,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">작업 날짜</label>
+                    <input type="date" class="form-input" id="diaryDate">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">오늘 작업 시간</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="number" class="form-input" id="workHours" placeholder="시간" min="0" max="24" style="flex: 1;">
+                        <input type="number" class="form-input" id="workMinutes" placeholder="분" min="0" max="59" style="flex: 1;">
+                    </div>
+                    <div style="font-size: 12px; color: #666666; margin-top: 6px;">
+                        예: 3시간 20분 작업 시 → 시간: 3, 분: 20 입력
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">작업 진행률 (%)</label>
+                    <input type="range" id="progressSlider" min="0" max="100" value="40" 
+                           style="width: 100%; height: 6px; border-radius: 5px; cursor: pointer;"
+                           oninput="document.getElementById('progressValue').textContent = this.value + '%'">
+                    <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                        <span style="font-size: 12px; color: #666666;">0%</span>
+                        <span id="progressValue" style="font-size: 16px; font-weight: 700; color: #FF8A34;">40%</span>
+                        <span style="font-size: 12px; color: #666666;">100%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">작업 내용</label>
+                    <div style="position: relative;">
+                        <textarea class="form-textarea" id="diaryContent" placeholder="오늘 수행한 작업 내용을 상세히 기록해주세요.&#10;예: 2구역 방제 완료, 약제 살포 진행, 3구역은 내일 예정" style="padding-right: 50px;"></textarea>
+                        <button id="voiceBtn" onclick="toggleVoiceRecognition()" style="position: absolute; bottom: 12px; right: 12px; background: white; border: 1.5px solid #E8E8E8; border-radius: 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;">
+                            <svg id="voiceIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 1C10.3431 1 9 2.34315 9 4V12C9 13.6569 10.3431 15 12 15C13.6569 15 15 13.6569 15 12V4C15 2.34315 13.6569 1 12 1Z" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M19 10V12C19 15.866 15.866 19 12 19C8.13401 19 5 15.866 5 12V10" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 19V23" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M8 23H16" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="voiceStatus" style="font-size: 12px; color: #666666; margin-top: 8px; display: none;">
+                        <span style="display: inline-block; width: 8px; height: 8px; background: #FF4444; border-radius: 50%; margin-right: 6px; animation: pulse 1.5s infinite;"></span>
+                        음성 인식 중... 말씀해주세요
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">현장 사진 (선택)</label>
+                    <div style="font-size: 12px; color: #666666; margin-bottom: 8px;">현장 사진이나 결과물을 첨부하면 신뢰도가 높아집니다.</div>
+                    <div style="border: 2px dashed #E8E8E8; border-radius: 12px; padding: 32px; text-align: center; cursor: pointer;" onclick="document.getElementById('photoInput').click()">
+                        <div style="font-size: 48px; margin-bottom: 8px;">📷</div>
+                        <div style="font-size: 13px; color: #666666;">사진 추가하기</div>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" multiple style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; background: #F0FDF4; padding: 12px; border-radius: 10px; border: 1.5px solid #BBF7D0;">
+                        <input type="checkbox" id="workComplete" style="width: 20px; height: 20px; cursor: pointer;">
+                        <div>
+                            <div style="font-size: 14px; font-weight: 600; color: #166534;">오늘 작업을 완료로 표시</div>
+                            <div style="font-size: 12px; color: #15803D; margin-top: 2px;">체크 시 진행률이 100%로 자동 설정되며, 검수 단계로 전환됩니다.</div>
+                        </div>
+                    </label>
+                </div>
+
+                <button class="btn-submit" onclick="submitDiary()">일지 저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update Today Notification
+        function updateTodayNotification() {
+            document.getElementById('todayText').textContent = '오늘 총 2건의 작업이 예정되어 있습니다';
+        }
+
+        // Filter
+        function filterRole(role) {
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const cards = document.querySelectorAll('.work-card');
+            cards.forEach(card => {
+                if (role === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = card.dataset.role === role ? 'block' : 'none';
+                }
+            });
+        }
+
+        // Tab Switch
+        function switchTab(tab) {
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const workList = document.querySelector('.work-list');
+
+            if (tab === 'complete') {
+                // 완료 탭 - 미니멀 디자인
+                workList.innerHTML = `
+                    <!-- 완료 작업 1 - 농가 -->
+                    <div class="work-card" data-role="farmer" style="border-left: none; border: 1.5px solid #E8E8E8; padding: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="background: #F4EDFF; color: #7555DA; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 500;">농가</span>
+                                <h3 class="work-title" style="margin: 0; font-size: 16px;">감자 수확 작업</h3>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 12px; color: #999999; flex-wrap: wrap;">
+                            <span>📍 전주시 덕진구</span>
+                            <span>·</span>
+                            <span>📅 10.25~10.27</span>
+                            <span>·</span>
+                            <span>👤 김농부</span>
+                        </div>
+
+                        <div style="height: 1px; background: #F0F0F0; margin: 12px 0;"></div>
+
+                        <!-- 작업 요약 -->
+                        <div style="display: flex; justify-content: space-around; text-align: center; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-size: 10px; color: #999999; margin-bottom: 2px;">작업 시간</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #333333;">8시간</div>
+                            </div>
+                            <div style="width: 1px; background: #E5E5E5;"></div>
+                            <div>
+                                <div style="font-size: 10px; color: #999999; margin-bottom: 2px;">일지</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #333333;">3건</div>
+                            </div>
+                            <div style="width: 1px; background: #E5E5E5;"></div>
+                            <div>
+                                <div style="font-size: 10px; color: #999999; margin-bottom: 2px;">비용</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #333333;">₩96,000</div>
+                            </div>
+                        </div>
+
+                        <div style="height: 1px; background: #F0F0F0; margin: 12px 0;"></div>
+
+                        <div style="display: flex; gap: 6px;">
+                            <button class="btn btn-default" style="flex: 1; padding: 10px; font-size: 13px;" onclick="openCompleteDetail('감자 수확 작업', 'farmer')">작업 상세</button>
+                        </div>
+                    </div>
+
+                    <!-- 완료 작업 2 - 파트너 -->
+                    <div class="work-card" data-role="worker" style="border-left: none; border: 1.5px solid #E8E8E8; padding: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="background: #FFF2E8; color: #FF7A00; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 500;">파트너</span>
+                                <h3 class="work-title" style="margin: 0; font-size: 16px;">고추 수확 작업</h3>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-size: 12px; color: #999999; flex-wrap: wrap;">
+                            <span>📍 완주군 봉동읍</span>
+                            <span>·</span>
+                            <span>📅 10.20~10.22</span>
+                            <span>·</span>
+                            <span>👤 이농부</span>
+                        </div>
+
+                        <div style="height: 1px; background: #F0F0F0; margin: 12px 0;"></div>
+
+                        <!-- 작업 요약 -->
+                        <div style="display: flex; justify-content: space-around; text-align: center; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-size: 10px; color: #999999; margin-bottom: 2px;">작업 시간</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #333333;">6.5시간</div>
+                            </div>
+                            <div style="width: 1px; background: #E5E5E5;"></div>
+                            <div>
+                                <div style="font-size: 10px; color: #999999; margin-bottom: 2px;">일지</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #333333;">2건</div>
+                            </div>
+                            <div style="width: 1px; background: #E5E5E5;"></div>
+                            <div>
+                                <div style="font-size: 10px; color: #999999; margin-bottom: 2px;">수익</div>
+                                <div style="font-size: 14px; font-weight: 700; color: #333333;">₩78,000</div>
+                            </div>
+                        </div>
+
+                        <div style="height: 1px; background: #F0F0F0; margin: 12px 0;"></div>
+
+                        <div style="display: flex; gap: 6px;">
+                            <button class="btn btn-default" style="padding: 10px; font-size: 13px;" onclick="openCompleteDetail('고추 수확 작업', 'worker')">작업 상세</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 진행 중 탭 - 원래 목록으로 복원
+                location.reload();
+            }
+        }
+
+        // Start Work - Open confirmation modal
+        function startWork() {
+            const modal = document.getElementById('startWorkModal');
+            modal.classList.add('show');
+        }
+
+        // Confirm Start Work
+        function confirmStartWork() {
+            const check1 = document.getElementById('check1').checked;
+            const check2 = document.getElementById('check2').checked;
+            const check3 = document.getElementById('check3').checked;
+
+            if (!check1 || !check2 || !check3) {
+                alert('⚠️ 모든 확인사항을 체크해주세요.');
+                return;
+            }
+
+            // 작업 시작 처리
+            closeModal('startWorkModal');
+            
+            // 카드 찾기 (콤바인 벼 수확 작업)
+            const cards = document.querySelectorAll('.work-card');
+            cards.forEach(card => {
+                if (card.querySelector('.work-title').textContent === '콤바인 벼 수확 작업') {
+                    // 상태 배지 변경
+                    const statusBadge = card.querySelector('.status-badge');
+                    statusBadge.textContent = '진행중';
+                    statusBadge.classList.remove('today');
+                    statusBadge.classList.add('progress');
+                    
+                    // 버튼 변경
+                    const button = card.querySelector('.btn');
+                    button.textContent = '작업 기록하기';
+                    button.className = 'btn btn-primary';
+                    button.onclick = openDiaryModal;
+                }
+            });
+
+            alert('✅ 작업이 시작되었습니다!\n\n작업 일지를 수시로 기록해주세요.');
+        }
+
+        // Open Diary Modal
+        function openDiaryModal() {
+            const modal = document.getElementById('diaryModal');
+            modal.classList.add('show');
+        }
+
+        // Open Farmer Detail
+        function openFarmerDetail() {
+            const modal = document.getElementById('detailModal');
+            const title = document.getElementById('detailModalTitle');
+            const body = document.getElementById('detailModalBody');
+
+            title.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span>이앙 작업</span>
+                    <span class="role-badge farmer">농가</span>
+                    <span class="status-badge progress">진행중</span>
+                </div>
+            `;
+
+            body.innerHTML = `
+                <!-- Compact Summary -->
+                <div style="background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1.5px solid #C4B5FD;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; font-size: 13px; color: #5B21B6;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <span>📍</span>
+                            <span style="font-weight: 600;">전주시 완산구</span>
+                        </div>
+                        <span style="color: #A78BFA;">•</span>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <span>📅</span>
+                            <span style="font-weight: 600;">11.10 ~ 11.12</span>
+                        </div>
+                        <span style="color: #A78BFA;">•</span>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <span>👥</span>
+                            <span style="font-weight: 600;">원주동성</span>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; padding: 14px; border-radius: 10px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 13px; color: #666666; font-weight: 600;">🔵 진행률</span>
+                            <span style="font-size: 24px; font-weight: 700; color: #7C3AED;">65%</span>
+                        </div>
+                        <div style="background: #E9D5FF; height: 10px; border-radius: 5px; overflow: hidden;">
+                            <div style="background: linear-gradient(90deg, #8B5CF6 0%, #7C3AED 100%); height: 100%; width: 65%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; padding: 16px; border-radius: 10px;">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;">
+                            <div>
+                                <div style="font-size: 11px; color: #9CA3AF; margin-bottom: 4px;">⏱ 누적 작업 시간</div>
+                                <div style="font-size: 18px; font-weight: 700; color: #1F1F1F;">5.5시간</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #9CA3AF; margin-bottom: 4px;">🧾 작성된 일지</div>
+                                <div style="font-size: 18px; font-weight: 700; color: #1F1F1F;">3건</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #9CA3AF; margin-bottom: 4px;">💸 시급</div>
+                                <div style="font-size: 18px; font-weight: 700; color: #1F1F1F;">₩12,000</div>
+                            </div>
+                            <div style="border-left: 2px solid #A78BFA; padding-left: 12px;">
+                                <div style="font-size: 11px; color: #7C3AED; margin-bottom: 4px; font-weight: 600;">💵 총 예상 비용</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #7C3AED;">₩96,000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Work Records -->
+                <div style="margin-bottom: 24px;">
+                    <div class="section-title">작업 기록</div>
+                    
+                    <div style="background: white; padding: 18px; border-radius: 12px; margin-bottom: 12px; border: 1.5px solid #E8E8E8;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-size: 14px; font-weight: 700; color: #1F1F1F; margin-bottom: 4px;">🗓 2024.11.11 (1일차)</div>
+                                <div style="font-size: 12px; color: #666666;">⏱ 2.5시간 | 📈 20% → 45%</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; color: #1F1F1F; line-height: 1.6;">
+                            1구역 이앙 완료. 날씨 양호로 작업 속도 원활.
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 18px; border-radius: 12px; margin-bottom: 12px; border: 1.5px solid #E8E8E8;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-size: 14px; font-weight: 700; color: #1F1F1F; margin-bottom: 4px;">🗓 2024.11.10 (2일차)</div>
+                                <div style="font-size: 12px; color: #666666;">⏱ 3시간 | 📈 45% → 65%</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; color: #1F1F1F; line-height: 1.6;">
+                            2구역 진행 중. 예상보다 수확량 많음.
+                        </div>
+                    </div>
+
+                    <div style="background: #FFFBEB; padding: 18px; border-radius: 12px; border: 1.5px solid #FDE68A;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <div>
+                                <div style="font-size: 14px; font-weight: 700; color: #78350F; margin-bottom: 4px;">🗓 2024.11.09 (사전 준비)</div>
+                                <div style="font-size: 12px; color: #92400E;">📋 준비 단계</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 14px; color: #78350F; line-height: 1.6;">
+                            현장 점검 완료. 토양 상태 양호, 장비 정상 작동.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #F0F9FF; padding: 16px; border-radius: 12px; border: 1.5px solid #BAE6FD; text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 13px; color: #0369A1; line-height: 1.6;">
+                        🔍 이 작업은 파트너가 진행 중입니다.<br>
+                        완료 후 검수를 진행할 수 있습니다.
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-default" style="flex: 1; padding: 14px; font-size: 14px;" onclick="closeModal('detailModal')">닫기</button>
+                </div>
+            `;
+
+            modal.classList.add('show');
+        }
+
+        // Submit Diary
+        function submitDiary() {
+            const hours = document.getElementById('workHours').value;
+            const content = document.getElementById('diaryContent').value;
+            
+            if (!hours || !content) {
+                alert('⚠️ 작업 시간과 내용을 입력해주세요.');
+                return;
+            }
+
+            const isComplete = document.getElementById('workComplete').checked;
+            
+            if (confirm('일지를 저장하시겠습니까?')) {
+                alert(isComplete ? 
+                    '✅ 일지가 저장되었습니다!\n\n작업 완료로 표시되어 검수 요청이 전송되었습니다.' : 
+                    '✅ 일지가 저장되었습니다!');
+                closeModal('diaryModal');
+            }
+        }
+
+        // 음성 인식 기능
+        let recognition;
+        let isRecording = false;
+
+        function toggleVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('⚠️ 이 브라우저는 음성 인식을 지원하지 않습니다.\nChrome, Edge, Safari에서 사용해주세요.');
+                return;
+            }
+
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceStatus = document.getElementById('voiceStatus');
+            const textarea = document.getElementById('diaryContent');
+
+            if (isRecording) {
+                // 녹음 중지
+                if (recognition) {
+                    recognition.stop();
+                }
+                voiceBtn.classList.remove('recording');
+                voiceStatus.style.display = 'none';
+                isRecording = false;
+            } else {
+                // 녹음 시작
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                
+                recognition.lang = 'ko-KR';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+
+                let finalTranscript = '';
+
+                recognition.onstart = function() {
+                    voiceBtn.classList.add('recording');
+                    voiceStatus.style.display = 'block';
+                    isRecording = true;
+                };
+
+                recognition.onresult = function(event) {
+                    let interimTranscript = '';
+                    
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript + ' ';
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+
+                    // 기존 텍스트에 추가
+                    const currentText = textarea.value;
+                    const baseText = currentText.replace(/\[인식 중\.\.\.\].*$/, '').trim();
+                    
+                    if (interimTranscript) {
+                        textarea.value = baseText + (baseText ? '\n' : '') + finalTranscript + '[인식 중...] ' + interimTranscript;
+                    } else {
+                        textarea.value = baseText + (baseText ? '\n' : '') + finalTranscript;
+                    }
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('음성 인식 오류:', event.error);
+                    voiceBtn.classList.remove('recording');
+                    voiceStatus.style.display = 'none';
+                    isRecording = false;
+                    
+                    if (event.error === 'no-speech') {
+                        alert('음성이 감지되지 않았습니다. 다시 시도해주세요.');
+                    } else if (event.error === 'not-allowed') {
+                        alert('마이크 권한이 필요합니다. 브라우저 설정에서 마이크 권한을 허용해주세요.');
+                    }
+                };
+
+                recognition.onend = function() {
+                    voiceBtn.classList.remove('recording');
+                    voiceStatus.style.display = 'none';
+                    isRecording = false;
+                    
+                    // 최종 정리
+                    const currentText = textarea.value.replace(/\[인식 중\.\.\.\].*$/, '').trim();
+                    textarea.value = currentText;
+                };
+
+                recognition.start();
+            }
+        }
+
+        // Open Complete Work Detail
+        function openCompleteDetail(workName, role) {
+            const modal = document.getElementById('completeDetailModal');
+            const body = document.getElementById('completeDetailModalBody');
+
+            const data = {
+                '감자 수확 작업': {
+                    location: '전주시 덕진구',
+                    date: '10.25 ~ 10.27',
+                    team: '김농부',
+                    hours: '8시간',
+                    diaries: '3건',
+                    amount: '₩96,000',
+                    hasReview: false
+                },
+                '고추 수확 작업': {
+                    location: '완주군 봉동읍',
+                    date: '10.20 ~ 10.22',
+                    team: '이농부',
+                    hours: '6.5시간',
+                    diaries: '2건',
+                    amount: '₩78,000',
+                    hasReview: true,
+                    rating: '5.0',
+                    review: '꼼꼼하고 성실하게 작업해주셨어요!'
+                }
+            };
+
+            const work = data[workName];
+
+            body.innerHTML = `
+                <!-- 작업 정보 -->
+                <div style="background: #FAFAFA; padding: 18px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #E8E8E8;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+                        <span style="font-size: 16px;">✅</span>
+                        <span style="font-size: 13px; color: #666666; font-weight: 600;">완료</span>
+                    </div>
+                    
+                    <h3 style="font-size: 18px; font-weight: 700; color: #1F1F1F; margin-bottom: 14px;">${workName}</h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666666;">
+                            <span>📍</span>
+                            <span>${work.location}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666666;">
+                            <span>📅</span>
+                            <span>${work.date}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666666;">
+                            <span>👤</span>
+                            <span>${role === 'farmer' ? '담당자' : '의뢰인'}: ${work.team}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 작업 요약 -->
+                <div style="margin-bottom: 20px;">
+                    <div class="section-title">작업 요약</div>
+                    <div style="background: #FAFAFA; padding: 16px; border-radius: 12px; border: 1px solid #E8E8E8;">
+                        <div style="display: flex; justify-content: space-around; text-align: center;">
+                            <div>
+                                <div style="font-size: 12px; color: #999999; margin-bottom: 6px;">작업 시간</div>
+                                <div style="font-size: 18px; font-weight: 700; color: #333333;">${work.hours}</div>
+                            </div>
+                            <div style="width: 1px; background: #E5E5E5;"></div>
+                            <div>
+                                <div style="font-size: 12px; color: #999999; margin-bottom: 6px;">작성 일지</div>
+                                <div style="font-size: 18px; font-weight: 700; color: #333333;">${work.diaries}</div>
+                            </div>
+                            <div style="width: 1px; background: #E5E5E5;"></div>
+                            <div>
+                                <div style="font-size: 12px; color: #999999; margin-bottom: 6px;">${role === 'farmer' ? '총 비용' : '총 수익'}</div>
+                                <div style="font-size: 18px; font-weight: 700; color: #333333;">${work.amount}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 작업 일지 -->
+                <div style="margin-bottom: 20px;">
+                    <div class="section-title">작업 일지</div>
+                    
+                    <div style="background: white; padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #E8E8E8;">
+                        <div style="font-size: 14px; font-weight: 700; color: #1F1F1F; margin-bottom: 8px;">📅 2024.10.27 (마지막 날)</div>
+                        <div style="font-size: 12px; color: #999999; margin-bottom: 10px;">⏱ 3시간 | 📈 70% → 100%</div>
+                        <div style="font-size: 14px; color: #666666; line-height: 1.6;">
+                            최종 구역 작업 완료. 전체 품질 확인 후 정리 작업까지 마무리했습니다.
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #E8E8E8;">
+                        <div style="font-size: 14px; font-weight: 700; color: #1F1F1F; margin-bottom: 8px;">📅 2024.10.26 (2일차)</div>
+                        <div style="font-size: 12px; color: #999999; margin-bottom: 10px;">⏱ 3시간 | 📈 40% → 70%</div>
+                        <div style="font-size: 14px; color: #666666; line-height: 1.6;">
+                            2구역 작업 진행. 날씨 양호하여 계획보다 빠르게 진행되었습니다.
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 16px; border-radius: 12px; border: 1px solid #E8E8E8;">
+                        <div style="font-size: 14px; font-weight: 700; color: #1F1F1F; margin-bottom: 8px;">📅 2024.10.25 (1일차)</div>
+                        <div style="font-size: 12px; color: #999999; margin-bottom: 10px;">⏱ 2시간 | 📈 0% → 40%</div>
+                        <div style="font-size: 14px; color: #666666; line-height: 1.6;">
+                            1구역 작업 시작. 장비 점검 완료 후 본격적인 수확 작업을 진행했습니다.
+                        </div>
+                    </div>
+                </div>
+
+                ${work.hasReview ? `
+                    <!-- 받은 후기 -->
+                    <div style="margin-bottom: 20px;">
+                        <div class="section-title">받은 후기</div>
+                        <div style="background: #FAFAFA; padding: 16px; border-radius: 12px; border: 1px solid #E8E8E8;">
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                <span style="font-size: 24px; color: #FFD700;">⭐</span>
+                                <div>
+                                    <div style="font-size: 16px; color: #333333; font-weight: 700; margin-bottom: 2px;">★★★★★ ${work.rating}</div>
+                                    <div style="font-size: 12px; color: #999999;">${work.date}</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; color: #666666; line-height: 1.6;">
+                                "${work.review}"
+                            </div>
+                        </div>
+                    </div>
+                ` : `
+                    <!-- 후기 대기 -->
+                    <div style="margin-bottom: 20px;">
+                        <div class="section-title">작업 후기</div>
+                        <div style="background: #FAFAFA; padding: 16px; border-radius: 12px; border: 1px solid #E8E8E8; text-align: center;">
+                            <span style="font-size: 24px; color: #FFD700;">⭐</span>
+                            <div style="font-size: 13px; color: #666666; margin-top: 8px;">
+                                ${role === 'farmer' ? '작업이 만족스러우셨나요? 후기를 남겨주세요.' : '아직 후기를 받지 못했습니다.'}
+                            </div>
+                        </div>
+                    </div>
+                `}
+
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-default" style="flex: 1; padding: 14px;" onclick="closeModal('completeDetailModal')">닫기</button>
+                    ${!work.hasReview && role === 'farmer' ? `
+                        <button class="btn btn-primary" style="flex: 1; padding: 14px;" onclick="alert('후기 작성 화면')">후기 작성</button>
+                    ` : ''}
+                </div>
+            `;
+
+            modal.classList.add('show');
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Initialize
+        updateTodayNotification();
+        
+        // Set today's date
+        document.getElementById('diaryDate').value = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>

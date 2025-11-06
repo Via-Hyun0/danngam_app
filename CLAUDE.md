@@ -399,8 +399,47 @@ lib/shared/models/
 ---
 
 ## 참고 문서
-- **PRD**: `docs/PRD.md` - 제품 요구사항 상세
-- **정보 구조**: PRD 섹션 4 참고
+
+### ⭐ 필독 (작업 시작 전)
+- **REFACTORING_PLAN.md**: 현재 리팩토링 진행 상황 및 Phase별 작업 계획
+- **DEV_REQUIREMENTS.md**: Wireframe 단계 개발 명세 (현재 목표)
+
+### 참고용
+- **PRD_V2.md**: HTML 시안 분석 (최종 목표, 지금은 참고만)
+- **PRD.md**: 이전 제품 요구사항 (레거시)
+- **STATE_MANAGEMENT.md**: 상태 관리 설계 (나중에 참고)
+
+---
+
+## 현재 프로젝트 단계
+
+### Low-fidelity Wireframe ← 지금 여기!
+
+**목표**:
+- 화면 구조, 정보 배치, 기능 흐름 검증
+- Grayscale만 사용 (컬러 없음)
+- Material Icons만 사용 (이모지 금지)
+- 더미 데이터 사용 (Firebase 연결 없음)
+- 로컬 state만 사용 (Riverpod 미사용)
+
+**기준 문서**: `docs/DEV_REQUIREMENTS.md`
+
+### 브랜치 전략
+```
+main (안정 버전)
+  │
+  ├─ backup/before-refactor (리팩토링 전 백업) ← 참고용
+  │
+  └─ refactor/wireframe-phase1 (작업 브랜치) ← 여기서 작업
+```
+
+### 진행 상황
+- Phase 0: 문서 작성 중
+- Phase 1: 예정 (features 백업 및 구조 재편성)
+- Phase 2: 예정 (데이터 모델 재정의)
+- Phase 3: 예정 (핵심 화면 재구현)
+
+**상세 진행 상황**: `docs/REFACTORING_PLAN.md` 참조
 
 ---
 

@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>채팅 탭 - 신청 방식 플로우</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+            background-color: #fafafa;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            padding-bottom: 70px;
+        }
+
+        /* 상단 헤더 */
+        .header {
+            background-color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 16px;
+        }
+
+        .header-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #333333;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            color: #757575;
+        }
+
+        /* 상단 탭 */
+        .main-tabs {
+            display: flex;
+            padding: 0 20px 12px;
+            gap: 8px;
+        }
+
+        .main-tab {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px 8px 0 0;
+            background-color: transparent;
+            color: #9e9e9e;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .main-tab.active {
+            color: #333333;
+            background-color: #fafafa;
+            border-bottom-color: #ff7a00;
+        }
+
+        /* 안 읽음 토글 */
+        .unread-toggle-area {
+            padding: 8px 20px 12px;
+            background-color: #fafafa;
+        }
+
+        .unread-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .unread-toggle input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #ff7a00;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            color: #757575;
+            font-weight: 500;
+        }
+
+        /* 채팅 리스트 */
+        .chat-list {
+            padding: 8px 0;
+        }
+
+        .chat-item {
+            background-color: white;
+            padding: 18px 20px;
+            margin: 0;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            gap: 14px;
+            position: relative;
+        }
+
+        .chat-item:hover {
+            background-color: #fafafa;
+        }
+
+        .chat-item[data-unread="true"] .chat-title {
+            font-weight: 700;
+        }
+
+        .category-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+            position: relative;
+            background-color: #f5f5f5;
+        }
+
+        .role-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .unread-indicator {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 10px;
+            height: 10px;
+            background-color: #ff3b30;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .chat-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+
+        .chat-title-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 2px;
+        }
+
+        .chat-summary {
+            font-size: 12px;
+            color: #9e9e9e;
+            line-height: 1.3;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: #bdbdbd;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .chat-preview {
+            font-size: 13px;
+            color: #9e9e9e;
+            line-height: 1.4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-text {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* 상태 라벨 */
+        .status-label {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .status-label.pending {
+            background-color: #fff3e6;
+            color: #ff7a00;
+        }
+
+        .status-label.in-progress {
+            background-color: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .status-label.completed {
+            background-color: #f5f5f5;
+            color: #bdbdbd;
+        }
+
+        .status-label.canceled {
+            background-color: #f5f5f5;
+            color: #bdbdbd;
+        }
+
+        /* 채팅방 화면 */
+        .chat-room {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background-color: white;
+            z-index: 200;
+            flex-direction: column;
+        }
+
+        .chat-room.active {
+            display: flex;
+        }
+
+        .chat-room-header {
+            background-color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .back-button {
+            font-size: 24px;
+            cursor: pointer;
+            color: #333333;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .chat-room-info {
+            flex: 1;
+        }
+
+        .chat-room-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333333;
+        }
+
+        .chat-room-status {
+            font-size: 12px;
+            color: #757575;
+            margin-top: 2px;
+        }
+
+        .more-button {
+            font-size: 20px;
+            cursor: pointer;
+            color: #757575;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+
+        /* 작업 신청 요약 카드 */
+        .application-summary-card {
+            background-color: #f9f9f9;
+            border: 1px solid #e8e8e8;
+            margin: 16px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .application-summary-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .application-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .application-summary-icon {
+            font-size: 18px;
+        }
+
+        .application-summary-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333333;
+        }
+
+        /* 신청자 수 표시 */
+        .applicant-count {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #ff7a00;
+            font-weight: 600;
+            background-color: #fff3e6;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        /* 신청자 프로필 */
+        .applicant-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .applicant-avatar {
+            flex-shrink: 0;
+        }
+
+        .avatar-circle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border: 2px solid #e8e8e8;
+        }
+
+        .applicant-info {
+            flex: 1;
+        }
+
+        .applicant-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 4px;
+        }
+
+        .applicant-stats {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #757575;
+        }
+
+        .rating {
+            color: #ff7a00;
+            font-weight: 600;
+        }
+
+        .divider {
+            color: #e0e0e0;
+        }
+
+        .distance {
+            color: #757575;
+        }
+
+        .view-profile-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            background-color: #fff;
+            color: #757575;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* 컨텐츠 섹션 */
+        .application-summary-content {
+            padding: 16px;
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 12px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .view-more-btn {
+            font-size: 12px;
+            color: #ff7a00;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* 장비 카드 */
+        .equipment-card {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .equipment-placeholder {
+            width: 64px;
+            height: 64px;
+            background-color: #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            border: 1px solid #e8e8e8;
+            flex-shrink: 0;
+        }
+
+        .equipment-details {
+            flex: 1;
+        }
+
+        .equipment-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 6px;
+        }
+
+        .equipment-specs {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .spec-item {
+            font-size: 12px;
+            color: #757575;
+        }
+
+        /* 파트너 메시지 */
+        .application-message {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333333;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 3px solid #ff7a00;
+        }
+
+        /* 리뷰 */
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-item {
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .review-rating {
+            font-size: 12px;
+            color: #ff7a00;
+        }
+
+        .review-date {
+            font-size: 11px;
+            color: #9e9e9e;
+        }
+
+        .review-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #333333;
+            margin-bottom: 6px;
+        }
+
+        .review-author {
+            font-size: 11px;
+            color: #9e9e9e;
+            font-style: italic;
+        }
+
+        /* 액션 버튼 (2개) */
+        .application-summary-actions {
+            display: flex;
+            gap: 8px;
+            padding: 16px;
+            background-color: #fff;
+            border-top: 1px solid #f0f0f0;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .application-action {
+            flex: 1;
+            padding: 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .application-action.select {
+            background-color: #ff7a00;
+            color: white;
+        }
+
+        .application-action.reject {
+            background-color: #f5f5f5;
+            color: #757575;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* 메시지 영역 */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .message-system {
+            background-color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            color: #757575;
+            margin: 20px 0;
+            line-height: 1.7;
+        }
+
+        .message-system strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #333333;
+        }
+
+        .message-system.highlight {
+            border-left: 3px solid #ff7a00;
+            text-align: left;
+        }
+
+        /* 메시지 말풍선 */
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin: 8px 0;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .message-sent {
+            margin-left: auto;
+            background-color: #ff7a00;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-received {
+            margin-right: auto;
+            background-color: white;
+            color: #333333;
+            border: 1px solid #e8e8e8;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-sender {
+            font-size: 12px;
+            color: #757575;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #9e9e9e;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .message-received .message-time {
+            text-align: left;
+        }
+
+        /* 빠른 답장 */
+        .quick-replies {
+            padding: 12px 16px;
+            background-color: #fafafa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .quick-reply-label {
+            font-size: 12px;
+            color: #757575;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .quick-reply-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quick-reply-btn {
+            padding: 10px 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            background-color: white;
+            color: #333333;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-reply-btn:hover {
+            background-color: #fff3e6;
+            border-color: #ff7a00;
+            color: #ff7a00;
+        }
+
+        .quick-reply-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 메시지 입력 영역 */
+        .message-input-area {
+            background-color: white;
+            padding: 12px 16px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #f5f5f5;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .message-input {
+            flex: 1;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            resize: none;
+            max-height: 100px;
+        }
+
+        .send-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #ff7a00;
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* 하단 네비게이션 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background-color: white;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            z-index: 100;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+            cursor: pointer;
+            text-decoration: none;
+            color: #9e9e9e;
+            transition: all 0.2s;
+            position: relative;
+            padding: 4px 0;
+        }
+
+        .nav-item.active {
+            color: #ff7a00;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2;
+        }
+
+        .nav-item.active .nav-icon {
+            stroke-width: 2.5;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: 0;
+            right: calc(50% - 16px);
+            background-color: #ff3b30;
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 16px;
+            text-align: center;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 채팅 리스트 화면 -->
+    <div class="header">
+        <div class="header-top">
+            <div class="header-title">채팅</div>
+            <div class="header-actions">
+                <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="openSearch()">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                </svg>
+                <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" onclick="openFilter()">
+                    <line x1="4" y1="6" x2="20" y2="6"/>
+                    <line x1="4" y1="12" x2="20" y2="12"/>
+                    <line x1="4" y1="18" x2="20" y2="18"/>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- 상단 탭: 관계 기준 -->
+        <div class="main-tabs">
+            <button class="main-tab active" data-tab="all">전체</button>
+            <button class="main-tab" data-tab="farm">농가</button>
+            <button class="main-tab" data-tab="partner">파트너</button>
+        </div>
+
+        <!-- 안 읽음 토글 -->
+        <div class="unread-toggle-area">
+            <label class="unread-toggle">
+                <input type="checkbox" id="unreadFilter" onchange="toggleUnreadFilter()">
+                <span class="toggle-label">📩 안 읽은 채팅만 보기</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="chat-list">
+        <!-- 대기 중 - 안읽음 (농가 관점) -->
+        <div class="chat-item" data-status="pending" data-role="farm" data-unread="true" onclick="openChatRoom('pending')">
+            <div class="category-icon">
+                🌱
+                <div class="role-badge">👨‍🌾</div>
+                <div class="unread-indicator"></div>
+            </div>
+            <div class="chat-content">
+                <div class="chat-header">
+                    <div class="chat-title-area">
+                        <div class="chat-title">옥수수 파종 작업</div>
+                        <div class="chat-summary">11.14~11.16 · 김제시 금구면 · 신청 3명</div>
+                    </div>
+                    <span class="chat-time">10분 전</span>
+                </div>
+                <div class="chat-preview">
+                    <span class="preview-text">작업 신청이 도착했습니다.</span>
+                    <span class="status-label pending">대기 중</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 대기 중 (여러 신청 검토) -->
+        <div class="chat-item" data-status="pending" data-role="farm" data-unread="false" onclick="openChatRoom('pending')">
+            <div class="category-icon">
+                🌾
+                <div class="role-badge">👨‍🌾</div>
+            </div>
+            <div class="chat-content">
+                <div class="chat-header">
+                    <div class="chat-title-area">
+                        <div class="chat-title">고구마 수확 대행</div>
+                        <div class="chat-summary">11.10~11.12 · 전주시 완산구 · 신청 5명</div>
+                    </div>
+                    <span class="chat-time">2시간 전</span>
+                </div>
+                <div class="chat-preview">
+                    <span class="preview-text">작업 신청이 도착했습니다.</span>
+                    <span class="status-label pending">대기 중</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 진행 중 (선택 완료) - 파트너 관점 -->
+        <div class="chat-item" data-status="in-progress" data-role="partner" data-unread="true" onclick="openChatRoom('in-progress')">
+            <div class="category-icon">
+                🌾
+                <div class="role-badge">🌾</div>
+                <div class="unread-indicator"></div>
+            </div>
+            <div class="chat-content">
+                <div class="chat-header">
+                    <div class="chat-title-area">
+                        <div class="chat-title">벼 수확 대행</div>
+                        <div class="chat-summary">11.13~11.15 · 익산시 삼기면</div>
+                    </div>
+                    <span class="chat-time">1시간 전</span>
+                </div>
+                <div class="chat-preview">
+                    <span class="preview-text">작업 준비를 시작해주세요</span>
+                    <span class="status-label in-progress">진행 중</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 완료 -->
+        <div class="chat-item" data-status="completed" data-role="farm" data-unread="false" onclick="openChatRoom('completed')">
+            <div class="category-icon">
+                💧
+                <div class="role-badge">👨‍🌾</div>
+            </div>
+            <div class="chat-content">
+                <div class="chat-header">
+                    <div class="chat-title-area">
+                        <div class="chat-title">방제 작업</div>
+                        <div class="chat-summary">10.28~10.30 · 완주군 봉동읍</div>
+                    </div>
+                    <span class="chat-time">11.01</span>
+                </div>
+                <div class="chat-preview">
+                    <span class="preview-text">작업이 완료되었습니다. 수고하셨습니다!</span>
+                    <span class="status-label completed">완료</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 채팅방 화면 -->
+    <div class="chat-room" id="chatRoom">
+        <div class="chat-room-header">
+            <button class="back-button" onclick="closeChatRoom()">←</button>
+            <div class="chat-room-info">
+                <div class="chat-room-title">옥수수 파종 작업</div>
+                <div class="chat-room-status">대기 중 · 신청자 3명</div>
+            </div>
+            <button class="more-button" onclick="openChatMenu()">⋯</button>
+        </div>
+
+        <!-- 작업 신청 요약 카드 -->
+        <div class="application-summary-card" id="applicationSummary">
+            <div class="application-summary-header">
+                <div class="application-header-left">
+                    <span class="application-summary-icon">📝</span>
+                    <span class="application-summary-title">작업 신청 도착</span>
+                </div>
+                <div class="applicant-count">
+                    <span>👥 신청 3명</span>
+                </div>
+            </div>
+            
+            <!-- 신청자 프로필 -->
+            <div class="applicant-profile">
+                <div class="applicant-avatar">
+                    <div class="avatar-circle">👤</div>
+                </div>
+                <div class="applicant-info">
+                    <div class="applicant-name">이파트너</div>
+                    <div class="applicant-stats">
+                        <span class="rating">⭐ 4.9</span>
+                        <span class="divider">|</span>
+                        <span class="work-count">완료 45건</span>
+                        <span class="divider">|</span>
+                        <span class="distance">📍 12.5km</span>
+                    </div>
+                </div>
+                <button class="view-profile-btn" onclick="viewApplicantProfile()">프로필</button>
+            </div>
+
+            <!-- 보유 장비 -->
+            <div class="application-summary-content">
+                <div class="section-title">보유 장비</div>
+                <div class="equipment-card">
+                    <div class="equipment-placeholder">🚜</div>
+                    <div class="equipment-details">
+                        <div class="equipment-name">파종기</div>
+                        <div class="equipment-specs">
+                            <div class="spec-item">제조사: 대동농기계</div>
+                            <div class="spec-item">모델: DS-800</div>
+                            <div class="spec-item">연식: 2022년</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 파트너 메시지 -->
+            <div class="application-summary-content">
+                <div class="section-title">파트너 메시지</div>
+                <div class="application-message">
+                    안녕하세요! 옥수수 파종 작업에 신청합니다. 
+                    해당 지역에서 파종 작업 경험이 많아 효율적으로 진행 가능합니다. 
+                    파종기 상태 좋으며, 일정 조율도 가능하니 편하게 말씀해주세요!
+                </div>
+            </div>
+
+            <!-- 최근 리뷰 -->
+            <div class="application-summary-content">
+                <div class="section-header">
+                    <div class="section-title">최근 리뷰</div>
+                    <button class="view-more-btn" onclick="viewAllReviews()">전체보기 (45개) →</button>
+                </div>
+                <div class="review-list">
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="review-rating">⭐⭐⭐⭐⭐</div>
+                            <div class="review-date">2024.11.01</div>
+                        </div>
+                        <div class="review-text">파종 작업 정말 꼼꼼하게 잘 해주셨습니다. 다음에도 꼭 부탁드리고 싶어요!</div>
+                        <div class="review-author">- 김제 ○○농장</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="review-rating">⭐⭐⭐⭐⭐</div>
+                            <div class="review-date">2024.10.18</div>
+                        </div>
+                        <div class="review-text">시간 약속 정확하게 지키시고 장비 상태도 훌륭합니다. 만족스러운 작업이었습니다.</div>
+                        <div class="review-author">- 정읍 □□농가</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 다른 신청자 보기 -->
+            <div class="application-summary-content" style="background-color: #f9f9f9;">
+                <button class="view-more-btn" onclick="viewOtherApplicants()" style="width: 100%; padding: 12px; font-size: 14px; text-align: center;">
+                    👥 다른 신청자 2명 더보기 →
+                </button>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="application-summary-actions">
+                <button class="application-action reject" onclick="rejectApplication()">
+                    ✕ 거절하기
+                </button>
+                <button class="application-action select" onclick="selectApplicant()">
+                    ✓ 선택하기
+                </button>
+            </div>
+        </div>
+
+        <div class="messages" id="messagesArea">
+            <!-- 진행 중 상태 메시지들 -->
+        </div>
+
+        <!-- 빠른 답장 제안 -->
+        <div class="quick-replies" id="quickReplies" style="display: none;">
+            <div class="quick-reply-label">💬 빠른 답장</div>
+            <div class="quick-reply-buttons">
+                <button class="quick-reply-btn" onclick="sendQuickReply('안녕하세요! 일정 조율 가능할까요?')">일정 조율 가능할까요?</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('작업 예상 소요시간은 어느 정도일까요?')">소요시간은 얼마나 될까요?</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('작업 가능한 시간대가 언제인가요?')">작업 가능한 시간대가 언제인가요?</button>
+            </div>
+        </div>
+
+        <div class="message-input-area">
+            <div class="input-actions">
+                <button class="input-icon-btn" onclick="attachFile()">📎</button>
+                <button class="input-icon-btn" onclick="shareLocation()">📍</button>
+            </div>
+            <textarea class="message-input" placeholder="메시지를 입력하세요..." rows="1"></textarea>
+            <button class="send-btn">↑</button>
+        </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <div class="nav-label">홈</div>
+        </a>
+        <a href="#" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="16"/>
+                <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <div class="nav-label">등록</div>
+        </a>
+        <a href="#" class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <div class="nav-label">채팅</div>
+            <div class="nav-badge">3</div>
+        </a>
+        <a href="#" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <line x1="3" y1="9" x2="21" y2="9"/>
+                <line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+            <div class="nav-label">작업</div>
+        </a>
+        <a href="#" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <div class="nav-label">MY</div>
+        </a>
+    </nav>
+
+    <script>
+        let currentRoleFilter = 'all';
+        let showUnreadOnly = false;
+
+        // 탭 전환
+        document.querySelectorAll('.main-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                currentRoleFilter = this.getAttribute('data-tab');
+                applyFilters();
+            });
+        });
+
+        // 안 읽음 토글
+        function toggleUnreadFilter() {
+            showUnreadOnly = document.getElementById('unreadFilter').checked;
+            applyFilters();
+        }
+
+        // 필터 적용
+        function applyFilters() {
+            const chatItems = document.querySelectorAll('.chat-item');
+            let hasVisibleItems = false;
+            
+            chatItems.forEach(item => {
+                const role = item.getAttribute('data-role');
+                const isUnread = item.getAttribute('data-unread') === 'true';
+                
+                const roleMatch = currentRoleFilter === 'all' || role === currentRoleFilter;
+                const unreadMatch = !showUnreadOnly || isUnread;
+                
+                if (roleMatch && unreadMatch) {
+                    item.style.display = 'flex';
+                    hasVisibleItems = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 채팅방 열기
+        function openChatRoom(status) {
+            document.getElementById('chatRoom').classList.add('active');
+            
+            const applicationSummary = document.getElementById('applicationSummary');
+            const messagesArea = document.getElementById('messagesArea');
+            const quickReplies = document.getElementById('quickReplies');
+            
+            // 기존 메시지 초기화
+            messagesArea.innerHTML = '';
+            
+            if (status === 'pending') {
+                // 대기 중: 신청 카드만 표시
+                applicationSummary.style.display = 'block';
+                quickReplies.style.display = 'none';
+            } else if (status === 'in-progress') {
+                // 진행 중: 자연스러운 대화 흐름
+                applicationSummary.style.display = 'none';
+                quickReplies.style.display = 'block';
+                
+                // 1. 시스템 메시지
+                const systemMsg = document.createElement('div');
+                systemMsg.className = 'message-system';
+                systemMsg.innerHTML = `
+                    <strong>✓ 파트너 선택 완료</strong>
+                    이파트너님이 '옥수수 파종 작업'에 선택되었습니다.<br>
+                    채팅을 통해 일정과 세부 내용을 조율해보세요.
+                `;
+                messagesArea.appendChild(systemMsg);
+                
+                // 2. 파트너 자동 첫 메시지
+                const partnerMsg = document.createElement('div');
+                partnerMsg.style.display = 'flex';
+                partnerMsg.style.flexDirection = 'column';
+                partnerMsg.innerHTML = `
+                    <div class="message-sender">이파트너</div>
+                    <div class="message-bubble message-received">
+                        안녕하세요! 옥수수 파종 작업 신청드린 이파트너입니다. 😊<br>
+                        해당 지역 작업 경험이 많아 빠르고 깔끔하게 진행할 수 있습니다.<br>
+                        필요하시면 장비 사진도 공유드리겠습니다.
+                        <div class="message-time">오전 10:15</div>
+                    </div>
+                `;
+                messagesArea.appendChild(partnerMsg);
+                
+                // 3. 예시 대화 추가 (선택 사항)
+                addExampleConversation();
+                
+            } else {
+                // 완료: 일반 메시지만
+                applicationSummary.style.display = 'none';
+                quickReplies.style.display = 'none';
+                
+                const completedMsg = document.createElement('div');
+                completedMsg.className = 'message-system';
+                completedMsg.innerHTML = `
+                    <strong>✓ 작업 완료</strong>
+                    작업이 완료되었습니다. 수고하셨습니다!
+                `;
+                messagesArea.appendChild(completedMsg);
+            }
+            
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // 예시 대화 추가 (진행 중 상태)
+        function addExampleConversation() {
+            const messagesArea = document.getElementById('messagesArea');
+            
+            // 농가 질문
+            const farmerMsg1 = document.createElement('div');
+            farmerMsg1.style.display = 'flex';
+            farmerMsg1.style.flexDirection = 'column';
+            farmerMsg1.innerHTML = `
+                <div class="message-bubble message-sent">
+                    이번 주 토요일 오전에도 작업 가능하신가요?
+                    <div class="message-time">오전 10:18</div>
+                </div>
+            `;
+            messagesArea.appendChild(farmerMsg1);
+            
+            // 파트너 답변
+            const partnerMsg2 = document.createElement('div');
+            partnerMsg2.style.display = 'flex';
+            partnerMsg2.style.flexDirection = 'column';
+            partnerMsg2.innerHTML = `
+                <div class="message-sender">이파트너</div>
+                <div class="message-bubble message-received">
+                    네 가능합니다! 오전 9시쯤 도착해서 바로 작업 시작할 수 있습니다.<br>
+                    현재 장비 점검도 끝났습니다. 🚜
+                    <div class="message-time">오전 10:20</div>
+                </div>
+            `;
+            messagesArea.appendChild(partnerMsg2);
+            
+            // 농가 확인
+            const farmerMsg2 = document.createElement('div');
+            farmerMsg2.style.display = 'flex';
+            farmerMsg2.style.flexDirection = 'column';
+            farmerMsg2.innerHTML = `
+                <div class="message-bubble message-sent">
+                    좋아요. 작업장 위치는 완주읍 근처예요.<br>
+                    필요하신 준비물 있을까요?
+                    <div class="message-time">오전 10:22</div>
+                </div>
+            `;
+            messagesArea.appendChild(farmerMsg2);
+            
+            // 파트너 답변
+            const partnerMsg3 = document.createElement('div');
+            partnerMsg3.style.display = 'flex';
+            partnerMsg3.style.flexDirection = 'column';
+            partnerMsg3.innerHTML = `
+                <div class="message-sender">이파트너</div>
+                <div class="message-bubble message-received">
+                    특별한 건 없고, 진입로만 확인 부탁드립니다.<br>
+                    경운기 진입 가능하면 바로 작업 가능합니다. 🙌
+                    <div class="message-time">오전 10:24</div>
+                </div>
+            `;
+            messagesArea.appendChild(partnerMsg3);
+            
+            // 농가 확정
+            const farmerMsg3 = document.createElement('div');
+            farmerMsg3.style.display = 'flex';
+            farmerMsg3.style.flexDirection = 'column';
+            farmerMsg3.innerHTML = `
+                <div class="message-bubble message-sent">
+                    네, 그럼 토요일 오전 9시로 확정하겠습니다!
+                    <div class="message-time">오전 10:25</div>
+                </div>
+            `;
+            messagesArea.appendChild(farmerMsg3);
+            
+            // 시스템 자동 안내 메시지 (일정 확정 후)
+            const scheduleConfirmMsg = document.createElement('div');
+            scheduleConfirmMsg.className = 'message-system';
+            scheduleConfirmMsg.innerHTML = `
+                <strong>📅 작업 일정이 확정되었습니다</strong>
+                일정 변경이 필요할 경우 채팅으로 조율할 수 있습니다.
+            `;
+            messagesArea.appendChild(scheduleConfirmMsg);
+            
+            // 파트너 감사
+            const partnerMsg4 = document.createElement('div');
+            partnerMsg4.style.display = 'flex';
+            partnerMsg4.style.flexDirection = 'column';
+            partnerMsg4.innerHTML = `
+                <div class="message-sender">이파트너</div>
+                <div class="message-bubble message-received">
+                    감사합니다. 그때 뵙겠습니다! 😊
+                    <div class="message-time">오전 10:26</div>
+                </div>
+            `;
+            messagesArea.appendChild(partnerMsg4);
+        }
+
+        // 빠른 답장 전송
+        function sendQuickReply(text) {
+            const messagesArea = document.getElementById('messagesArea');
+            const quickReplies = document.getElementById('quickReplies');
+            
+            // 메시지 추가
+            const msg = document.createElement('div');
+            msg.style.display = 'flex';
+            msg.style.flexDirection = 'column';
+            msg.innerHTML = `
+                <div class="message-bubble message-sent">
+                    ${text}
+                    <div class="message-time">지금</div>
+                </div>
+            `;
+            messagesArea.appendChild(msg);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+            
+            // 빠른 답장 버튼 숨김
+            quickReplies.style.display = 'none';
+        }
+
+        // 채팅방 닫기
+        function closeChatRoom() {
+            document.getElementById('chatRoom').classList.remove('active');
+        }
+
+        // 파트너 선택
+        function selectApplicant() {
+            if (confirm('이파트너님을 선택하시겠습니까?\n선택 후 작업이 "진행 중" 상태로 전환됩니다.')) {
+                const messages = document.querySelector('.messages');
+                const systemMsg = document.createElement('div');
+                systemMsg.className = 'message-system highlight';
+                systemMsg.innerHTML = `
+                    <strong>✓ 파트너 선택 완료</strong>
+                    이파트너님을 선택했습니다.<br>
+                    작업이 <strong>진행 중</strong> 상태로 전환됩니다.
+                `;
+                messages.appendChild(systemMsg);
+                messages.scrollTop = messages.scrollHeight;
+                
+                document.getElementById('applicationSummary').style.display = 'none';
+                
+                alert('✅ 이파트너님이 선택되었습니다!\n\n다음 단계:\n- 파트너에게 선택 알림 발송\n- 작업 탭에서 일정 확인\n- 작업 당일 진행 상황 공유');
+            }
+        }
+
+        // 신청 거절
+        function rejectApplication() {
+            const reason = prompt('거절 사유를 입력해주세요:\n(선택사항 - 파트너에게 전달됩니다)');
+            if (reason !== null) {
+                const messages = document.querySelector('.messages');
+                const systemMsg = document.createElement('div');
+                systemMsg.className = 'message-system';
+                systemMsg.innerHTML = `
+                    <strong>✕ 신청 거절</strong>
+                    이파트너님의 신청을 거절했습니다.${reason ? '<br>사유: ' + reason : ''}
+                `;
+                messages.appendChild(systemMsg);
+                messages.scrollTop = messages.scrollHeight;
+                
+                alert('신청이 거절되었습니다.\n남은 신청자: 2명');
+            }
+        }
+
+        // 다른 신청자 보기
+        function viewOtherApplicants() {
+            alert('다른 신청자 목록\n\n1. 김파트너 (⭐4.7, 28건, 8.3km)\n2. 박파트너 (⭐4.8, 35건, 15.2km)\n\n각 신청자를 클릭하여 상세 정보를 확인하세요.');
+        }
+
+        // 프로필 보기
+        function viewApplicantProfile() {
+            alert('신청자 프로필 상세\n\n이파트너\n⭐ 평균 4.9점\n완료 45건\n거리 12.5km\n\n보유 장비 3개\n전문 분야: 파종, 수확\n활동 지역: 전북 일대');
+        }
+
+        // 리뷰 전체보기
+        function viewAllReviews() {
+            alert('리뷰 전체보기 (45개)\n⭐ 평균 4.9점\n\n최신순으로 모든 리뷰를 확인할 수 있습니다.');
+        }
+
+        // 검색
+        function openSearch() {
+            alert('검색 기능\n작업명, 상대 이름, 위치로 검색');
+        }
+
+        // 필터
+        function openFilter() {
+            alert('필터 설정\n\n- 상태: 대기중/진행중/완료\n- 역할: 농가/파트너\n- 기간: 최근 7일/30일/전체');
+        }
+
+        // 채팅 메뉴
+        function openChatMenu() {
+            alert('채팅 메뉴\n\n- 알림 끄기\n- 대화 신고\n- 차단하기');
+        }
+
+        // 파일 첨부
+        function attachFile() {
+            alert('파일/사진 첨부\n현장 사진이나 문서를 공유');
+        }
+
+        // 위치 공유
+        function shareLocation() {
+            alert('위치 공유\n현장 위치 핀 공유');
+        }
+    </script>
+</body>
+</html>

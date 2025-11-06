@@ -1,0 +1,4659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌾 단감 - 농업 일감 매칭</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F5F5F5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #app {
+            max-width: 390px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* 페이지 숨김 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 상단바 */
+        .top-bar {
+            background: #FF774A;
+            color: white;
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 18px;
+            font-family: 'Noto Sans KR', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* 새로운 상단바 */
+        .top-bar-new {
+            background: #FFFFFF;
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .location-selector {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .location-selector:active {
+            opacity: 0.8;
+        }
+
+        .location-text {
+            font-size: 17px;
+            font-weight: 700;
+            font-family: 'Noto Sans KR', sans-serif;
+            color: #222;
+        }
+
+        .location-arrow {
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.5);
+        }
+
+        .top-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-icon-btn {
+            background: none;
+            border: none;
+            color: #FF7B2A;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+            opacity: 0.95;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .top-icon-btn:active {
+            opacity: 0.6;
+        }
+
+        .top-icon-btn svg {
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+        }
+
+        /* 알림 배지 */
+        .notification-btn {
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 18px;
+            height: 18px;
+            background: #FF3B30;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            border: 2px solid #FF7B2A;
+        }
+
+        .notification-badge.hidden {
+            display: none;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0 8px;
+        }
+
+        /* 검색 영역 제거 */
+        .search-section {
+            padding: 16px 16px 12px 16px;
+            background: white;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #F8F8F8;
+            border-radius: 12px;
+            padding: 12px 16px;
+            gap: 8px;
+            border: 1.5px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: #FF774A;
+            background: white;
+            box-shadow: 0 2px 8px rgba(243, 111, 69, 0.15);
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            flex: 1;
+            font-size: 14px;
+            outline: none;
+            font-family: 'Noto Sans KR', sans-serif;
+            color: #333;
+        }
+
+        .search-box input::placeholder {
+            color: #999;
+        }
+
+        .search-icon {
+            color: #999;
+            font-size: 18px;
+        }
+
+        /* 카테고리 탭 */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px 16px 16px;
+            overflow-x: auto;
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .category-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #E8E8E8;
+            background: white;
+            color: #666;
+            font-size: 13px;
+            font-family: 'Noto Sans KR', sans-serif;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .category-tab.active {
+            background: #FF7B2A;
+            color: white;
+            border-color: #FF7B2A;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(255, 123, 42, 0.25);
+        }
+
+        /* 뷰 전환 + 정렬 바 */
+        .view-sort-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+            position: relative;
+            gap: 12px;
+        }
+
+        .view-toggle-compact {
+            display: flex;
+            gap: 6px;
+            background: #F5F5F5;
+            padding: 3px;
+            border-radius: 8px;
+        }
+
+        .view-icon {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .view-icon.active {
+            background: white;
+            color: #FF7B2A;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .sort-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            background: white;
+            border: 1px solid #E0E0E0;
+            border-radius: 18px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            font-weight: 500;
+        }
+
+        .sort-dropdown:active {
+            background: #F5F5F5;
+        }
+
+        .sort-arrow {
+            font-size: 11px;
+            color: #999;
+            transition: transform 0.2s;
+        }
+
+        .sort-dropdown.open .sort-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* 정렬 드롭다운 메뉴 */
+        .sort-menu {
+            position: absolute;
+            top: 52px;
+            right: 16px;
+            background: white;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 100;
+            min-width: 130px;
+            overflow: hidden;
+        }
+
+        .sort-menu.hidden {
+            display: none;
+        }
+
+        .sort-menu-item {
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid #F5F5F5;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sort-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .sort-menu-item:hover {
+            background: #F8F8F8;
+        }
+
+        .sort-menu-item.active {
+            color: #FF7B2A;
+            font-weight: 600;
+            background: #FFF7F2;
+        }
+
+        /* 뷰 전환 탭 (삭제됨) */
+
+        /* 리스트 뷰 */
+        .list-view {
+            display: none;
+            background: #FAFAFA;
+            min-height: calc(100vh - 250px);
+            padding-bottom: 80px;
+        }
+
+        .list-view.active {
+            display: block;
+        }
+
+        .job-list-content {
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 작업 카드 (개선) */
+        .job-card-new {
+            background: white;
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .job-card-new:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .job-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .job-card-title-section {
+            flex: 1;
+        }
+
+        .job-card-label {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #FFEDD6;
+            color: #FF7B2A;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+
+        /* 카테고리별 라벨 색상 */
+        .job-card-label[data-category="경운"] {
+            background: #FFF3E0;
+            color: #F57C00;
+        }
+
+        .job-card-label[data-category="정지"] {
+            background: #E8F5E9;
+            color: #43A047;
+        }
+
+        .job-card-label[data-category="파종"] {
+            background: #E1F5FE;
+            color: #039BE5;
+        }
+
+        .job-card-label[data-category="이식"] {
+            background: #F3E5F5;
+            color: #8E24AA;
+        }
+
+        .job-card-label[data-category="방제"] {
+            background: #E6E1FF;
+            color: #5E35B1;
+        }
+
+        .job-card-label[data-category="수확"] {
+            background: #FFEDD6;
+            color: #FF7B2A;
+        }
+
+        .job-card-label[data-category="운반"] {
+            background: #FFF9C4;
+            color: #F9A825;
+        }
+
+        .job-card-label[data-category="기타"] {
+            background: #F5F5F5;
+            color: #757575;
+        }
+
+        .job-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .job-card-farm {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .job-card-price {
+            text-align: right;
+        }
+
+        .job-card-price-amount {
+            font-size: 15px;
+            font-weight: 700;
+            color: #FF7B2A;
+        }
+
+        .job-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #F5F5F5;
+        }
+
+        .job-card-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .job-card-meta-item svg {
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        .job-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .job-card-distance {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .job-card-distance svg {
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        .job-card-distance-badge {
+            padding: 3px 8px;
+            background: #F0F0F0;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        /* 지도 뷰 */
+        .map-container {
+            display: none;
+            height: calc(100vh - 250px);
+            min-height: 350px;
+            max-height: 600px;
+            background: #F8FFF8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-container.active {
+            display: block;
+        }
+
+        .map-marker {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            background: #FF774A;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(243, 111, 69, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .map-marker:hover {
+            transform: rotate(-45deg) scale(1.15);
+            box-shadow: 0 4px 14px rgba(243, 111, 69, 0.6);
+        }
+
+        .map-marker:active {
+            transform: rotate(-45deg) scale(1.05);
+        }
+
+        .map-marker.highlighted {
+            background: #FF6F3E;
+            animation: pulse 2s infinite;
+            z-index: 10;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 3px 10px rgba(255, 111, 62, 0.5);
+            }
+            50% {
+                box-shadow: 0 3px 20px rgba(255, 111, 62, 0.8);
+            }
+        }
+
+        .map-marker::after {
+            content: '🚜';
+            font-size: 16px;
+            transform: rotate(45deg);
+        }
+
+        .my-location {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #4285F4;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 위치 새로고침 버튼 */
+        .location-refresh-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 48px;
+            height: 48px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+            padding: 0;
+        }
+
+        .location-refresh-btn:hover {
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .location-refresh-btn:active {
+            transform: scale(0.95);
+        }
+
+        .location-refresh-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* 지도 카드 팝업 */
+        .map-popup {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInOut {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+            10% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            90% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .popup-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .popup-distance {
+            font-size: 13px;
+            color: #FF774A;
+            font-weight: 600;
+        }
+
+        .popup-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .popup-info {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .popup-button {
+            width: 100%;
+            padding: 12px;
+            background: #FF774A;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-family: 'Noto Sans KR', sans-serif;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* 하단 드래그 패널 */
+        /* 하단 드래그 패널 */
+        .bottom-sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 70px;
+            max-width: 390px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            z-index: 50;
+            max-height: calc(100vh - 350px);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+        }
+
+        .bottom-sheet.active {
+            display: flex;
+        }
+
+        .bottom-sheet.collapsed {
+            transform: translateY(calc(100% - 80px));
+        }
+
+        .bottom-sheet.expanded {
+            transform: translateY(0);
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 4px;
+            background: #DDD;
+            border-radius: 2px;
+            margin: 12px auto 8px auto;
+            cursor: grab;
+        }
+
+        .sheet-handle:active {
+            cursor: grabbing;
+        }
+
+        .sheet-header {
+            padding: 0 20px 16px 20px;
+            border-bottom: 1px solid #F0F0F0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sheet-header:active {
+            background: #F8F8F8;
+        }
+
+        .sheet-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .sheet-count {
+            font-size: 14px;
+            font-weight: 600;
+            color: #FF7B2A;
+        }
+
+        /* 정렬 바 (리스트 펼칠 때만 표시) */
+        .sheet-sort-bar {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+            gap: 8px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .bottom-sheet.expanded .sheet-sort-bar {
+            display: flex;
+        }
+
+        .sort-button {
+            flex: 1;
+            padding: 11px 12px;
+            border: 1.5px solid #E0E0E0;
+            background: white;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Noto Sans KR', sans-serif;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-height: 44px;
+        }
+
+        .sort-button:active {
+            transform: scale(0.97);
+        }
+
+        .sort-button.active {
+            background: #FF774A;
+            color: white;
+            border-color: #FF774A;
+            font-weight: 600;
+        }
+
+        .sheet-content {
+            padding: 12px 16px 16px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 시트 내 작업 카드 */
+        .sheet-job-card {
+            background: white;
+            border: 1px solid #F0F0F0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sheet-job-card:active {
+            background: #F8F8F8;
+            transform: scale(0.98);
+        }
+
+        .sheet-job-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .sheet-job-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .sheet-job-card-label {
+            display: inline-block;
+            padding: 2px 6px;
+            background: #FFEDD6;
+            color: #FF7B2A;
+            font-size: 10px;
+            font-weight: 600;
+            border-radius: 3px;
+            margin-bottom: 4px;
+        }
+
+        .sheet-job-card-price {
+            font-size: 14px;
+            font-weight: 700;
+            color: #FF7B2A;
+            text-align: right;
+        }
+
+        .sheet-job-card-info {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            color: #666;
+            flex-wrap: wrap;
+        }
+
+        .sheet-job-card-info span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .sheet-job-card-info svg {
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        /* 리스트 전체 화면 */
+        .list-fullscreen {
+            display: none !important;
+        }
+
+        /* 정렬 섹션 제거 */
+        .sort-section {
+            display: none !important;
+        }
+        }
+
+        .sort-button.active {
+            background: #FF774A;
+            color: white;
+            border-color: #FF774A;
+            font-weight: 600;
+        }
+
+        #distanceDisplay {
+            font-size: 13px;
+        }
+
+        #distanceButton::after {
+            content: '▼';
+            font-size: 10px;
+            margin-left: 2px;
+        }
+
+        .job-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .job-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .job-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .job-category {
+            font-size: 12px;
+            color: #FF774A;
+            background: #FFD7C2;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .job-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .job-status.requested {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .job-status.in-progress {
+            background: #FFF3E0;
+            color: #FF8A4F;
+        }
+
+        .job-status.completed {
+            background: #E8F5E9;
+            color: #388E3C;
+        }
+
+        .job-farm-name {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .job-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #FF774A;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .job-price-unit {
+            font-size: 11px;
+            color: #666;
+            background: #FFD7C2;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .job-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .job-info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .job-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid #F0F0F0;
+        }
+
+        .job-distance {
+            font-size: 13px;
+            color: #FF774A;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .job-distance::before {
+            content: '📍';
+            font-size: 14px;
+        }
+
+        .job-distance-tooltip {
+            font-size: 10px;
+            color: #999;
+            font-weight: 400;
+            margin-left: 4px;
+        }
+
+        .job-benefits {
+            display: flex;
+            gap: 6px;
+            font-size: 16px;
+        }
+
+        /* 일감 상세 페이지 */
+        /* 상세 컨텐츠 */
+        .detail-content {
+            padding: 20px 16px;
+            padding-bottom: 90px;
+            font-family: 'Noto Sans KR', sans-serif;
+            background: white;
+        }
+
+        /* 작업명 및 가격 */
+        .job-header-info {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .job-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .job-title-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #222;
+            line-height: 1.3;
+        }
+
+        .job-category-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #FFEDD6;
+            color: #FF7B2A;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .job-status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .job-status-badge.requested {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+
+        .job-status-badge.in-progress {
+            background: #FFF3E0;
+            color: #FF8A4F;
+        }
+
+        .job-status-badge.completed {
+            background: #E8F5E9;
+            color: #388E3C;
+        }
+
+        .job-price-display {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .price-main {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FF7B2A;
+        }
+
+        /* 기본 정보 카드 */
+        .info-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title-main {
+            font-size: 16px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .info-card-box {
+            background: white;
+            border: 1px solid #EEE;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+        }
+
+        .info-row:not(:last-child) {
+            border-bottom: 1px solid #F5F5F5;
+        }
+
+        .info-label {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-label svg {
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* 등록자 정보 */
+        .equipment-section {
+            margin-bottom: 20px;
+        }
+
+        .equipment-tag-single {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #FFF5EF;
+            border: 1.5px solid #FFD1B2;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #FF7B2A;
+        }
+
+        .equipment-tag-single svg {
+            width: 20px;
+            height: 20px;
+            color: #FF7B2A;
+            flex-shrink: 0;
+        }
+
+        .farm-info-section {
+            margin-bottom: 20px;
+        }
+
+        .farm-distance {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #F0F0F0;
+        }
+
+        .farm-distance svg {
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        .requester-card {
+            background: white;
+            border: 1px solid #EEE;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .requester-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #F5F5F5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .profile-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-rating {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 섹션 타이틀 */
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        /* 위치 정보 */
+        .location-section {
+            background: white;
+            border: 1px solid #EEE;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .location-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .location-icon {
+            font-size: 20px;
+            color: #FF774A;
+            margin-top: 2px;
+        }
+
+        .location-text {
+            flex: 1;
+        }
+
+        .location-address {
+            font-size: 15px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .location-distance {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .location-map-preview {
+            height: 140px;
+            background: #F9FFF9;
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-pin-icon {
+            width: 32px;
+            height: 42px;
+        }
+
+        /* 작업 내용 */
+        .work-content-section {
+            margin-bottom: 20px;
+        }
+
+        .work-description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #444;
+            background: #F8F8F8;
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        /* 작업 일정 */
+        .schedule-section {
+            background: white;
+            border: 1px solid #EEE;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+
+        .schedule-item:not(:last-child) {
+            border-bottom: 1px solid #F5F5F5;
+        }
+
+        .schedule-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .schedule-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            text-align: right;
+        }
+
+        /* 하단 CTA */
+        .detail-cta {
+            position: fixed;
+            bottom: 70px;
+            left: 0;
+            right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 20px 16px 24px 16px;
+            background: white;
+            border-top: 1px solid #EEE;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+        }
+
+        .cta-button {
+            flex: 1;
+            padding: 0;
+            height: 56px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            font-size: 16px;
+            font-family: 'Noto Sans KR', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .cta-button.single {
+            max-width: 100%;
+        }
+
+        .cta-button svg {
+            flex-shrink: 0;
+        }
+
+        .cta-button:active {
+            transform: scale(0.97);
+        }
+
+        .cta-button.primary {
+            background: #FF7B2A;
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 123, 42, 0.3);
+        }
+
+        .cta-button.primary:hover {
+            background: #FF5530;
+        }
+
+        /* 작업 신청 페이지 */
+        .application-content {
+            padding: 24px 16px 20px 16px;
+            padding-bottom: 90px;
+            background: #FAFAFA;
+        }
+
+        .app-summary-box {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .app-summary-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F5F5F5;
+        }
+
+        .app-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+
+        .app-info-row:not(:last-child) {
+            border-bottom: 1px solid #F8F8F8;
+        }
+
+        .app-info-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .app-info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            text-align: right;
+        }
+
+        .app-info-value.highlight {
+            color: #FF7B2A;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .app-info-value.distance {
+            color: #999;
+            font-weight: 500;
+        }
+
+        .app-message-section {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .app-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .app-section-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .app-message-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 1px solid #E8E8E8;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Noto Sans KR', sans-serif;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            line-height: 1.5;
+        }
+
+        .app-message-input:focus {
+            outline: none;
+            border-color: #FF7B2A;
+        }
+
+        .app-equipment-section {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .equipment-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: #FFF7F2;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .equipment-icon {
+            font-size: 26px;
+            line-height: 1;
+        }
+
+        .equipment-info {
+            flex: 1;
+        }
+
+        .equipment-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .equipment-detail {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.6;
+            margin-top: 3px;
+        }
+
+        .equipment-edit-btn {
+            width: 100%;
+            padding: 10px;
+            background: white;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .equipment-edit-btn:active {
+            background: #F5F5F5;
+        }
+
+        .app-portfolio-section {
+            background: #FFF8F3;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .portfolio-icon {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .portfolio-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .portfolio-text {
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+
+        .app-cta {
+            position: fixed;
+            bottom: 70px;
+            left: 0;
+            right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 20px 16px 24px 16px;
+            background: white;
+            border-top: 1px solid #EEE;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+        }
+
+        /* 장비 관리 페이지 */
+        .equipment-page-content {
+            padding: 16px;
+            padding-bottom: 100px;
+            background: #FAFAFA;
+            min-height: calc(100vh - 60px);
+        }
+
+        .equipment-page-subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .equipment-section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .equipment-card {
+            background: white;
+            border: 1px solid #EEE;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .equipment-card.primary {
+            border-color: #FF6F3E;
+            background: #FFF9F7;
+        }
+
+        .equipment-card-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .equipment-card-icon {
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .equipment-card-info {
+            flex: 1;
+        }
+
+        .equipment-card-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .equipment-card-badge {
+            display: inline-block;
+            background: #FF6F3E;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+
+        .equipment-card-detail {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 3px;
+        }
+
+        .equipment-card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #F5F5F5;
+        }
+
+        .equipment-action-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #E0E0E0;
+            border-radius: 6px;
+            background: white;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .equipment-action-btn.primary {
+            background: #FF6F3E;
+            color: white;
+            border-color: #FF6F3E;
+        }
+
+        .equipment-action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .equipment-fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #FF6F3E;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(255, 111, 62, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: all 0.2s;
+        }
+
+        .equipment-fab:active {
+            transform: scale(0.9);
+        }
+
+        .equipment-empty {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .equipment-empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .equipment-empty-text {
+            font-size: 14px;
+            color: #999;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .equipment-empty-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #FF6F3E;
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* 검색 페이지 */
+        .search-page-header {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #F0F0F0;
+            z-index: 100;
+        }
+
+        .search-page-input-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #F5F5F5;
+            border-radius: 20px;
+            padding: 10px 14px;
+        }
+
+        .search-page-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            outline: none;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .voice-search-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .search-page-content {
+            padding: 16px;
+            padding-bottom: 100px;
+            background: #FAFAFA;
+            min-height: calc(100vh - 60px);
+        }
+
+        .search-suggestions {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .search-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .search-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .search-tag {
+            padding: 10px 16px;
+            background: #FFF7F2;
+            border: 1px solid #FFE0D0;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-tag:active {
+            background: #FF6F3E;
+            color: white;
+            border-color: #FF6F3E;
+            transform: scale(0.95);
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .search-filter-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #E0E0E0;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-filter-btn.active {
+            background: #FF6F3E;
+            color: white;
+            border-color: #FF6F3E;
+        }
+
+        .search-results {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-result-card {
+            background: white;
+            border: 1px solid #F0F0F0;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .search-result-card:active {
+            background: #FAFAFA;
+            transform: scale(0.98);
+        }
+
+        .search-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .search-result-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .search-result-farm {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .search-result-location {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .search-result-price {
+            font-size: 17px;
+            font-weight: 700;
+            color: #FF6F3E;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .search-result-price-unit {
+            font-size: 12px;
+            font-weight: 400;
+            color: #999;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .search-result-info {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #F5F5F5;
+        }
+
+        .search-result-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .search-result-status.requested {
+            background: #FFF7F2;
+            color: #FF6F3E;
+        }
+
+        .search-result-status.in-progress {
+            background: #E8F5E9;
+            color: #4CAF50;
+        }
+
+        .search-map-btn-container {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            padding: 0 16px;
+            z-index: 100;
+        }
+
+        .search-map-btn {
+            width: 100%;
+            padding: 14px;
+            background: #FF6F3E;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 111, 62, 0.3);
+        }
+
+        .search-map-btn:active {
+            transform: scale(0.98);
+        }
+
+        .search-empty {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .search-empty-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .search-empty-text {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* 지도 완전 숨김 */
+        #homePage.search-mode {
+            display: none;
+        }
+
+        /* 채팅 페이지 */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 120px);
+            background: #F5F5F5;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-message {
+            max-width: 70%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .chat-message.received {
+            align-self: flex-start;
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message.sent {
+            align-self: flex-end;
+            background: #FF6F3E;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .chat-message.sent .chat-time {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            background: white;
+            border-top: 1px solid #E0E0E0;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #E0E0E0;
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: 'Noto Sans KR', sans-serif;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: #FF6F3E;
+        }
+
+        .chat-send-btn {
+            padding: 10px 20px;
+            background: #FF6F3E;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .chat-welcome {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .chat-welcome-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .chat-welcome-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 지역 선택 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-bottom-sheet {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            animation: slideUp 0.3s;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            padding: 8px 0 20px;
+        }
+
+        .location-menu-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            background: white;
+            border: none;
+            border-bottom: 1px solid #F5F5F5;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: left;
+        }
+
+        .location-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .location-menu-item:active {
+            background: #F8F8F8;
+        }
+
+        .location-menu-icon-svg {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFF7F2;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .location-menu-text {
+            flex: 1;
+        }
+
+        .location-menu-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .location-menu-desc {
+            font-size: 13px;
+            color: #888;
+            line-height: 1.4;
+        }
+
+        /* 하단 네비게이션 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            background: white;
+            border-top: 1px solid #E0E0E0;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 12px 0;
+            box-shadow: 0 -1px 4px rgba(0,0,0,0.05);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            color: #B0B0B0;
+            transition: color 0.2s ease;
+            border: none;
+            background: none;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .nav-item.active {
+            color: #FF774A;
+        }
+
+        .nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .nav-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+        }
+
+        .nav-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            padding: 80px 20px;
+            text-align: center;
+            color: #999;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 페이지 콘텐츠 */
+        .page-content {
+            padding-top: 60px;
+            padding-bottom: 70px;
+            background: #F5F5F5;
+            min-height: 100vh;
+        }
+
+        /* 숨김 */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 홈 페이지 -->
+        <div id="homePage" class="page active">
+            <div class="top-bar-new">
+                <div class="location-selector" onclick="showLocationMenu()">
+                    <span class="location-text">전북 전주시</span>
+                    <span class="location-arrow">▼</span>
+                </div>
+                <div class="top-icons">
+                    <button class="top-icon-btn" onclick="openSearchMode()" title="검색">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                            <path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <button class="top-icon-btn notification-btn" onclick="showNotifications()" title="알림">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="notification-badge" id="notificationBadge">3</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="category-tabs" id="categoryTabs">
+                <!-- 카테고리가 여기에 동적으로 추가됩니다 -->
+            </div>
+
+            <!-- 뷰 전환 토글 + 정렬 -->
+            <div class="view-sort-bar">
+                <div class="view-toggle-compact">
+                    <button class="view-icon active" id="listIconBtn" onclick="switchView('list')" title="리스트">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <rect x="3" y="5" width="18" height="3" rx="1" fill="currentColor"/>
+                            <rect x="3" y="10.5" width="18" height="3" rx="1" fill="currentColor"/>
+                            <rect x="3" y="16" width="18" height="3" rx="1" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <button class="view-icon" id="mapIconBtn" onclick="switchView('map')" title="지도">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="sort-dropdown" onclick="toggleSortMenu()">
+                    <span>정렬</span>
+                    <span class="sort-arrow">▾</span>
+                </div>
+            </div>
+
+            <!-- 정렬 드롭다운 메뉴 -->
+            <div id="sortMenu" class="sort-menu hidden">
+                <div class="sort-menu-item active" onclick="selectSort('distance', '거리순')">✓ 거리순</div>
+                <div class="sort-menu-item" onclick="selectSort('price', '단가순')">단가순</div>
+                <div class="sort-menu-item" onclick="selectSort('date', '최신순')">최신순</div>
+                <div class="sort-menu-item" onclick="selectSort('urgent', '마감 임박')">마감 임박</div>
+            </div>
+
+            <!-- 리스트 뷰 (기본) -->
+            <div id="listView" class="list-view active">
+                <div id="jobListContent" class="job-list-content">
+                    <!-- 작업 카드가 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 지도 뷰 (토글) -->
+            <div id="mapView" class="map-container">
+                <div class="my-location"></div>
+                <button class="location-refresh-btn" onclick="refreshLocation()" title="내 위치">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 2L11 13" stroke="#FF7B2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="#FF7B2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div id="mapMarkers"></div>
+                <div id="mapPopup" class="hidden"></div>
+            </div>
+
+            <!-- 하단 드래그 패널 -->
+            <div id="bottomSheet" class="bottom-sheet collapsed">
+                <div class="sheet-handle" id="sheetHandle"></div>
+                <div class="sheet-header" onclick="toggleBottomSheet()">
+                    <div class="sheet-title">내 주변 작업</div>
+                    <div class="sheet-count" id="sheetCount">0건</div>
+                </div>
+                
+                <div class="sheet-content" id="sheetContent">
+                    <!-- 작업 카드 리스트가 여기에 표시됩니다 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 일감 상세 페이지 -->
+        <div id="detailPage" class="page">
+            <div class="top-bar">
+                <button class="back-button" onclick="showHome()">←</button>
+                <span>농기계 작업 상세</span>
+                <div style="width: 24px;"></div>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+
+        <!-- 작업 신청 페이지 -->
+        <div id="applicationPage" class="page">
+            <div class="top-bar">
+                <button class="back-button" onclick="backToDetail()">←</button>
+                <span>작업 신청</span>
+                <div style="width: 24px;"></div>
+            </div>
+            <div id="applicationContent" class="application-content">
+                <!-- 내용이 동적으로 채워집니다 -->
+            </div>
+        </div>
+
+        <!-- 등록 페이지 -->
+        <div id="postPage" class="page">
+            <div class="top-bar">
+                <span>작업 등록</span>
+            </div>
+            <div class="empty-state">
+                <div class="empty-icon">➕</div>
+                <div class="empty-text">농기계 작업 등록<br/>(개발 예정)</div>
+            </div>
+        </div>
+
+        <!-- 채팅 페이지 -->
+        <div id="chatPage" class="page">
+            <div class="top-bar">
+                <button class="back-button" onclick="backFromChat()">←</button>
+                <span id="chatFarmName">채팅</span>
+                <div style="width: 24px;"></div>
+            </div>
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- 채팅 메시지가 여기에 표시됩니다 -->
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" id="chatInput" class="chat-input" placeholder="메시지를 입력하세요...">
+                    <button class="chat-send-btn" onclick="sendMessage()">전송</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 내 일감 페이지 -->
+        <div id="jobsPage" class="page">
+            <div class="top-bar">
+                <span>내 작업</span>
+            </div>
+            <div class="page-content" id="myJobsContent">
+                <!-- 진행 중 및 완료 작업이 여기에 표시됩니다 -->
+            </div>
+        </div>
+
+        <!-- 검색 페이지 -->
+        <div id="searchPage" class="page">
+            <div class="search-page-header">
+                <button class="back-button" onclick="closeSearchMode()">←</button>
+                <div class="search-page-input-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" class="search-page-input" placeholder="작업명, 농가, 파트너를 검색해보세요" autofocus>
+                    <button class="voice-search-btn">🎤</button>
+                </div>
+            </div>
+            
+            <div class="search-page-content">
+                <!-- 최근 검색어 & 인기 검색어 -->
+                <div class="search-suggestions" id="searchSuggestions">
+                    <div class="search-section-title">인기 검색어</div>
+                    <div class="search-tags">
+                        <button class="search-tag" onclick="searchKeyword('전주 수확')">📍 전주 수확</button>
+                        <button class="search-tag" onclick="searchKeyword('트랙터 작업')">🚜 트랙터 작업</button>
+                        <button class="search-tag" onclick="searchKeyword('파종 작업')">🌱 파종 작업</button>
+                        <button class="search-tag" onclick="searchKeyword('콤바인')">🌾 콤바인</button>
+                        <button class="search-tag" onclick="searchKeyword('완주군')">📍 완주군</button>
+                    </div>
+                </div>
+
+                <!-- 정렬 필터 -->
+                <div class="search-filters" id="searchFilters" style="display: none;">
+                    <button class="search-filter-btn active" onclick="setSearchSort('distance')">거리순</button>
+                    <button class="search-filter-btn" onclick="setSearchSort('price')">단가순</button>
+                    <button class="search-filter-btn" onclick="setSearchSort('date')">최신순</button>
+                </div>
+
+                <!-- 검색 결과 리스트 -->
+                <div class="search-results" id="searchResults">
+                    <!-- 검색 결과가 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 하단 지도 보기 버튼 -->
+            <div class="search-map-btn-container" id="searchMapBtn" style="display: none;">
+                <button class="search-map-btn" onclick="showMapFromSearch()">🗺 지도에서 보기</button>
+            </div>
+        </div>
+
+        <!-- 장비 관리 페이지 -->
+        <div id="equipmentPage" class="page">
+            <div class="top-bar">
+                <button class="back-button" onclick="backToApplication()">←</button>
+                <span>내 장비 정보 관리</span>
+                <div style="width: 24px;"></div>
+            </div>
+            <div class="equipment-page-content">
+                <div class="equipment-page-subtitle">보유 중인 장비를 관리하고 대표 장비를 설정할 수 있습니다.</div>
+                
+                <div class="equipment-section-title">보유 장비 목록</div>
+                <div id="equipmentList"></div>
+                
+                <!-- 플로팅 추가 버튼 -->
+                <button class="equipment-fab" onclick="addNewEquipment()">
+                    <span style="font-size: 24px; line-height: 1;">+</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 지역 선택 모달 -->
+        <div id="locationModal" class="modal">
+            <div class="modal-overlay" onclick="closeLocationMenu()"></div>
+            <div class="modal-bottom-sheet">
+                <div class="modal-header">
+                    <h3>지역 설정</h3>
+                    <button class="modal-close" onclick="closeLocationMenu()">✕</button>
+                </div>
+                <div class="modal-content">
+                    <button class="location-menu-item" onclick="setCurrentLocation()">
+                        <div class="location-menu-icon-svg">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="#FF7B2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="12" cy="10" r="3" stroke="#FF7B2A" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="location-menu-text">
+                            <div class="location-menu-title">현재 위치로 설정</div>
+                            <div class="location-menu-desc">GPS를 이용해 내 위치 기준으로 작업을 불러옵니다</div>
+                        </div>
+                    </button>
+                    <button class="location-menu-item" onclick="showRegionSelector()">
+                        <div class="location-menu-icon-svg">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="10" stroke="#FF7B2A" stroke-width="2"/>
+                                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke="#FF7B2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="location-menu-text">
+                            <div class="location-menu-title">다른 지역 선택</div>
+                            <div class="location-menu-desc">시/군/구를 직접 선택합니다</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 마이페이지 -->
+        <div id="myPage" class="page">
+            <div class="top-bar">
+                <span>마이페이지</span>
+            </div>
+            <div class="empty-state">
+                <div class="empty-icon">👤</div>
+                <div class="empty-text">프로필 및 설정<br/>(개발 예정)</div>
+            </div>
+        </div>
+
+        <!-- 하단 네비게이션 -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="changePage('home')">
+                <span class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                </span>
+                <span class="nav-label">홈</span>
+            </button>
+            <button class="nav-item" onclick="changePage('post')">
+                <span class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </span>
+                <span class="nav-label">등록</span>
+            </button>
+            <button class="nav-item" onclick="changePage('chat')">
+                <span class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </span>
+                <span class="nav-label">채팅</span>
+            </button>
+            <button class="nav-item" onclick="changePage('jobs')">
+                <span class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="9" x2="15" y2="9"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                </span>
+                <span class="nav-label">작업</span>
+            </button>
+            <button class="nav-item" onclick="changePage('my')">
+                <span class="nav-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </span>
+                <span class="nav-label">MY</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // 더미 데이터 - 농기계 작업
+        // 장비 데이터
+        let equipmentData = [
+            {
+                id: 1,
+                name: "대형 콤바인",
+                model: "YANMAR YH6115",
+                manufacturer: "YANMAR",
+                status: "점검 완료",
+                lastWork: "2025.11.03 \"파종 작업\"",
+                registeredDate: "2025.08.21",
+                isPrimary: true
+            },
+            {
+                id: 2,
+                name: "중형 트랙터",
+                model: "LS MT350",
+                manufacturer: "LS엠트론",
+                status: "점검 완료",
+                lastWork: "2025.10.28 \"경운 작업\"",
+                registeredDate: "2025.07.15",
+                isPrimary: false
+            },
+            {
+                id: 3,
+                name: "이앙기",
+                model: "대동 WP60",
+                manufacturer: "대동",
+                status: "점검 필요",
+                lastWork: "2025.05.12 \"모내기\"",
+                registeredDate: "2025.03.10",
+                isPrimary: false
+            }
+        ];
+
+        const jobData = [
+            {
+                id: 1,
+                title: "콤바인 수확 작업",
+                farmName: "완주농장 3동",
+                category: "수확",
+                equipment: "콤바인",
+                price: 250000,
+                priceUnit: "/ha",
+                location: "전북 전주시 완산구",
+                distance: 2.3,
+                date: "2025.11.10 ~ 2025.11.12",
+                workTime: "약 4시간",
+                area: "1ha",
+                status: "요청 중",
+                description: "콤바인을 이용한 벼 수확 작업입니다.",
+                mapX: 30,
+                mapY: 45
+            },
+            {
+                id: 2,
+                title: "트랙터 경운 작업",
+                category: "경운",
+                equipment: "트랙터",
+                farmName: "덕진 시범농장",
+                price: 180000,
+                priceUnit: "/ha",
+                location: "전북 전주시 덕진구",
+                distance: 4.8,
+                date: "2025.11.08 ~ 2025.11.09",
+                workTime: "약 3시간",
+                area: "0.8ha",
+                status: "진행 중",
+                description: "트랙터를 이용한 밭 경운 작업입니다. 로터리 작업 포함입니다.",
+                mapX: 60,
+                mapY: 30
+            },
+            {
+                id: 3,
+                title: "드론 방제 지원",
+                category: "방제",
+                equipment: "드론 방제기",
+                farmName: "완주 과수원",
+                price: 150000,
+                priceUnit: "/ha",
+                location: "전북 완주군",
+                distance: 12.5,
+                date: "2025.11.15",
+                workTime: "약 2시간",
+                area: "2ha",
+                status: "요청 중",
+                description: "드론을 이용한 포도원 농약 방제 작업입니다.",
+                mapX: 75,
+                mapY: 55
+            },
+            {
+                id: 4,
+                title: "이앙기 이식 작업",
+                category: "이식",
+                equipment: "이앙기",
+                farmName: "완산 벼농사단지",
+                price: 200000,
+                priceUnit: "/ha",
+                location: "전북 전주시 완산구",
+                distance: 3.2,
+                date: "2025.11.12 ~ 2025.11.14",
+                workTime: "약 5시간",
+                area: "1.2ha",
+                status: "요청 중",
+                description: "이앙기를 이용한 모내기 작업입니다.",
+                mapX: 40,
+                mapY: 65
+            },
+            {
+                id: 5,
+                title: "파종기 파종 작업",
+                category: "파종",
+                equipment: "파종기",
+                farmName: "익산 채소단지",
+                price: 120000,
+                priceUnit: "/건",
+                location: "전북 익산시",
+                distance: 18.3,
+                date: "2025.11.05 ~ 2025.11.07",
+                workTime: "약 6시간",
+                area: "1.5ha",
+                status: "완료",
+                description: "파종기를 이용한 배추 파종 작업이었습니다.",
+                mapX: 85,
+                mapY: 40
+            },
+            {
+                id: 6,
+                title: "농지 정지 작업",
+                category: "정지",
+                equipment: "트랙터",
+                farmName: "전주 신규농지",
+                price: 300000,
+                priceUnit: "/건",
+                location: "전북 전주시 완산구",
+                distance: 5.6,
+                date: "2025.11.07 ~ 2025.11.09",
+                workTime: "약 8시간",
+                area: "0.5ha",
+                status: "진행 중",
+                description: "트랙터를 이용한 농지 정지 작업입니다.",
+                mapX: 35,
+                mapY: 50
+            },
+            {
+                id: 7,
+                title: "트럭 운반 지원",
+                category: "운반",
+                equipment: "운반기",
+                farmName: "김제 수확단지",
+                price: 100000,
+                priceUnit: "/건",
+                location: "전북 김제시",
+                distance: 25.8,
+                date: "2025.11.06",
+                workTime: "약 3시간",
+                area: "1건",
+                status: "완료",
+                description: "5톤 트럭을 이용한 수확물 운반 작업이었습니다.",
+                mapX: 20,
+                mapY: 25
+            },
+            {
+                id: 9,
+                title: "양파 파종 작업",
+                category: "파종",
+                equipment: "파종기",
+                farmName: "덕진 양파단지",
+                price: 150000,
+                priceUnit: "/ha",
+                location: "전북 전주시 덕진구",
+                distance: 3.5,
+                date: "2025.11.11 ~ 2025.11.12",
+                workTime: "약 4시간",
+                area: "2ha",
+                status: "요청 중",
+                description: "파종기를 이용한 양파 모종 파종 작업입니다.",
+                mapX: 55,
+                mapY: 35
+            },
+            {
+                id: 10,
+                title: "비료 살포 작업",
+                category: "방제",
+                equipment: "살포기",
+                farmName: "완주 밭농사",
+                price: 80000,
+                priceUnit: "/ha",
+                location: "전북 완주군",
+                distance: 8.2,
+                date: "2025.11.14",
+                workTime: "약 2시간",
+                area: "3ha",
+                status: "요청 중",
+                description: "살포기를 이용한 비료 살포 작업입니다.",
+                mapX: 70,
+                mapY: 60
+            },
+            {
+                id: 11,
+                title: "논 경운 및 정지",
+                category: "경운",
+                equipment: "트랙터",
+                farmName: "김제 들판",
+                price: 220000,
+                priceUnit: "/ha",
+                location: "전북 김제시",
+                distance: 22.4,
+                date: "2025.11.09 ~ 2025.11.10",
+                workTime: "약 4시간",
+                area: "1.2ha",
+                status: "요청 중",
+                description: "트랙터를 이용한 봄 모내기 준비 작업입니다. 로터리 및 평탄 작업 포함입니다.",
+                mapX: 25,
+                mapY: 30
+            },
+            {
+                id: 12,
+                title: "사과 방제 작업",
+                category: "방제",
+                equipment: "분무기",
+                farmName: "완주 과수원",
+                price: 130000,
+                priceUnit: "/ha",
+                location: "전북 완주군",
+                distance: 11.3,
+                date: "2025.11.16",
+                workTime: "약 3시간",
+                area: "2.5ha",
+                status: "요청 중",
+                description: "분무기를 이용한 사과나무 병충해 방제 작업입니다.",
+                mapX: 72,
+                mapY: 58
+            },
+            {
+                id: 13,
+                title: "밭 정지 작업",
+                category: "정지",
+                equipment: "트랙터",
+                farmName: "전주 신규단지",
+                price: 190000,
+                priceUnit: "/ha",
+                location: "전북 전주시 덕진구",
+                distance: 4.2,
+                date: "2025.11.08",
+                workTime: "약 3시간",
+                area: "0.7ha",
+                status: "요청 중",
+                description: "트랙터를 이용한 밭 정지 및 두둑 작업입니다.",
+                mapX: 58,
+                mapY: 38
+            },
+            {
+                id: 14,
+                title: "옥수수 파종 작업",
+                category: "파종",
+                equipment: "파종기",
+                farmName: "완산 옥수수밭",
+                price: 140000,
+                priceUnit: "/ha",
+                location: "전북 전주시 완산구",
+                distance: 2.7,
+                date: "2025.11.12 ~ 2025.11.13",
+                workTime: "약 4시간",
+                area: "1.3ha",
+                status: "요청 중",
+                description: "파종기를 이용한 옥수수 파종 작업입니다.",
+                mapX: 42,
+                mapY: 62
+            },
+            {
+                id: 15,
+                title: "감자 수확 작업",
+                category: "수확",
+                equipment: "수확기",
+                farmName: "덕진 감자밭",
+                price: 260000,
+                priceUnit: "/ha",
+                location: "전북 전주시 덕진구",
+                distance: 5.1,
+                date: "2025.11.14 ~ 2025.11.16",
+                workTime: "약 5시간",
+                area: "1.8ha",
+                status: "요청 중",
+                description: "감자 수확기를 이용한 수확 작업입니다. 수확 및 수거 작업 포함입니다.",
+                mapX: 62,
+                mapY: 32
+            },
+            {
+                id: 16,
+                title: "퇴비 살포 작업",
+                category: "기타",
+                equipment: "살포기",
+                farmName: "완주 유기농장",
+                price: 170000,
+                priceUnit: "/ha",
+                location: "전북 완주군",
+                distance: 9.8,
+                date: "2025.11.11",
+                workTime: "약 3시간",
+                area: "2ha",
+                status: "요청 중",
+                description: "살포기를 이용한 유기농 퇴비 살포 작업입니다.",
+                mapX: 68,
+                mapY: 52
+            }
+        ];
+
+        const categories = ["전체", "경운", "정지", "파종", "이식", "방제", "수확", "운반", "기타"];
+        
+        let selectedCategory = "전체";
+        let distanceRange = 20;
+        let sortBy = "distance"; // 기본값: 거리순
+        let currentView = "map";
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            initCategories();
+            initBottomSheet();
+            renderMap();
+            renderSheetContent();
+        });
+
+        // 정렬 섹션 초기화
+        // 정렬 변경
+        function changeSortOrder(type) {
+            sortBy = type;
+            
+            // 모든 정렬 버튼 비활성화
+            document.querySelectorAll('.sort-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 클릭한 버튼 활성화
+            event.target.classList.add('active');
+            
+            // 리스트 재렌더링
+            renderSheetContent();
+        }
+
+        // 하단 시트 초기화
+        function initBottomSheet() {
+            const sheet = document.getElementById('bottomSheet');
+            const handle = document.getElementById('sheetHandle');
+            let startY = 0;
+            let currentY = 0;
+            let isDragging = false;
+
+            // 터치 이벤트
+            handle.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+                isDragging = true;
+                sheet.style.transition = 'none';
+            });
+
+            handle.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                currentY = e.touches[0].clientY;
+                const deltaY = currentY - startY;
+                
+                if (sheet.classList.contains('collapsed')) {
+                    if (deltaY < -50) {
+                        sheet.classList.remove('collapsed');
+                        sheet.classList.add('expanded');
+                    }
+                } else {
+                    if (deltaY > 50) {
+                        sheet.classList.remove('expanded');
+                        sheet.classList.add('collapsed');
+                    }
+                }
+            });
+
+            handle.addEventListener('touchend', () => {
+                isDragging = false;
+                sheet.style.transition = 'transform 0.3s ease';
+            });
+
+            // 마우스 이벤트 (데스크탑 지원)
+            handle.addEventListener('mousedown', (e) => {
+                startY = e.clientY;
+                isDragging = true;
+                sheet.style.transition = 'none';
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                currentY = e.clientY;
+                const deltaY = currentY - startY;
+                
+                if (sheet.classList.contains('collapsed')) {
+                    if (deltaY < -50) {
+                        sheet.classList.remove('collapsed');
+                        sheet.classList.add('expanded');
+                    }
+                } else {
+                    if (deltaY > 50) {
+                        sheet.classList.remove('expanded');
+                        sheet.classList.add('collapsed');
+                    }
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    sheet.style.transition = 'transform 0.3s ease';
+                }
+            });
+
+            // 클릭으로도 토글
+            handle.addEventListener('click', (e) => {
+                if (e.type === 'click') {
+                    sheet.classList.toggle('collapsed');
+                    sheet.classList.toggle('expanded');
+                }
+            });
+        }
+
+        // 거리 선택 팝업 열기
+        // 카테고리 초기화
+        function initCategories() {
+            const container = document.getElementById('categoryTabs');
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'category-tab' + (cat === '전체' ? ' active' : '');
+                btn.textContent = cat;
+                btn.onclick = () => selectCategory(cat);
+                container.appendChild(btn);
+            });
+        }
+
+        // 카테고리 선택
+        function selectCategory(category) {
+            selectedCategory = category;
+            
+            // 버튼 활성화 상태 변경
+            document.querySelectorAll('.category-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === category);
+            });
+            
+            renderMap();
+            renderSheetContent();
+        }
+
+        // 일감 필터링
+        function getFilteredJobs() {
+            return jobData.filter(job => {
+                // 카테고리 필터
+                const categoryMatch = selectedCategory === '전체' || job.category === selectedCategory;
+                
+                // 거리 필터
+                const distanceMatch = job.distance <= distanceRange;
+                
+                // 홈 화면에서는 '요청 중' 상태만 표시
+                const statusMatch = job.status === '요청 중';
+                
+                return categoryMatch && distanceMatch && statusMatch;
+            });
+        }
+
+        // 일감 정렬
+        function getSortedJobs(jobs) {
+            const sorted = [...jobs];
+            if (sortBy === 'distance') {
+                // 거리순: 가까운 순
+                sorted.sort((a, b) => a.distance - b.distance);
+            } else if (sortBy === 'price') {
+                // 단가순: 높은 순
+                sorted.sort((a, b) => b.price - a.price);
+            } else if (sortBy === 'latest') {
+                // 최신순: ID 높은 순 (더 최근)
+                sorted.sort((a, b) => b.id - a.id);
+            }
+            return sorted;
+        }
+
+        // 지도 렌더링
+        function renderMap() {
+            const jobs = getFilteredJobs();
+            const container = document.getElementById('mapMarkers');
+            container.innerHTML = '';
+            
+            jobs.forEach(job => {
+                const marker = document.createElement('div');
+                marker.className = 'map-marker';
+                marker.style.left = job.mapX + '%';
+                marker.style.top = job.mapY + '%';
+                marker.onclick = () => showMapPopup(job);
+                container.appendChild(marker);
+            });
+        }
+
+        // 지도 팝업 표시
+        function showMapPopup(job) {
+            const popup = document.getElementById('mapPopup');
+            const statusEmoji = {
+                '요청 중': '📢',
+                '진행 중': '⚙️',
+                '완료': '✅'
+            };
+            
+            popup.className = 'map-popup';
+            popup.innerHTML = `
+                <div class="popup-header">
+                    <div>
+                        <div style="font-size: 12px; color: #999; margin-bottom: 4px;">${job.farmName}</div>
+                        <div class="popup-title">${job.title}</div>
+                        <div class="popup-distance">📍 ${job.distance}km · ${statusEmoji[job.status]} ${job.status}</div>
+                    </div>
+                    <button class="popup-close" onclick="closeMapPopup()">✕</button>
+                </div>
+                <div class="popup-info">
+                    <span>📅 ${job.date.split('~')[0].trim()}</span>
+                    <span>💰 ${(job.price / 10000).toFixed(0)}만원${job.priceUnit}</span>
+                </div>
+                <button class="popup-button" onclick="showDetail(${job.id})">상세보기</button>
+            `;
+        }
+
+        // 팝업 닫기
+        function closeMapPopup() {
+            document.getElementById('mapPopup').className = 'hidden';
+        }
+
+        // 하단 시트 컨텐츠 렌더링
+        function renderSheetContent() {
+            const jobs = getSortedJobs(getFilteredJobs());
+            const container = document.getElementById('sheetContent');
+            
+            if (jobs.length === 0) {
+                container.innerHTML = `
+                    <div style="padding: 40px 20px; text-align: center; color: #999;">
+                        <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
+                        <div style="font-size: 14px;">해당 조건의 작업이 없습니다.</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const statusClass = {
+                '요청 중': 'requested',
+                '진행 중': 'in-progress',
+                '완료': 'completed'
+            };
+            
+            container.innerHTML = jobs.map(job => `
+                <div class="job-card" onclick="showDetail(${job.id})">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-farm-name">${job.farmName}</div>
+                            <div class="job-title">${job.title}</div>
+                            <span class="job-category">${job.category}</span>
+                            <span class="job-status ${statusClass[job.status]}">${job.status}</span>
+                        </div>
+                        <div class="job-price">
+                            ${(job.price / 10000).toFixed(0)}만원
+                            <span class="job-price-unit">${job.priceUnit}</span>
+                        </div>
+                    </div>
+                    <div class="job-info">
+                        <div class="job-info-item">
+                            <span>📍</span>
+                            <span>${job.location}</span>
+                        </div>
+                        <div class="job-info-item">
+                            <span>📅</span>
+                            <span>${job.date}</span>
+                        </div>
+                        <div class="job-info-item">
+                            <span>⏱️</span>
+                            <span>${job.workTime} (${job.area})</span>
+                        </div>
+                    </div>
+                    <div class="job-footer">
+                        <span class="job-distance">${job.distance}km <span class="job-distance-tooltip">(내 위치 기준)</span></span>
+                        <span style="font-size: 12px; color: #999;">작업</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 상세 페이지 표시
+        function showDetail(jobId) {
+            const job = jobData.find(j => j.id === jobId);
+            if (!job) return;
+            
+            // 장비별 아이콘 매핑
+            const equipmentIcons = {
+                '콤바인': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="6" width="18" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="7" cy="21" r="2"/>
+                    <circle cx="17" cy="21" r="2"/>
+                    <path d="M3 12h18" stroke-linecap="round"/>
+                </svg>`,
+                '트랙터': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="7" cy="17" r="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="17" cy="17" r="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M5 17H3V6a1 1 0 0 1 1-1h12v12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 8h5l1.5 3L21 17h-4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+                '드론 방제기': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke-linecap="round"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>`,
+                '이앙기': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 2L2 7v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7l-10-5z" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="8 11 12 15 16 11" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+                '파종기': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="8" r="2"/>
+                    <path d="M12 10v4M10 18h4M6 18h2M16 18h2" stroke-linecap="round"/>
+                    <path d="M8 14l-2 4M16 14l2 4" stroke-linecap="round"/>
+                </svg>`,
+                '운반기': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="1" y="3" width="15" height="13" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 8h4l3 3v5h-7V8z" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="5.5" cy="18.5" r="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="18.5" cy="18.5" r="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+                '수확기': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="6" width="18" height="14" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="7" cy="21" r="2"/>
+                    <circle cx="17" cy="21" r="2"/>
+                    <path d="M7 10h10M7 14h10" stroke-linecap="round"/>
+                </svg>`,
+                '분무기': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 12h4l3 9 4-18 3 9h4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+                '살포기': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 12h4l3 9 4-18 3 9h4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`
+            };
+            
+            const content = document.getElementById('detailContent');
+            content.innerHTML = `
+                <div class="detail-content">
+                    <!-- 작업명 및 가격 -->
+                    <div class="job-header-info">
+                        <div class="job-title-row">
+                            <div>
+                                <div class="job-category-badge">${job.category}</div>
+                                <span class="job-title-text">${job.title}</span>
+                            </div>
+                        </div>
+                        <div class="job-price-display">
+                            <span class="price-main">${(job.price / 10000).toFixed(0)}만원</span>
+                        </div>
+                    </div>
+
+                    <!-- 기본 정보 카드 -->
+                    <div class="info-section">
+                        <div class="section-title-main">작업 기본 정보</div>
+                        <div class="info-card-box">
+                            <div class="info-row">
+                                <span class="info-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+                                        <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+                                        <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
+                                    </svg>
+                                    작업 기간
+                                </span>
+                                <span class="info-value">${job.date}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                    작업 위치
+                                </span>
+                                <span class="info-value">${job.location}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <polyline points="9 22 9 12 15 12 15 22" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    작업 규모
+                                </span>
+                                <span class="info-value">${job.area}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <polyline points="12 6 12 12 16 14" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    예상 소요
+                                </span>
+                                <span class="info-value">${job.workTime}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 사용 장비 섹션 -->
+                    <div class="equipment-section">
+                        <div class="section-title-main">사용 장비</div>
+                        <div class="equipment-tag-single">
+                            ${equipmentIcons[job.equipment] || ''}
+                            <span>${job.equipment}</span>
+                        </div>
+                    </div>
+
+                    <!-- 농장 정보 -->
+                    <div class="farm-info-section">
+                        <div class="section-title-main">농장 정보</div>
+                        <div class="requester-card">
+                            <div class="requester-profile">
+                                <div class="profile-avatar">👨‍🌾</div>
+                                <div class="profile-info">
+                                    <div class="profile-name">${job.farmName}</div>
+                                    <div class="profile-rating">⭐ 4.8 (후기 32)</div>
+                                </div>
+                            </div>
+                            <div class="farm-distance">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <polygon points="3 11 22 2 13 21 11 13 3 11" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                현재 위치에서 약 ${job.distance}km
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 작업 내용 -->
+                    <div class="work-content-section">
+                        <div class="section-title-main">작업 내용</div>
+                        <div class="work-description">${job.description}</div>
+                    </div>
+                </div>
+
+                <!-- 하단 버튼 -->
+                <div class="detail-cta">
+                    <button class="cta-button primary single" onclick="applyForJob(${job.id})">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        작업 신청
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('detailPage').classList.add('active');
+        }
+
+        // 작업 신청
+        // 작업 신청 페이지 표시
+        function applyForJob(jobId) {
+            const job = jobData.find(j => j.id === jobId);
+            if (!job) return;
+            
+            // 이미 진행 중이거나 완료인 경우
+            if (job.status === '진행 중' || job.status === '완료') {
+                alert('이미 진행 중이거나 완료된 작업입니다.');
+                return;
+            }
+            
+            // 신청 페이지로 이동
+            showApplicationPage(jobId);
+        }
+
+        // 신청 페이지 렌더링
+        function showApplicationPage(jobId) {
+            const job = jobData.find(j => j.id === jobId);
+            if (!job) return;
+            
+            const content = document.getElementById('applicationContent');
+            content.innerHTML = `
+                <!-- 상단 요약 정보 -->
+                <div class="app-summary-box">
+                    <div class="app-summary-title">작업 정보 요약</div>
+                    <div class="app-info-row">
+                        <span class="app-info-label">작업명</span>
+                        <span class="app-info-value">${job.title}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label">작업 위치</span>
+                        <span class="app-info-value">${job.location}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label">작업 기간</span>
+                        <span class="app-info-value">${job.date}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label">단가</span>
+                        <span class="app-info-value highlight">${(job.price / 10000).toFixed(0)}만원</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label">작업 규모</span>
+                        <span class="app-info-value">${job.area}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label">예상 소요</span>
+                        <span class="app-info-value">${job.workTime}</span>
+                    </div>
+                    <div class="app-info-row">
+                        <span class="app-info-label">거리</span>
+                        <span class="app-info-value distance">${job.distance}km (내 위치 기준)</span>
+                    </div>
+                </div>
+
+                <!-- 메시지 입력란 -->
+                <div class="app-message-section">
+                    <div class="app-section-title">💬 간단한 메시지 (선택)</div>
+                    <div class="app-section-subtitle">장비 보유 현황이나 일정 관련 간단한 메시지를 남겨주세요.</div>
+                    <textarea id="applicationMessage" class="app-message-input" placeholder="예: 트랙터 보유, 오전 시간대 작업 가능"></textarea>
+                </div>
+
+                <!-- 장비 정보 -->
+                <div class="app-equipment-section">
+                    <div class="app-section-title">내 장비 정보</div>
+                    ${(() => {
+                        const primaryEquipment = equipmentData.find(eq => eq.isPrimary);
+                        if (primaryEquipment) {
+                            return `
+                                <div class="equipment-item">
+                                    <div class="equipment-icon">🚜</div>
+                                    <div class="equipment-info">
+                                        <div class="equipment-name">${primaryEquipment.name} (${primaryEquipment.model})</div>
+                                        <div class="equipment-detail">관리 상태: ${primaryEquipment.status}</div>
+                                        <div class="equipment-detail">최근 작업: ${primaryEquipment.lastWork}</div>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            return `
+                                <div class="equipment-item">
+                                    <div class="equipment-icon">🚜</div>
+                                    <div class="equipment-info">
+                                        <div class="equipment-name">등록된 장비가 없습니다</div>
+                                        <div class="equipment-detail">장비를 등록하고 작업 신뢰도를 높이세요</div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    })()}
+                    <button class="equipment-edit-btn" onclick="showEquipmentPage()">장비 정보 수정하기</button>
+                </div>
+
+                <!-- 신청 후 안내 -->
+                <div class="app-portfolio-section">
+                    <div class="portfolio-icon">📄</div>
+                    <div class="portfolio-title">신청 후 안내</div>
+                    <div class="portfolio-text">
+                        작업 신청이 완료되면 작업 이력에 자동으로 기록됩니다.<br/>
+                        누적된 이력은 더 많은 작업 기회를 만드는 기반이 됩니다.
+                    </div>
+                </div>
+            `;
+
+            // 하단 버튼 추가
+            const ctaButtons = `
+                <div class="app-cta">
+                    <button class="cta-button primary single" onclick="submitApplication()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        작업 신청 완료
+                    </button>
+                </div>
+            `;
+            
+            // 기존 CTA 버튼 제거 후 새로 추가
+            const existingCta = document.querySelector('#applicationPage .app-cta');
+            if (existingCta) {
+                existingCta.remove();
+            }
+            document.getElementById('applicationPage').insertAdjacentHTML('beforeend', ctaButtons);
+
+            // 신청 페이지 표시
+            document.getElementById('detailPage').classList.remove('active');
+            document.getElementById('applicationPage').classList.add('active');
+            
+            // 전역 변수에 현재 작업 ID 저장
+            window.currentApplicationJobId = jobId;
+        }
+
+        // 작업 신청 완료
+        function submitApplication() {
+            const jobId = window.currentApplicationJobId;
+            const job = jobData.find(j => j.id === jobId);
+            if (!job) return;
+            
+            // 메시지 가져오기
+            const message = document.getElementById('applicationMessage')?.value || '';
+            
+            // 상태를 '진행 중'으로 변경
+            job.status = '진행 중';
+            
+            // 채팅방 자동 생성
+            const chatExists = chatRoomData.find(chat => chat.jobId === jobId);
+            if (!chatExists) {
+                // 신규 채팅방 생성
+                const newChatRoom = {
+                    id: chatRoomData.length + 1,
+                    jobId: jobId,
+                    farmName: job.farmName,
+                    jobTitle: job.title,
+                    lastMessage: message || '작업 신청이 완료되었습니다.',
+                    timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+                    unreadCount: 0,
+                    messages: [
+                        {
+                            sender: 'me',
+                            text: message || '작업 신청드립니다.',
+                            timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+                        }
+                    ]
+                };
+                chatRoomData.push(newChatRoom);
+            }
+            
+            // 성공 토스트 메시지
+            const feedback = document.createElement('div');
+            feedback.innerHTML = `
+                <div style="font-weight: 600; margin-bottom: 8px;">✅ 작업 신청이 완료되었습니다!</div>
+                <div style="font-size: 13px; opacity: 0.9;">채팅방이 생성되었으며,<br/>농장주에게 알림이 전송되었습니다.</div>
+            `;
+            feedback.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.9);
+                color: white;
+                padding: 24px 32px;
+                border-radius: 12px;
+                font-size: 14px;
+                z-index: 2000;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                text-align: center;
+                line-height: 1.5;
+            `;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.remove();
+                // 홈으로 돌아가기
+                showHome();
+                // 홈 리스트 갱신
+                renderMap();
+                renderSheetContent();
+            }, 2500);
+        }
+
+        // 신청 페이지에서 뒤로가기
+        function backToDetail() {
+            document.getElementById('applicationPage').classList.remove('active');
+            document.getElementById('detailPage').classList.add('active');
+        }
+
+        // 장비 관리 페이지 표시
+        function showEquipmentPage() {
+            document.getElementById('applicationPage').classList.remove('active');
+            document.getElementById('equipmentPage').classList.add('active');
+            renderEquipmentList();
+        }
+
+        // 장비 관리에서 신청 페이지로 복귀
+        function backToApplication() {
+            document.getElementById('equipmentPage').classList.remove('active');
+            document.getElementById('applicationPage').classList.add('active');
+            // 신청 페이지 재렌더링 (장비 정보 업데이트)
+            if (window.currentApplicationJobId) {
+                showApplicationPage(window.currentApplicationJobId);
+            }
+        }
+
+        // 장비 목록 렌더링
+        function renderEquipmentList() {
+            const container = document.getElementById('equipmentList');
+            
+            if (equipmentData.length === 0) {
+                container.innerHTML = `
+                    <div class="equipment-empty">
+                        <div class="equipment-empty-icon">🚜</div>
+                        <div class="equipment-empty-text">
+                            아직 등록된 장비가 없습니다.<br/>
+                            사용 중인 농기계를 등록하고 작업 신뢰도를 높이세요.
+                        </div>
+                        <button class="equipment-empty-btn" onclick="addNewEquipment()">+ 새 장비 등록</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = equipmentData.map(equipment => `
+                <div class="equipment-card ${equipment.isPrimary ? 'primary' : ''}">
+                    <div class="equipment-card-header">
+                        <div class="equipment-card-icon">🚜</div>
+                        <div class="equipment-card-info">
+                            <div class="equipment-card-name">
+                                ${equipment.name} (${equipment.model})
+                                ${equipment.isPrimary ? '<span class="equipment-card-badge">대표 장비</span>' : ''}
+                            </div>
+                            <div class="equipment-card-detail">관리 상태: ${equipment.status}</div>
+                            <div class="equipment-card-detail">최근 작업: ${equipment.lastWork}</div>
+                        </div>
+                    </div>
+                    <div class="equipment-card-actions">
+                        ${!equipment.isPrimary ? `<button class="equipment-action-btn" onclick="setPrimaryEquipment(${equipment.id})">대표 설정</button>` : '<button class="equipment-action-btn primary" disabled>대표 장비</button>'}
+                        <button class="equipment-action-btn" onclick="editEquipment(${equipment.id})">✏️ 수정</button>
+                        <button class="equipment-action-btn" onclick="deleteEquipment(${equipment.id})">🗑 삭제</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 대표 장비 설정
+        function setPrimaryEquipment(id) {
+            equipmentData.forEach(eq => {
+                eq.isPrimary = eq.id === id;
+            });
+            renderEquipmentList();
+            
+            // 피드백 메시지
+            const feedback = document.createElement('div');
+            feedback.textContent = '✅ 대표 장비가 설정되었습니다.';
+            feedback.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.85);
+                color: white;
+                padding: 16px 32px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 2000;
+            `;
+            document.body.appendChild(feedback);
+            setTimeout(() => feedback.remove(), 1500);
+        }
+
+        // 장비 수정
+        function editEquipment(id) {
+            const equipment = equipmentData.find(eq => eq.id === id);
+            if (!equipment) return;
+            
+            const newName = prompt('장비명을 입력하세요:', equipment.name);
+            if (newName && newName.trim()) {
+                equipment.name = newName.trim();
+                renderEquipmentList();
+                
+                const feedback = document.createElement('div');
+                feedback.textContent = '✅ 장비 정보가 수정되었습니다.';
+                feedback.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(0,0,0,0.85);
+                    color: white;
+                    padding: 16px 32px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    z-index: 2000;
+                `;
+                document.body.appendChild(feedback);
+                setTimeout(() => feedback.remove(), 1500);
+            }
+        }
+
+        // 장비 삭제
+        function deleteEquipment(id) {
+            const equipment = equipmentData.find(eq => eq.id === id);
+            if (!equipment) return;
+            
+            if (equipment.isPrimary && equipmentData.length > 1) {
+                alert('대표 장비는 다른 장비를 대표로 설정한 후 삭제할 수 있습니다.');
+                return;
+            }
+            
+            if (confirm(`"${equipment.name}"을(를) 삭제하시겠습니까?`)) {
+                equipmentData = equipmentData.filter(eq => eq.id !== id);
+                renderEquipmentList();
+                
+                const feedback = document.createElement('div');
+                feedback.textContent = '✅ 장비가 삭제되었습니다.';
+                feedback.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(0,0,0,0.85);
+                    color: white;
+                    padding: 16px 32px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    z-index: 2000;
+                `;
+                document.body.appendChild(feedback);
+                setTimeout(() => feedback.remove(), 1500);
+            }
+        }
+
+        // 새 장비 등록
+        function addNewEquipment() {
+            const name = prompt('장비명을 입력하세요 (예: 대형 콤바인):');
+            if (!name || !name.trim()) return;
+            
+            const model = prompt('모델명을 입력하세요 (예: YANMAR YH6115):');
+            if (!model || !model.trim()) return;
+            
+            const newEquipment = {
+                id: Math.max(...equipmentData.map(eq => eq.id), 0) + 1,
+                name: name.trim(),
+                model: model.trim(),
+                manufacturer: model.split(' ')[0] || '미지정',
+                status: '점검 완료',
+                lastWork: '-',
+                registeredDate: new Date().toISOString().split('T')[0].replace(/-/g, '.'),
+                isPrimary: equipmentData.length === 0
+            };
+            
+            equipmentData.push(newEquipment);
+            renderEquipmentList();
+            
+            const feedback = document.createElement('div');
+            feedback.textContent = '✅ 새 장비가 등록되었습니다.';
+            feedback.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.85);
+                color: white;
+                padding: 16px 32px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 2000;
+            `;
+            document.body.appendChild(feedback);
+            setTimeout(() => feedback.remove(), 1500);
+        }
+
+        // 문의하기 (채팅 열기)
+        // 채팅 관련 변수
+        let currentChatJob = null;
+        let chatMessages = [];
+
+        function openChat(jobId) {
+            const job = jobData.find(j => j.id === jobId);
+            if (!job) return;
+            
+            currentChatJob = job;
+            
+            // 페이지 전환
+            document.getElementById('detailPage').classList.remove('active');
+            document.getElementById('applicationPage').classList.remove('active');
+            document.getElementById('chatPage').classList.add('active');
+            
+            // 상단 헤더 업데이트
+            document.getElementById('chatFarmName').textContent = job.farmName + '님과의 채팅';
+            
+            // 초기 메시지 표시
+            renderChatMessages();
+        }
+
+        function backFromChat() {
+            document.getElementById('chatPage').classList.remove('active');
+            
+            // 이전 페이지로 복귀
+            if (document.getElementById('applicationPage').innerHTML.trim()) {
+                document.getElementById('applicationPage').classList.add('active');
+            } else {
+                document.getElementById('detailPage').classList.add('active');
+            }
+        }
+
+        function renderChatMessages() {
+            const container = document.getElementById('chatMessages');
+            
+            if (chatMessages.length === 0) {
+                container.innerHTML = `
+                    <div class="chat-welcome">
+                        <div class="chat-welcome-icon">💬</div>
+                        <div class="chat-welcome-text">
+                            ${currentChatJob.farmName}님과 작업에 대해<br/>
+                            자유롭게 대화를 나눠보세요.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = chatMessages.map(msg => `
+                <div class="chat-message ${msg.type}">
+                    <div>${msg.text}</div>
+                    <div class="chat-time">${msg.time}</div>
+                </div>
+            `).join('');
+            
+            // 스크롤을 최하단으로
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            // 메시지 추가
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            chatMessages.push({
+                type: 'sent',
+                text: text,
+                time: time
+            });
+            
+            // 입력창 초기화
+            input.value = '';
+            
+            // 메시지 재렌더링
+            renderChatMessages();
+            
+            // 자동 응답 시뮬레이션 (2초 후)
+            setTimeout(() => {
+                chatMessages.push({
+                    type: 'received',
+                    text: '메시지를 확인했습니다. 감사합니다! 🙏',
+                    time: time
+                });
+                renderChatMessages();
+            }, 2000);
+        }
+
+        // 엔터키로 메시지 전송
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+            
+            // 검색 입력창 이벤트
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    handleSearchInput(e.target.value);
+                });
+                
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchKeyword(e.target.value);
+                    }
+                });
+            }
+        });
+
+        // 검색 관련 변수
+        let searchSort = 'distance';
+        let searchResults = [];
+
+        // 검색 모드 열기
+        function openSearchMode() {
+            document.getElementById('searchPage').classList.add('active');
+            document.getElementById('homePage').classList.add('search-mode');
+            
+            // 하단 네비게이션 숨김
+            document.querySelector('.bottom-nav').style.display = 'none';
+            
+            // 검색창에 포커스
+            setTimeout(() => {
+                document.getElementById('searchInput').focus();
+            }, 100);
+        }
+
+        // 검색 모드 닫기
+        function closeSearchMode() {
+            document.getElementById('searchPage').classList.remove('active');
+            document.getElementById('homePage').classList.remove('search-mode');
+            
+            // 하단 네비게이션 표시
+            document.querySelector('.bottom-nav').style.display = 'flex';
+            
+            // 검색 초기화
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('searchSuggestions').style.display = 'block';
+            document.getElementById('searchFilters').style.display = 'none';
+            document.getElementById('searchMapBtn').style.display = 'none';
+        }
+
+        // 검색 입력 처리
+        function handleSearchInput(value) {
+            if (value.length === 0) {
+                document.getElementById('searchSuggestions').style.display = 'block';
+                document.getElementById('searchFilters').style.display = 'none';
+                document.getElementById('searchResults').innerHTML = '';
+                document.getElementById('searchMapBtn').style.display = 'none';
+            }
+        }
+
+        // 키워드 검색
+        function searchKeyword(keyword) {
+            if (!keyword || keyword.trim().length === 0) return;
+            
+            // 검색 입력창에 키워드 설정
+            document.getElementById('searchInput').value = keyword;
+            
+            // 검색 실행
+            performSearch(keyword.toLowerCase());
+        }
+
+        // 실제 검색 수행
+        function performSearch(keyword) {
+            // 제안 영역 숨기기, 필터와 결과 표시
+            document.getElementById('searchSuggestions').style.display = 'none';
+            document.getElementById('searchFilters').style.display = 'flex';
+            document.getElementById('searchMapBtn').style.display = 'block';
+            
+            // 검색 수행
+            searchResults = jobData.filter(job => {
+                return job.title.toLowerCase().includes(keyword) ||
+                       job.location.toLowerCase().includes(keyword) ||
+                       job.category.toLowerCase().includes(keyword) ||
+                       job.farmName.toLowerCase().includes(keyword);
+            });
+            
+            // 정렬 적용
+            searchResults = sortSearchResults(searchResults);
+            
+            // 결과 렌더링
+            renderSearchResults();
+        }
+
+        // 검색 정렬 변경
+        function setSearchSort(sort) {
+            searchSort = sort;
+            
+            // 버튼 활성화 상태 변경
+            document.querySelectorAll('.search-filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 결과 재정렬
+            searchResults = sortSearchResults(searchResults);
+            renderSearchResults();
+        }
+
+        // 검색 결과 정렬
+        function sortSearchResults(results) {
+            const sorted = [...results];
+            
+            if (searchSort === 'distance') {
+                sorted.sort((a, b) => a.distance - b.distance);
+            } else if (searchSort === 'price') {
+                sorted.sort((a, b) => a.price - b.price);
+            } else if (searchSort === 'date') {
+                sorted.sort((a, b) => b.id - a.id);
+            }
+            
+            return sorted;
+        }
+
+        // 검색 결과 렌더링
+        function renderSearchResults() {
+            const container = document.getElementById('searchResults');
+            
+            if (searchResults.length === 0) {
+                container.innerHTML = `
+                    <div class="search-empty">
+                        <div class="search-empty-icon">🔍</div>
+                        <div class="search-empty-text">
+                            검색 결과가 없습니다.<br/>
+                            다른 키워드로 검색해보세요.
+                        </div>
+                    </div>
+                `;
+                document.getElementById('searchMapBtn').style.display = 'none';
+                return;
+            }
+            
+            const statusClass = {
+                '요청 중': 'requested',
+                '진행 중': 'in-progress',
+                '완료': 'completed'
+            };
+            
+            container.innerHTML = searchResults.map(job => `
+                <div class="search-result-card" onclick="showDetailFromSearch(${job.id})">
+                    <div class="search-result-header">
+                        <div style="flex: 1;">
+                            <div class="search-result-farm">${job.farmName}</div>
+                            <div class="search-result-title">${job.title}</div>
+                            <div class="search-result-location">📍 ${job.location}</div>
+                            <span class="search-result-status ${statusClass[job.status]}">${job.status}</span>
+                        </div>
+                        <div>
+                            <div class="search-result-price">
+                                ${(job.price / 10000).toFixed(0)}만원
+                                <span class="search-result-price-unit">${job.priceUnit}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="search-result-info">
+                        <span>📅 ${job.date}</span>
+                        <span>📏 ${job.area}</span>
+                        <span>🚗 ${job.distance}km</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 검색 결과에서 상세 페이지로
+        function showDetailFromSearch(jobId) {
+            closeSearchMode();
+            showDetail(jobId);
+        }
+
+        // 검색 결과를 지도에서 보기
+        function showMapFromSearch() {
+            if (searchResults.length === 0) return;
+            
+            // 검색 모드 닫기
+            closeSearchMode();
+            
+            // 지도 뷰로 전환
+            currentView = 'map';
+            document.getElementById('mapView').style.display = 'block';
+            document.getElementById('listView').style.display = 'none';
+            document.getElementById('bottomSheet').style.display = 'block';
+            document.getElementById('listFullscreen').classList.remove('active');
+            
+            // 하단 네비게이션 표시
+            document.querySelector('.bottom-nav').style.display = 'flex';
+            
+            // 지도 렌더링 (검색 결과만 강조)
+            renderMapWithSearchResults();
+        }
+
+        // 검색 결과를 지도에 표시
+        function renderMapWithSearchResults() {
+            const mapContainer = document.getElementById('mapView');
+            const myLocation = mapContainer.querySelector('.my-location');
+            
+            // 기존 핀 제거
+            mapContainer.querySelectorAll('.map-marker').forEach(marker => marker.remove());
+            
+            // 모든 작업 표시 (검색 결과는 강조, 나머지는 반투명)
+            jobData.forEach(job => {
+                const marker = document.createElement('div');
+                marker.className = 'map-marker';
+                
+                const isSearchResult = searchResults.some(r => r.id === job.id);
+                
+                if (isSearchResult) {
+                    marker.classList.add('highlighted');
+                } else {
+                    marker.style.opacity = '0.3';
+                }
+                
+                marker.style.left = `${job.mapX}%`;
+                marker.style.top = `${job.mapY}%`;
+                marker.onclick = () => showMapPopup(job.id);
+                mapContainer.appendChild(marker);
+            });
+            
+            // 바텀시트에 검색 결과 요약 표시
+            renderSearchSummaryInSheet();
+        }
+
+        // 바텀시트에 검색 결과 요약
+        function renderSearchSummaryInSheet() {
+            const sheetContent = document.getElementById('sheetContent');
+            const topResults = searchResults.slice(0, 3);
+            
+            sheetContent.innerHTML = `
+                <div style="padding: 16px; background: #FFF7F2; margin-bottom: 12px; border-radius: 8px;">
+                    <div style="font-size: 13px; font-weight: 600; color: #FF6F3E; margin-bottom: 4px;">
+                        🔍 검색 결과 ${searchResults.length}건
+                    </div>
+                    <div style="font-size: 12px; color: #666;">
+                        검색된 작업을 지도에서 확인하세요
+                    </div>
+                </div>
+                ${topResults.map(job => `
+                    <div class="sheet-item" onclick="showDetail(${job.id})">
+                        <div class="sheet-item-header">
+                            <div>
+                                <div class="sheet-item-farm">${job.farmName}</div>
+                                <div class="sheet-item-title">${job.title}</div>
+                            </div>
+                            <div class="sheet-item-price">
+                                ${(job.price / 10000).toFixed(0)}만원
+                                <span>${job.priceUnit}</span>
+                            </div>
+                        </div>
+                        <div class="sheet-item-info">
+                            <span>📍 ${job.location}</span>
+                            <span>📏 ${job.area}</span>
+                            <span>${job.distance}km</span>
+                        </div>
+                    </div>
+                `).join('')}
+                ${searchResults.length > 3 ? `
+                    <button class="map-view-btn" onclick="switchToList()" style="margin-top: 12px;">
+                        전체 ${searchResults.length}건 리스트로 보기
+                    </button>
+                ` : ''}
+            `;
+        }
+
+        // 홈으로 돌아가기
+        function showHome() {
+            document.getElementById('detailPage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+            document.getElementById('listFullscreen').classList.remove('active');
+            document.getElementById('bottomSheet').style.display = 'block';
+            closeMapPopup();
+        }
+
+        // 위치 새로고침
+        function refreshLocation() {
+            // 버튼 애니메이션
+            const btn = document.querySelector('.location-refresh-btn');
+            const svg = btn.querySelector('svg');
+            
+            // 버튼 확대 후 축소
+            btn.style.transform = 'scale(1.1)';
+            svg.style.transform = 'rotate(180deg)';
+            svg.style.transition = 'transform 0.4s ease';
+            
+            setTimeout(() => {
+                btn.style.transform = 'scale(1.0)';
+                svg.style.transform = 'rotate(360deg)';
+                
+                // 지도와 리스트 재렌더링
+                renderMap();
+                renderSheetContent();
+                
+                // 피드백 메시지
+                const feedback = document.createElement('div');
+                feedback.textContent = '📍 위치 업데이트 완료';
+                feedback.style.cssText = `
+                    position: fixed;
+                    top: 80px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(0,0,0,0.8);
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 20px;
+                    font-size: 13px;
+                    z-index: 1000;
+                    animation: fadeInOut 2s ease;
+                `;
+                document.body.appendChild(feedback);
+                
+                setTimeout(() => {
+                    feedback.remove();
+                }, 2000);
+                
+                setTimeout(() => {
+                    btn.style.transform = '';
+                    svg.style.transform = '';
+                }, 400);
+            }, 200);
+        }
+
+        // 페이지 전환
+        function changePage(page) {
+            // 모든 페이지 숨김
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            
+            // 선택된 페이지 표시
+            document.getElementById(page + 'Page').classList.add('active');
+            
+            // jobs 페이지일 경우 내 작업 렌더링
+            if (page === 'jobs') {
+                renderMyJobs();
+            }
+            
+            // 네비게이션 활성화 상태 변경
+            document.querySelectorAll('.nav-item').forEach((item, idx) => {
+                const pages = ['home', 'post', 'chat', 'jobs', 'my'];
+                item.classList.toggle('active', pages[idx] === page);
+            });
+        }
+
+        // 내 작업 렌더링 (진행 중 + 완료)
+        function renderMyJobs() {
+            const container = document.getElementById('myJobsContent');
+            
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-text">내 작업 관리<br/>(개발 예정)</div>
+                </div>
+            `;
+        }
+
+        // 지역 선택 관련 변수
+        let autoLocationUpdate = true;
+        let currentLocation = "전북 전주시";
+
+        // 지역 선택 메뉴 열기
+        function showLocationMenu() {
+            document.getElementById('locationModal').classList.add('active');
+        }
+
+        // 지역 선택 메뉴 닫기
+        function closeLocationMenu() {
+            document.getElementById('locationModal').classList.remove('active');
+        }
+
+        // 현재 위치로 설정
+        function setCurrentLocation() {
+            // GPS 위치 가져오기 시뮬레이션
+            const feedback = document.createElement('div');
+            feedback.textContent = '📍 현재 위치로 설정되었습니다.';
+            feedback.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0,0,0,0.85);
+                color: white;
+                padding: 16px 32px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 2100;
+            `;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.remove();
+                closeLocationMenu();
+            }, 1500);
+        }
+
+        // 지역 선택기 표시
+        function showRegionSelector() {
+            closeLocationMenu();
+            
+            // 간단한 지역 선택 프롬프트
+            const regions = ['전북 전주시', '전북 완주군', '전북 익산시', '전북 김제시', '전북 군산시', '전북 정읍시', '전북 남원시', '전북 고창군', '전북 부안군'];
+            const regionList = regions.map((r, i) => `${i + 1}. ${r}`).join('\n');
+            const selected = prompt(`지역을 선택하세요:\n\n${regionList}\n\n번호를 입력하세요 (1-${regions.length}):`);
+            
+            if (selected && selected >= 1 && selected <= regions.length) {
+                currentLocation = regions[selected - 1];
+                document.querySelector('.location-text').textContent = currentLocation;
+                
+                const feedback = document.createElement('div');
+                feedback.textContent = `✅ ${currentLocation}로 설정되었습니다.`;
+                feedback.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(0,0,0,0.85);
+                    color: white;
+                    padding: 16px 32px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    z-index: 2100;
+                `;
+                document.body.appendChild(feedback);
+                
+                setTimeout(() => feedback.remove(), 1500);
+            }
+        }
+
+        // 뷰 전환 함수
+        function switchView(viewType) {
+            const listView = document.getElementById('listView');
+            const mapView = document.getElementById('mapView');
+            const listBtn = document.getElementById('listIconBtn');
+            const mapBtn = document.getElementById('mapIconBtn');
+            const bottomSheet = document.getElementById('bottomSheet');
+            
+            if (viewType === 'list') {
+                listView.classList.add('active');
+                mapView.classList.remove('active');
+                listBtn.classList.add('active');
+                mapBtn.classList.remove('active');
+                bottomSheet.classList.remove('active');
+                
+                // 리스트 렌더링
+                renderJobList();
+            } else {
+                listView.classList.remove('active');
+                mapView.classList.add('active');
+                listBtn.classList.remove('active');
+                mapBtn.classList.add('active');
+                bottomSheet.classList.add('active');
+                
+                // 지도 렌더링
+                renderMap();
+                
+                // 하단 시트 렌더링
+                renderBottomSheetJobs();
+            }
+        }
+
+        // 정렬 메뉴 토글
+        let sortMenuOpen = false;
+        function toggleSortMenu() {
+            const menu = document.getElementById('sortMenu');
+            const dropdown = document.querySelector('.sort-dropdown');
+            sortMenuOpen = !sortMenuOpen;
+            
+            if (sortMenuOpen) {
+                menu.classList.remove('hidden');
+                dropdown.classList.add('open');
+            } else {
+                menu.classList.add('hidden');
+                dropdown.classList.remove('open');
+            }
+        }
+
+        // 정렬 선택
+        let currentSortType = 'distance';
+        function selectSort(type, label) {
+            currentSortType = type;
+            
+            // 메뉴 항목 active 상태 변경
+            document.querySelectorAll('.sort-menu-item').forEach((item, index) => {
+                item.classList.remove('active');
+                // 체크 표시 제거
+                item.textContent = item.textContent.replace('✓ ', '');
+            });
+            
+            // 선택된 항목에 active 추가 및 체크 표시
+            const selectedItem = event.target;
+            selectedItem.classList.add('active');
+            if (!selectedItem.textContent.startsWith('✓ ')) {
+                selectedItem.textContent = '✓ ' + selectedItem.textContent;
+            }
+            
+            // 메뉴 닫기
+            toggleSortMenu();
+            
+            // 리스트 재렌더링
+            renderJobList();
+        }
+
+        // 메뉴 외부 클릭 시 닫기
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('sortMenu');
+            const dropdown = document.querySelector('.sort-dropdown');
+            
+            if (sortMenuOpen && !dropdown?.contains(event.target) && !menu?.contains(event.target)) {
+                toggleSortMenu();
+            }
+        });
+
+        // 리스트 렌더링
+        function renderJobList() {
+            const container = document.getElementById('jobListContent');
+            let jobs = getFilteredJobs();
+            
+            // 정렬 적용
+            if (currentSortType === 'distance') {
+                jobs.sort((a, b) => a.distance - b.distance);
+            } else if (currentSortType === 'price') {
+                jobs.sort((a, b) => a.price - b.price);
+            } else if (currentSortType === 'date') {
+                jobs.sort((a, b) => b.id - a.id);
+            } else if (currentSortType === 'urgent') {
+                // 마감 임박 정렬 (개발 예정)
+                jobs.sort((a, b) => a.distance - b.distance);
+            }
+            
+            if (jobs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 60px 20px; text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 12px;">📋</div>
+                        <div style="font-size: 14px; color: #999; line-height: 1.6;">
+                            조건에 맞는 작업이 없어요.<br/>
+                            거리와 카테고리를 조정해보세요.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const statusClass = {
+                '요청 중': 'requested',
+                '진행 중': 'in-progress',
+                '완료': 'completed'
+            };
+            
+            container.innerHTML = jobs.map(job => `
+                <div class="job-card-new" onclick="showDetail(${job.id})">
+                    <div class="job-card-header">
+                        <div class="job-card-title-section">
+                            <span class="job-card-label" data-category="${job.category}">${job.category} 작업</span>
+                            <div class="job-card-title">${job.title}</div>
+                            <div class="job-card-farm">${job.farmName}</div>
+                        </div>
+                        <div class="job-card-price">
+                            <span class="job-card-price-amount">${(job.price / 10000).toFixed(0)}만원</span>
+                        </div>
+                    </div>
+                    <div class="job-card-meta">
+                        <div class="job-card-meta-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            ${job.location}
+                        </div>
+                        <div class="job-card-meta-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+                                <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+                                <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
+                            </svg>
+                            ${job.date}
+                        </div>
+                        <div class="job-card-meta-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="12 6 12 12 16 14" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            ${job.workTime} (${job.area})
+                        </div>
+                    </div>
+                    <div class="job-card-footer">
+                        <div class="job-card-distance">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="3 11 22 2 13 21 11 13 3 11" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            내 위치 기준 <span class="job-card-distance-badge">${job.distance}km</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 초기 로드 시 리스트 렌더링
+        document.addEventListener('DOMContentLoaded', function() {
+            // ... 기존 초기화 코드 유지
+            renderJobList(); // 리스트를 기본으로 렌더링
+        });
+
+        // 하단 시트 토글
+        function toggleBottomSheet() {
+            const sheet = document.getElementById('bottomSheet');
+            
+            if (sheet.classList.contains('collapsed')) {
+                sheet.classList.remove('collapsed');
+                sheet.classList.add('expanded');
+            } else {
+                sheet.classList.add('collapsed');
+                sheet.classList.remove('expanded');
+            }
+        }
+
+        // 하단 시트 작업 리스트 렌더링
+        function renderBottomSheetJobs() {
+            const container = document.getElementById('sheetContent');
+            const countElement = document.getElementById('sheetCount');
+            let jobs = getFilteredJobs();
+            
+            // 정렬 적용 (거리순 기본)
+            jobs.sort((a, b) => a.distance - b.distance);
+            
+            // 카운트 업데이트
+            countElement.textContent = `${jobs.length}건`;
+            
+            if (jobs.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: #999;">
+                        <div style="font-size: 40px; margin-bottom: 12px;">🔍</div>
+                        <div style="font-size: 14px;">주변에 작업이 없습니다</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const statusClass = {
+                '요청 중': 'requested',
+                '진행 중': 'in-progress',
+                '완료': 'completed'
+            };
+            
+            container.innerHTML = jobs.map(job => `
+                <div class="sheet-job-card" onclick="showDetail(${job.id})">
+                    <div class="sheet-job-card-header">
+                        <div style="flex: 1;">
+                            <span class="sheet-job-card-label">${job.category}</span>
+                            <div class="sheet-job-card-title">${job.title}</div>
+                        </div>
+                        <div class="sheet-job-card-price">
+                            ${(job.price / 10000).toFixed(0)}만원
+                        </div>
+                    </div>
+                    <div class="sheet-job-card-info">
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            ${job.location}
+                        </span>
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+                                <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+                                <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
+                            </svg>
+                            ${job.date}
+                        </span>
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="3 11 22 2 13 21 11 13 3 11" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            ${job.distance}km
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 알림 함수
+        function showNotifications() {
+            alert('알림함 (개발 예정)\n\n주요 알림 분류:\n- 작업: 검수 요청, 작업 완료\n- 검수: 검수 완료\n- 정산: 정산 완료\n- 시스템: 공지사항');
+            
+            // 읽음 처리 (배지 숨김)
+            // document.getElementById('notificationBadge').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
