@@ -12,6 +12,8 @@ class WorkLog {
   final List<String> photos; // 사진 URL 목록
   final bool isCompleted; // 완료 여부
   final DateTime createdAt;
+  final DateTime? startTime; // 작업 시작 시간 (선택 사항)
+  final DateTime? endTime; // 작업 종료 시간 (선택 사항)
 
   const WorkLog({
     required this.id,
@@ -24,6 +26,8 @@ class WorkLog {
     this.photos = const [],
     this.isCompleted = false,
     required this.createdAt,
+    this.startTime,
+    this.endTime,
   });
 
   WorkLog copyWith({
@@ -37,6 +41,8 @@ class WorkLog {
     List<String>? photos,
     bool? isCompleted,
     DateTime? createdAt,
+    DateTime? startTime,
+    DateTime? endTime,
   }) {
     return WorkLog(
       id: id ?? this.id,
@@ -49,6 +55,8 @@ class WorkLog {
       photos: photos ?? this.photos,
       isCompleted: isCompleted ?? this.isCompleted,
       createdAt: createdAt ?? this.createdAt,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
     );
   }
 }

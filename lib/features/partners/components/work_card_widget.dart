@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/shared/models/work.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
+import 'package:danngam_app/features/partners/views/dialogs/work_start_dialog.dart';
+import 'package:danngam_app/features/partners/views/work_log_bottom_sheet.dart';
 
-class WorkCard extends StatelessWidget {
+class WorkCard extends StatefulWidget {
   final Work work;
 
   const WorkCard({
     super.key,
     required this.work,
   });
+
+  @override
+  State<WorkCard> createState() => _WorkCardState();
+}
+
+class _WorkCardState extends State<WorkCard> {
+  late Work _work;
+
+  @override
+  void initState() {
+    super.initState();
+    _work = widget.work;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,13 +41,13 @@ class WorkCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: work.role == 'farm'
+                    color: _work.role == 'farm'
                         ? AppTheme.grey200
                         : AppTheme.grey100,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    work.role == 'farm' ? '농가' : '파트너',
+                    _work.role == 'farm' ? '농가' : '파트너',
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -44,11 +59,11 @@ class WorkCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(work.status),
+                    color: _getStatusColor(_work.status),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    _getStatusLabel(work.status),
+                    _getStatusLabel(_work.status),
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -62,14 +77,14 @@ class WorkCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  _getWorkIcon(work.title),
+                  _getWorkIcon(_work.title),
                   size: 20,
                   color: AppTheme.grey700,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    work.title,
+                    _work.title,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -84,7 +99,7 @@ class WorkCard extends StatelessWidget {
               children: [
                 const Icon(Icons.location_on, size: 14, color: AppTheme.grey600),
                 const SizedBox(width: 4),
-                Text(work.location,
+                Text(_work.location,
                     style:
                         const TextStyle(fontSize: 13, color: AppTheme.grey700)),
               ],
@@ -95,7 +110,7 @@ class WorkCard extends StatelessWidget {
                 const Icon(Icons.calendar_today,
                     size: 14, color: AppTheme.grey600),
                 const SizedBox(width: 4),
-                Text(work.dateRange,
+                Text(_work.dateRange,
                     style:
                         const TextStyle(fontSize: 13, color: AppTheme.grey700)),
               ],
@@ -105,7 +120,7 @@ class WorkCard extends StatelessWidget {
               children: [
                 const Icon(Icons.person, size: 14, color: AppTheme.grey600),
                 const SizedBox(width: 4),
-                Text(work.partnerName,
+                Text(_work.partnerName,
                     style:
                         const TextStyle(fontSize: 13, color: AppTheme.grey700)),
               ],
@@ -114,7 +129,7 @@ class WorkCard extends StatelessWidget {
             const Divider(height: 1, color: AppTheme.grey200),
             const SizedBox(height: 12),
             Row(
-              children: _buildActionButtons(context, work),
+              children: _buildActionButtons(context),
             ),
           ],
         ),
@@ -122,12 +137,14 @@ class WorkCard extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildActionButtons(BuildContext context, Work work) {
-    if (work.role == 'farm') {
+  List<Widget> _buildActionButtons(BuildContext context) {
+    if (_work.role == 'farm') {
       return [
         Expanded(
           child: OutlinedButton(
-            onPressed: () {},
+            onPressed: () {
+              // TODO: Navigate to work log view screen
+            },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppTheme.grey900,
               side: const BorderSide(color: AppTheme.grey300),
@@ -137,11 +154,32 @@ class WorkCard extends StatelessWidget {
         ),
       ];
     } else {
-      if (work.status == 'today') {
+      if (_work.status == 'today') {
         return [
           Expanded(
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () async {
+                final result = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => WorkStartDialog(
+                    location: _work.location,
+                    dateRange: _work.dateRange,
+                    clientName: _work.partnerName,
+                    hourlyRate: '${_work.hourlyRate}',
+                  ),
+                );
+
+                if (!mounted) return;
+
+                if (result == true) {
+                  setState(() {
+                    _work = _work.copyWith(status: 'in-progress');
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('작업이 시작되었습니다')),
+                  );
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.grey900,
                 foregroundColor: AppTheme.white,
@@ -150,11 +188,23 @@ class WorkCard extends StatelessWidget {
             ),
           ),
         ];
-      } else if (work.status == 'in-progress') {
+      } else if (_work.status == 'in-progress') {
         return [
           Expanded(
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => WorkLogBottomSheet(
+                    workId: _work.id,
+                    workTitle: _work.title,
+                    location: _work.location,
+                    currentProgress: _work.progress,
+                  ),
+                );
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.grey900,
                 foregroundColor: AppTheme.white,
@@ -163,7 +213,7 @@ class WorkCard extends StatelessWidget {
             ),
           ),
         ];
-      } else if (work.status == 'inspection') {
+      } else if (_work.status == 'inspection') {
         return [
           Expanded(
             child: ElevatedButton(

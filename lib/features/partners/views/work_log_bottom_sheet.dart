@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
+import 'package:danngam_app/shared/models/work_log.dart';
+import 'package:danngam_app/core/utils/dummy_data.dart';
 
 class WorkLogBottomSheet extends StatefulWidget {
+  final String workId;
   final String workTitle;
   final String location;
-  final String currentProgress;
-  final String estimatedCost;
+  final int currentProgress;
 
   const WorkLogBottomSheet({
     super.key,
+    required this.workId,
     required this.workTitle,
     required this.location,
     required this.currentProgress,
-    required this.estimatedCost,
   });
 
   @override
@@ -21,12 +23,24 @@ class WorkLogBottomSheet extends StatefulWidget {
 
 class _WorkLogBottomSheetState extends State<WorkLogBottomSheet> {
   DateTime selectedDate = DateTime.now();
+  late DateTime startTime;
+  late DateTime endTime;
   int hours = 0;
   int minutes = 0;
-  double progress = 0;
+  late double progress;
   final TextEditingController contentController = TextEditingController();
   bool isCompleted = false;
   final List<String?> photos = [null, null, null];
+
+  @override
+  void initState() {
+    super.initState();
+    progress = widget.currentProgress.toDouble();
+    // 더미 시간 설정 (현재 시간 기준)
+    startTime = DateTime.now().subtract(const Duration(hours: 4));
+    endTime = DateTime.now();
+    hours = 4;
+  }
 
   @override
   void dispose() {
@@ -131,8 +145,7 @@ class _WorkLogBottomSheetState extends State<WorkLogBottomSheet> {
                         children: [
                           _buildSummaryRow('작업', widget.workTitle),
                           _buildSummaryRow('위치', widget.location),
-                          _buildSummaryRow('진행률', widget.currentProgress),
-                          _buildSummaryRow('예상 금액', widget.estimatedCost),
+                          _buildSummaryRow('현재 진행률', '${widget.currentProgress}%'),
                         ],
                       ),
                     ),
@@ -367,9 +380,31 @@ class _WorkLogBottomSheetState extends State<WorkLogBottomSheet> {
                     // 저장 버튼
                     ElevatedButton(
                       onPressed: () {
+                        // WorkLog 생성
+                        final newLog = WorkLog(
+                          id: 'log_${DateTime.now().millisecondsSinceEpoch}',
+                          workId: widget.workId,
+                          date:
+                              '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}',
+                          hours: hours + (minutes / 60),
+                          progressBefore: widget.currentProgress,
+                          progressAfter: progress.toInt(),
+                          content: contentController.text.isNotEmpty
+                              ? contentController.text
+                              : '작업 내용 미입력',
+                          photos: const [],
+                          isCompleted: isCompleted,
+                          createdAt: DateTime.now(),
+                          startTime: startTime,
+                          endTime: endTime,
+                        );
+
+                        // 더미 데이터에 추가 (와이어프레임 단계)
+                        DummyData.dummyWorkLogs.add(newLog);
+
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('작업 일지가 저장되었습니다')),
+                          const SnackBar(content: Text('작업 일지가 등록되었습니다')),
                         );
                       },
                       style: ElevatedButton.styleFrom(
@@ -377,7 +412,7 @@ class _WorkLogBottomSheetState extends State<WorkLogBottomSheet> {
                         foregroundColor: AppTheme.white,
                         minimumSize: const Size(double.infinity, 48),
                       ),
-                      child: const Text('저장하기'),
+                      child: const Text('제출하기'),
                     ),
                   ],
                 ),
