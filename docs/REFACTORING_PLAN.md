@@ -60,13 +60,13 @@ main (안정 버전)
 - [x] HTML 시안 4개 추가
 - [x] DEV_REQUIREMENTS.md 작성
 - [x] PRD_V2.md 작성
-- [ ] REFACTORING_PLAN.md 작성 ← 지금 여기
-- [ ] CLAUDE.md 업데이트
-- [ ] 문서 커밋
-- [ ] 백업 브랜치 생성 (`backup/before-refactor`)
-- [ ] 리팩토링 브랜치 생성 (`refactor/wireframe-phase1`)
+- [x] REFACTORING_PLAN.md 작성
+- [x] CLAUDE.md 업데이트
+- [x] 문서 커밋
+- [x] 백업 브랜치 생성 (`backup/before-refactor`)
+- [x] 리팩토링 브랜치 생성 (`refactor/wireframe-phase1`)
 
-### Phase 1: 기존 코드 백업 및 구조 재편성
+### Phase 1: 기존 코드 백업 및 구조 재편성 ✅
 ```bash
 # 백업 폴더 생성
 mkdir -p lib/archive
@@ -81,16 +81,16 @@ mkdir -p lib/shared/models
 ```
 
 **작업 항목**:
-- [ ] `lib/archive/` 폴더 생성
-- [ ] 기존 `lib/features/` → `lib/archive/features_old/` 이동
-- [ ] 기존 `lib/shared/models/` → `lib/archive/models_old/` 이동
-- [ ] 새 `lib/features/`, `lib/shared/models/` 생성
-- [ ] 커밋: "Refactor: Archive old features and models"
+- [x] `lib/archive/` 폴더 생성
+- [x] 기존 `lib/features/` → `lib/archive/features_old/` 이동
+- [x] 기존 `lib/shared/models/` → `lib/archive/models_old/` 이동
+- [x] 새 `lib/features/`, `lib/shared/models/` 생성
+- [x] 커밋: "Refactor: Archive old features and models"
 
-### Phase 2: 데이터 모델 재정의 (DEV_REQUIREMENTS.md 기준)
+### Phase 2: 데이터 모델 재정의 (DEV_REQUIREMENTS.md 기준) ✅
 
 #### 2-1. 공유 모델 (`lib/shared/models/`)
-- [ ] **job.dart** - 작업 공고
+- [x] **job.dart** - 작업 공고
   ```dart
   {
     id, category, title, farmName, location,
@@ -99,7 +99,7 @@ mkdir -p lib/shared/models
   ```
   - 카테고리: 경운·정지, 파종·이식, 방제·시비, 재배·관리, 수확·운반, 기타 지원
 
-- [ ] **work.dart** - 계약 작업
+- [x] **work.dart** - 계약 작업
   ```dart
   {
     id, jobId, role, status, title, location,
@@ -110,7 +110,7 @@ mkdir -p lib/shared/models
   - role: farm, partner
   - status: today, scheduled, in-progress, inspection, completed
 
-- [ ] **work_log.dart** - 작업 일지
+- [x] **work_log.dart** - 작업 일지
   ```dart
   {
     id, workId, date, hours,
@@ -119,7 +119,7 @@ mkdir -p lib/shared/models
   }
   ```
 
-- [ ] **chat_room.dart** - 채팅방
+- [x] **chat_room.dart** - 채팅방
   ```dart
   {
     id, jobId, jobTitle, status, role,
@@ -128,7 +128,7 @@ mkdir -p lib/shared/models
   }
   ```
 
-- [ ] **application.dart** - 신청 (기존 Interest 대체)
+- [x] **application.dart** - 신청 (기존 Interest 대체)
   ```dart
   {
     id, jobId, partnerId, partnerName,
@@ -137,18 +137,22 @@ mkdir -p lib/shared/models
   }
   ```
 
-- [ ] **equipment.dart** - 장비
+- [x] **equipment.dart** - 장비
   ```dart
   {
     name, manufacturer, model, year
   }
   ```
 
+- [x] **message.dart** - 메시지 (추가)
+- [x] **user.dart** - 사용자 (추가)
+
 #### 2-2. 더미 데이터 (`lib/core/utils/dummy_data.dart`)
-- [ ] `dummyJobs` - 15개 작업 (6개 카테고리)
-- [ ] `dummyWorks` - 진행중/완료 작업
-- [ ] `dummyChatRooms` - 채팅 목록
-- [ ] `dummyApplications` - 신청 목록
+- [x] `dummyJobs` - 15개 작업 (6개 카테고리)
+- [x] `dummyWorks` - 진행중/완료 작업
+- [x] `dummyChatRooms` - 채팅 목록
+- [x] `dummyApplications` - 신청 목록
+- [x] `dummyCurrentUser` - 현재 사용자
 
 **커밋**: "Refactor: Add data models based on DEV_REQUIREMENTS.md"
 
@@ -344,13 +348,13 @@ lib/shared/models/
 ## 진행 상황 추적
 
 ### 완료된 Phase
-- Phase 0: ⬜⬜⬜⬜⬜⬜⬜⬜ 0% (0/8)
-- Phase 1: ⬜⬜⬜⬜⬜ 0% (0/5)
-- Phase 2: ⬜⬜⬜⬜⬜⬜ 0% (0/6)
+- Phase 0: ✅✅✅✅✅✅✅✅ 100% (8/8) ← 완료!
+- Phase 1: ✅✅✅✅✅ 100% (5/5) ← 완료!
+- Phase 2: ✅✅✅✅✅✅ 100% (6/6) ← 완료!
 - Phase 3: ✅✅✅ 100% (3/3) ← 완료!
 - Phase 4: ✅✅✅ 100% (3/3) ← 완료!
 
-**전체 진행률**: 24% (6/25)
+**전체 진행률**: 44% (11/25)
 
 **Phase 3 완료 내역**:
 - ✅ 홈 화면 (리스트 뷰)
