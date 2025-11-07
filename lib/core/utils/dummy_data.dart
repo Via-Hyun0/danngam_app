@@ -3,10 +3,21 @@ import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/application.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/equipment.dart';
+import 'package:danngam_app/shared/models/user.dart';
 
 /// 더미 데이터
 /// Wireframe 단계에서 사용
 class DummyData {
+  /// 현재 로그인한 사용자 (더미)
+  static final User dummyCurrentUser = User(
+    id: 'user1',
+    name: '김농부',
+    role: 'farm', // 'farm' or 'partner'
+    rating: 4.8,
+    completedCount: 23,
+    joinedAt: DateTime(2024, 3, 15),
+  );
+
   /// 더미 작업 목록 (15개)
   /// 6개 카테고리: 경운·정지, 파종·이식, 방제·시비, 재배·관리, 수확·운반, 기타 지원
   static final List<Job> dummyJobs = [
