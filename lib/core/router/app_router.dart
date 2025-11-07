@@ -1,18 +1,106 @@
 import 'package:go_router/go_router.dart';
 import 'package:danngam_app/core/widgets/root_tab.dart';
+import 'package:danngam_app/features/auth/views/splash_screen.dart';
+import 'package:danngam_app/features/auth/views/login_screen.dart';
+import 'package:danngam_app/features/auth/views/signup_screen.dart';
+import 'package:danngam_app/features/auth/views/profile_setup_screen.dart';
 import 'package:danngam_app/features/chats/views/chat_room_screen.dart';
+import 'package:danngam_app/features/home/views/job_detail_screen.dart';
+import 'package:danngam_app/features/home/views/job_application_screen.dart';
+import 'package:danngam_app/features/home/views/search_screen.dart';
+import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
+import 'package:danngam_app/features/partners/views/work_start_confirmation_screen.dart';
+import 'package:danngam_app/features/user_profile/views/user_profile_screen.dart';
+import 'package:danngam_app/features/my/views/profile_edit_screen.dart';
+import 'package:danngam_app/features/my/views/settings_screen.dart';
+import 'package:danngam_app/features/my/views/notification_settings_screen.dart';
+import 'package:danngam_app/features/my/views/work_history_screen.dart';
+import 'package:danngam_app/features/my/views/equipment_management_screen.dart';
+import 'package:danngam_app/shared/models/work.dart';
 
 /// App Router (Wireframe Phase)
 /// 최소한의 라우트만 포함
 /// 나머지 기능은 Phase 3 이후 추가 예정
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/splash',
   routes: [
+    // Auth - Splash
+    GoRoute(
+      path: '/splash',
+      name: 'splash',
+      builder: (context, state) => const SplashScreen(),
+    ),
+
+    // Auth - Login
+    GoRoute(
+      path: '/login',
+      name: 'login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+
+    // Auth - Signup
+    GoRoute(
+      path: '/signup',
+      name: 'signup',
+      builder: (context, state) => const SignupScreen(),
+    ),
+
+    // Auth - Profile Setup
+    GoRoute(
+      path: '/profile-setup',
+      name: 'profile-setup',
+      builder: (context, state) => const ProfileSetupScreen(),
+    ),
+
     // Main (RootTab with 5 tabs)
     GoRoute(
-      path: '/',
+      path: '/home',
       name: 'home',
       builder: (context, state) => const RootTab(),
+    ),
+
+    // Job Detail
+    GoRoute(
+      path: '/job/:jobId',
+      name: 'job-detail',
+      builder: (context, state) {
+        final jobId = state.pathParameters['jobId']!;
+        return JobDetailScreen(jobId: jobId);
+      },
+    ),
+
+    // Job Application
+    GoRoute(
+      path: '/job/:jobId/apply',
+      name: 'job-apply',
+      builder: (context, state) {
+        final jobId = state.pathParameters['jobId']!;
+        return JobApplicationScreen(jobId: jobId);
+      },
+    ),
+
+    // Search
+    GoRoute(
+      path: '/search',
+      name: 'search',
+      builder: (context, state) => const SearchScreen(),
+    ),
+
+    // Job Create
+    GoRoute(
+      path: '/job-create',
+      name: 'job-create',
+      builder: (context, state) => const JobCreateScreen(),
+    ),
+
+    // Work Start Confirmation
+    GoRoute(
+      path: '/work-start-confirmation',
+      name: 'work-start-confirmation',
+      builder: (context, state) {
+        final work = state.extra as Work;
+        return WorkStartConfirmationScreen(work: work);
+      },
     ),
 
     // Chat Room (Phase 4-1)
@@ -25,12 +113,54 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
+    // User Profile
+    GoRoute(
+      path: '/user/:userId',
+      name: 'user-profile',
+      builder: (context, state) {
+        final userId = state.pathParameters['userId']!;
+        return UserProfileScreen(userId: userId);
+      },
+    ),
+
+    // MY - Profile Edit
+    GoRoute(
+      path: '/profile-edit',
+      name: 'profile-edit',
+      builder: (context, state) => const ProfileEditScreen(),
+    ),
+
+    // MY - Settings
+    GoRoute(
+      path: '/settings',
+      name: 'settings',
+      builder: (context, state) => const SettingsScreen(),
+    ),
+
+    // MY - Notification Settings
+    GoRoute(
+      path: '/notification-settings',
+      name: 'notification-settings',
+      builder: (context, state) => const NotificationSettingsScreen(),
+    ),
+
+    // MY - Work History
+    GoRoute(
+      path: '/work-history',
+      name: 'work-history',
+      builder: (context, state) => const WorkHistoryScreen(),
+    ),
+
+    // MY - Equipment Management
+    GoRoute(
+      path: '/equipment-management',
+      name: 'equipment-management',
+      builder: (context, state) => const EquipmentManagementScreen(),
+    ),
+
     // 향후 추가 예정:
-    // - Auth (Splash, Login, Signup, Profile Setup)
-    // - Job Detail
-    // - Work Detail
-    // - User Profile
     // - Equipment Registration
+    // - Work Detail Bottom Sheet
     // - Review
   ],
 );

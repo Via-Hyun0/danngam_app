@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:intl/intl.dart';
@@ -211,61 +212,39 @@ class MyScreen extends StatelessWidget {
             context: context,
             icon: Icons.person_outline,
             title: '프로필 수정',
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('프로필 수정 (추후 구현)'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
+            onTap: () => context.push('/profile-edit'),
+          ),
+
+          _buildMenuItem(
+            context: context,
+            icon: Icons.work_history_outlined,
+            title: '작업 이력',
+            onTap: () => context.push('/work-history'),
           ),
 
           // 장비 관리 (파트너만)
           if (user.role == 'partner')
             _buildMenuItem(
               context: context,
-              icon: Icons.build_outlined,
+              icon: Icons.agriculture_outlined,
               title: '장비 관리',
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('장비 관리 (추후 구현)'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
+              onTap: () => context.push('/equipment-management'),
             ),
 
           _buildMenuItem(
             context: context,
             icon: Icons.notifications_outlined,
             title: '알림 설정',
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('알림 설정 (추후 구현)'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
+            onTap: () => context.push('/notification-settings'),
           ),
 
           Divider(height: 1, color: AppTheme.grey300),
 
           _buildMenuItem(
             context: context,
-            icon: Icons.logout,
-            title: '로그아웃',
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('로그아웃 (추후 구현)'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
-            isDestructive: true,
+            icon: Icons.settings_outlined,
+            title: '설정',
+            onTap: () => context.push('/settings'),
           ),
         ],
       ),
