@@ -3,6 +3,7 @@ import 'package:danngam_app/shared/models/job.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/features/home/components/job_card_widget.dart';
+import 'package:danngam_app/features/home/components/map_view_widget.dart';
 
 /// 홈 화면 (작업 찾기)
 /// DEV_REQUIREMENTS.md 섹션 1 기준
@@ -172,9 +173,6 @@ class _HomeScreenState extends State<HomeScreen>
                           setState(() {
                             _isListView = false;
                           });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('지도 뷰 (추후 구현)')),
-                          );
                         },
                       ),
                     ],
@@ -224,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
 
-          // 작업 리스트
+          // 작업 리스트 또는 지도 뷰
           Expanded(
             child: _isListView
                 ? ListView.builder(
@@ -242,29 +240,14 @@ class _HomeScreenState extends State<HomeScreen>
                       );
                     },
                   )
-                : Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.map, size: 80, color: AppTheme.grey400),
-                        const SizedBox(height: 16),
-                        Text(
-                          '지도 뷰',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: AppTheme.grey600,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Phase 4에서 구현 예정',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.grey500,
-                          ),
-                        ),
-                      ],
-                    ),
+                : MapViewWidget(
+                    jobs: _filteredJobs,
+                    onJobTap: () {
+                      // TODO: 작업 상세 화면 이동
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('작업 상세 (추후 구현)')),
+                      );
+                    },
                   ),
           ),
         ],
