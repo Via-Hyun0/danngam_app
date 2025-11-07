@@ -162,7 +162,7 @@ class ApplicationCardWidget extends StatelessWidget {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -246,7 +246,7 @@ class ApplicationCardWidget extends StatelessWidget {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
