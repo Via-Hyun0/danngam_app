@@ -286,9 +286,26 @@ lib/features/home/
 
 **커밋**: "Feature: Add map view with draggable panel"
 
-#### 4-3. MY 화면 (기존 재사용 가능)
-- [ ] 기존 `my_screen.dart` 검토
-- [ ] 필요시 수정
+#### 4-3. MY 화면 (시안 없음 - 최소 기능 구현) ✅
+```
+lib/features/my/
+└── views/
+    └── my_screen.dart
+
+lib/shared/models/
+└── user.dart (신규)
+```
+
+**작업 항목**:
+- [x] User 모델 생성 (id, name, role, rating, completedCount, joinedAt)
+- [x] 더미 현재 사용자 추가 (dummyCurrentUser)
+- [x] my_screen.dart 재작성
+  - 프로필 섹션 (아이콘, 이름, 역할 배지, 가입일)
+  - 통계 섹션 (완료 건수, 평점, 리뷰 수)
+  - 메뉴 리스트 (프로필 수정, 장비 관리, 알림 설정, 로그아웃)
+  - 역할별 조건부 메뉴 (장비 관리는 파트너만)
+
+**커밋**: "Feature: Implement MY page (Wireframe level)"
 
 ---
 
@@ -331,9 +348,9 @@ lib/features/home/
 - Phase 1: ⬜⬜⬜⬜⬜ 0% (0/5)
 - Phase 2: ⬜⬜⬜⬜⬜⬜ 0% (0/6)
 - Phase 3: ✅✅✅ 100% (3/3) ← 완료!
-- Phase 4: ✅✅⬜ 66% (2/3) ← 진행중
+- Phase 4: ✅✅✅ 100% (3/3) ← 완료!
 
-**전체 진행률**: 20% (5/25)
+**전체 진행률**: 24% (6/25)
 
 **Phase 3 완료 내역**:
 - ✅ 홈 화면 (리스트 뷰)
@@ -356,6 +373,15 @@ lib/features/home/
   - 핸들 바, 헤더 (작업 개수)
   - 가로 스크롤 작업 카드 리스트
 - ✅ HomeScreen 지도 뷰 통합 (뷰 전환 완전 동작)
+
+**Phase 4-3 완료 내역** (2025-11-07):
+- ✅ User 모델 생성 (신규)
+- ✅ 더미 현재 사용자 추가 (dummyCurrentUser)
+- ✅ MY 화면 재작성 (Wireframe 수준)
+  - 프로필 섹션 (아이콘, 이름, 역할 배지, 가입일)
+  - 통계 섹션 (완료 건수, 평점, 리뷰 수)
+  - 메뉴 리스트 (프로필 수정, 장비 관리, 알림 설정, 로그아웃)
+  - 역할별 조건부 메뉴 표시
 
 ---
 
