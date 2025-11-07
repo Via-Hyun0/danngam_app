@@ -1,4 +1,8 @@
 import 'package:danngam_app/shared/models/job.dart';
+import 'package:danngam_app/shared/models/chat_room.dart';
+import 'package:danngam_app/shared/models/application.dart';
+import 'package:danngam_app/shared/models/message.dart';
+import 'package:danngam_app/shared/models/equipment.dart';
 
 /// 더미 데이터
 /// Wireframe 단계에서 사용
@@ -248,5 +252,647 @@ class DummyData {
     }
 
     return sorted;
+  }
+
+  // ==================== 채팅 관련 더미 데이터 ====================
+
+  /// 더미 채팅방 목록 (12개)
+  /// role: farm (농가), partner (파트너)
+  /// status: pending (대기), in-progress (진행중), completed (완료), canceled (취소)
+  static final List<ChatRoom> dummyChatRooms = [
+    // pending - 농가 (신청 검토 필요)
+    ChatRoom(
+      id: 'chat1',
+      jobId: 'job1',
+      jobTitle: '트랙터 로터리 작업',
+      status: 'pending',
+      role: 'farm',
+      categoryIcon: 'agriculture',
+      location: '전북 전주시 완산구',
+      lastMessage: '신청이 들어왔습니다',
+      lastMessageTime: '5분 전',
+      unread: true,
+      applicantCount: 3,
+    ),
+    ChatRoom(
+      id: 'chat2',
+      jobId: 'job7',
+      jobTitle: '드론 방제 작업',
+      status: 'pending',
+      role: 'farm',
+      categoryIcon: 'pest_control',
+      location: '전북 완주군',
+      lastMessage: '신청이 들어왔습니다',
+      lastMessageTime: '1시간 전',
+      unread: true,
+      applicantCount: 2,
+    ),
+
+    // in-progress - 농가
+    ChatRoom(
+      id: 'chat3',
+      jobId: 'job4',
+      jobTitle: '콩 파종 작업',
+      status: 'in-progress',
+      role: 'farm',
+      categoryIcon: 'grass',
+      location: '전북 정읍시',
+      lastMessage: '오늘 작업 시작하겠습니다',
+      lastMessageTime: '2시간 전',
+      unread: false,
+      applicantCount: null,
+    ),
+    ChatRoom(
+      id: 'chat4',
+      jobId: 'job11',
+      jobTitle: '콤바인 벼 수확',
+      status: 'in-progress',
+      role: 'farm',
+      categoryIcon: 'local_shipping',
+      location: '전북 김제시',
+      lastMessage: '진행 상황 공유드립니다',
+      lastMessageTime: '30분 전',
+      unread: true,
+      applicantCount: null,
+    ),
+
+    // completed - 농가
+    ChatRoom(
+      id: 'chat5',
+      jobId: 'job9',
+      jobTitle: '제초 작업',
+      status: 'completed',
+      role: 'farm',
+      categoryIcon: 'yard',
+      location: '전북 익산시',
+      lastMessage: '작업 완료했습니다. 감사합니다',
+      lastMessageTime: '1일 전',
+      unread: false,
+      applicantCount: null,
+    ),
+
+    // in-progress - 파트너
+    ChatRoom(
+      id: 'chat6',
+      jobId: 'job5',
+      jobTitle: '양파 묘 이식',
+      status: 'in-progress',
+      role: 'partner',
+      categoryIcon: 'grass',
+      location: '전북 전주시 덕진구',
+      lastMessage: '내일 오전 8시에 시작하겠습니다',
+      lastMessageTime: '3시간 전',
+      unread: false,
+      applicantCount: null,
+    ),
+    ChatRoom(
+      id: 'chat7',
+      jobId: 'job8',
+      jobTitle: '과수원 병해충 방제',
+      status: 'in-progress',
+      role: 'partner',
+      categoryIcon: 'pest_control',
+      location: '전북 전주시 완산구',
+      lastMessage: '작업 일지 업로드했습니다',
+      lastMessageTime: '1시간 전',
+      unread: true,
+      applicantCount: null,
+    ),
+
+    // completed - 파트너
+    ChatRoom(
+      id: 'chat8',
+      jobId: 'job2',
+      jobTitle: '논 정지 작업',
+      status: 'completed',
+      role: 'partner',
+      categoryIcon: 'agriculture',
+      location: '전북 익산시 삼기면',
+      lastMessage: '평가 남겨주셔서 감사합니다',
+      lastMessageTime: '2일 전',
+      unread: false,
+      applicantCount: null,
+    ),
+
+    // pending - 파트너 (신청 후 대기)
+    ChatRoom(
+      id: 'chat9',
+      jobId: 'job12',
+      jobTitle: '감자 수확 및 운반',
+      status: 'pending',
+      role: 'partner',
+      categoryIcon: 'local_shipping',
+      location: '전북 완주군',
+      lastMessage: '신청 완료했습니다',
+      lastMessageTime: '4시간 전',
+      unread: false,
+      applicantCount: null,
+    ),
+    ChatRoom(
+      id: 'chat10',
+      jobId: 'job14',
+      jobTitle: '농기계 점검 및 수리',
+      status: 'pending',
+      role: 'partner',
+      categoryIcon: 'construction',
+      location: '전북 익산시',
+      lastMessage: '확인 부탁드립니다',
+      lastMessageTime: '6시간 전',
+      unread: false,
+      applicantCount: null,
+    ),
+
+    // canceled - 농가
+    ChatRoom(
+      id: 'chat11',
+      jobId: 'job10',
+      jobTitle: '포도 가지치기',
+      status: 'canceled',
+      role: 'farm',
+      categoryIcon: 'yard',
+      location: '전북 정읍시',
+      lastMessage: '죄송합니다. 일정 변경으로 취소합니다',
+      lastMessageTime: '3일 전',
+      unread: false,
+      applicantCount: null,
+    ),
+
+    // in-progress - 농가 (안 읽음)
+    ChatRoom(
+      id: 'chat12',
+      jobId: 'job13',
+      jobTitle: '배추 수확 작업',
+      status: 'in-progress',
+      role: 'farm',
+      categoryIcon: 'local_shipping',
+      location: '전북 전주시 덕진구',
+      lastMessage: '작업 준비 완료했습니다',
+      lastMessageTime: '10분 전',
+      unread: true,
+      applicantCount: null,
+    ),
+  ];
+
+  /// 더미 신청 목록 (8개)
+  static final List<Application> dummyApplications = [
+    // chat1 (트랙터 로터리 작업)
+    Application(
+      id: 'app1',
+      jobId: 'job1',
+      partnerId: 'partner1',
+      partnerName: '김철수',
+      rating: 4.8,
+      completedCount: 127,
+      distance: 2.3,
+      equipment: [
+        Equipment(
+          name: '트랙터',
+          manufacturer: '존디어',
+          model: '6M Series',
+          year: 2020,
+        ),
+        Equipment(
+          name: '로터베이터',
+          manufacturer: '쿠보타',
+          model: 'RT-150',
+          year: 2019,
+        ),
+      ],
+      message: '안녕하세요. 트랙터 작업 경험이 많습니다. 정확하고 빠르게 작업하겠습니다.',
+      reviewSnippets: [
+        '작업이 꼼꼼하고 정확해요',
+        '시간 약속을 잘 지키십니다',
+      ],
+    ),
+    Application(
+      id: 'app2',
+      jobId: 'job1',
+      partnerId: 'partner2',
+      partnerName: '이영희',
+      rating: 4.6,
+      completedCount: 89,
+      distance: 5.1,
+      equipment: [
+        Equipment(
+          name: '트랙터',
+          manufacturer: 'LS엠트론',
+          model: 'R75',
+          year: 2021,
+        ),
+      ],
+      message: '로터리 작업 전문으로 하고 있습니다.',
+      reviewSnippets: [
+        '일처리가 빠르고 확실해요',
+        '친절하고 믿음직합니다',
+      ],
+    ),
+    Application(
+      id: 'app3',
+      jobId: 'job1',
+      partnerId: 'partner3',
+      partnerName: '박민수',
+      rating: 4.9,
+      completedCount: 203,
+      distance: 3.8,
+      equipment: [
+        Equipment(
+          name: '트랙터',
+          manufacturer: '존디어',
+          model: '5E Series',
+          year: 2018,
+        ),
+      ],
+      message: '20년 경력의 트랙터 전문가입니다. 믿고 맡겨주세요.',
+      reviewSnippets: [
+        '최고의 전문가입니다',
+        '작업 후 정리까지 깔끔하게',
+      ],
+    ),
+
+    // chat2 (드론 방제 작업)
+    Application(
+      id: 'app4',
+      jobId: 'job7',
+      partnerId: 'partner4',
+      partnerName: '최드론',
+      rating: 4.7,
+      completedCount: 156,
+      distance: 6.2,
+      equipment: [
+        Equipment(
+          name: '농업용 드론',
+          manufacturer: 'DJI',
+          model: 'Agras T30',
+          year: 2022,
+        ),
+      ],
+      message: '드론 방제 자격증 보유하고 있습니다. 정밀 방제 가능합니다.',
+      reviewSnippets: [
+        '드론 실력이 뛰어납니다',
+        '효과가 확실해요',
+      ],
+    ),
+    Application(
+      id: 'app5',
+      jobId: 'job7',
+      partnerId: 'partner5',
+      partnerName: '정하늘',
+      rating: 4.5,
+      completedCount: 78,
+      distance: 7.8,
+      equipment: [
+        Equipment(
+          name: '농업용 드론',
+          manufacturer: 'XAG',
+          model: 'P40',
+          year: 2021,
+        ),
+      ],
+      message: '방제 경험 3년차입니다.',
+      reviewSnippets: [
+        '시간 약속 잘 지킴',
+      ],
+    ),
+
+    // 기타 신청 (jobId별)
+    Application(
+      id: 'app6',
+      jobId: 'job12',
+      partnerId: 'partner6',
+      partnerName: '강수확',
+      rating: 4.6,
+      completedCount: 92,
+      distance: 9.5,
+      equipment: [
+        Equipment(
+          name: '굴삭기',
+          manufacturer: '현대',
+          model: 'HX140',
+          year: 2020,
+        ),
+      ],
+      message: '감자 수확 전문입니다.',
+      reviewSnippets: [
+        '작업이 빠르고 깔끔합니다',
+      ],
+    ),
+    Application(
+      id: 'app7',
+      jobId: 'job14',
+      partnerId: 'partner7',
+      partnerName: '임정비',
+      rating: 4.8,
+      completedCount: 134,
+      distance: 12.3,
+      equipment: [
+        Equipment(
+          name: '정비 공구 세트',
+          manufacturer: 'Stanley',
+          model: 'Professional',
+          year: 2021,
+        ),
+      ],
+      message: '농기계 수리 자격증 보유, 10년 경력입니다.',
+      reviewSnippets: [
+        '정비 실력 최고',
+        '가격도 합리적이에요',
+      ],
+    ),
+    Application(
+      id: 'app8',
+      jobId: 'job5',
+      partnerId: 'partner8',
+      partnerName: '윤이식',
+      rating: 4.7,
+      completedCount: 110,
+      distance: 4.5,
+      equipment: [
+        Equipment(
+          name: '이식기',
+          manufacturer: '쿠보타',
+          model: 'NSP-8',
+          year: 2020,
+        ),
+      ],
+      message: '양파 이식 경험 많습니다.',
+      reviewSnippets: [
+        '꼼꼼하고 정확합니다',
+      ],
+    ),
+  ];
+
+  /// 더미 메시지 목록 (25개)
+  static final List<Message> dummyMessages = [
+    // chat3 (콩 파종 작업 - 진행중, 농가)
+    Message(
+      id: 'msg1',
+      chatRoomId: 'chat3',
+      senderId: 'partner1',
+      senderName: '김철수',
+      content: '안녕하세요. 작업에 관심 있어서 신청합니다.',
+      timestamp: DateTime.now().subtract(const Duration(days: 2, hours: 3)),
+      isMine: false,
+    ),
+    Message(
+      id: 'msg2',
+      chatRoomId: 'chat3',
+      senderId: 'farm1',
+      senderName: '푸른들농장',
+      content: '안녕하세요. 장비는 어떤 것들을 보유하고 계신가요?',
+      timestamp: DateTime.now().subtract(const Duration(days: 2, hours: 2)),
+      isMine: true,
+    ),
+    Message(
+      id: 'msg3',
+      chatRoomId: 'chat3',
+      senderId: 'partner1',
+      senderName: '김철수',
+      content: '파종기와 트랙터 보유하고 있습니다. 콩 파종 경험도 많습니다.',
+      timestamp: DateTime.now().subtract(const Duration(days: 2, hours: 1)),
+      isMine: false,
+    ),
+    Message(
+      id: 'msg4',
+      chatRoomId: 'chat3',
+      senderId: 'system',
+      senderName: 'System',
+      content: '김철수 님이 선택되었습니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 1, hours: 10)),
+      isMine: false,
+      type: MessageType.system,
+    ),
+    Message(
+      id: 'msg5',
+      chatRoomId: 'chat3',
+      senderId: 'partner1',
+      senderName: '김철수',
+      content: '오늘 작업 시작하겠습니다',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      isMine: false,
+    ),
+
+    // chat4 (콤바인 벼 수확 - 진행중, 농가)
+    Message(
+      id: 'msg6',
+      chatRoomId: 'chat4',
+      senderId: 'partner2',
+      senderName: '이영희',
+      content: '벼 수확 작업 신청합니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 3)),
+      isMine: false,
+    ),
+    Message(
+      id: 'msg7',
+      chatRoomId: 'chat4',
+      senderId: 'farm2',
+      senderName: '황금들녘',
+      content: '콤바인 작업 경험이 얼마나 되시나요?',
+      timestamp: DateTime.now().subtract(const Duration(days: 3)),
+      isMine: true,
+    ),
+    Message(
+      id: 'msg8',
+      chatRoomId: 'chat4',
+      senderId: 'partner2',
+      senderName: '이영희',
+      content: '5년 정도 했습니다. 완료 건수는 89건입니다.',
+      timestamp: DateTime.now().subtract(const Duration(days: 3)),
+      isMine: false,
+    ),
+    Message(
+      id: 'msg9',
+      chatRoomId: 'chat4',
+      senderId: 'system',
+      senderName: 'System',
+      content: '이영희 님이 선택되었습니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 2)),
+      isMine: false,
+      type: MessageType.system,
+    ),
+    Message(
+      id: 'msg10',
+      chatRoomId: 'chat4',
+      senderId: 'partner2',
+      senderName: '이영희',
+      content: '진행 상황 공유드립니다',
+      timestamp: DateTime.now().subtract(const Duration(minutes: 30)),
+      isMine: false,
+    ),
+
+    // chat5 (제초 작업 - 완료, 농가)
+    Message(
+      id: 'msg11',
+      chatRoomId: 'chat5',
+      senderId: 'partner3',
+      senderName: '박민수',
+      content: '제초 작업 신청합니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 5)),
+      isMine: false,
+    ),
+    Message(
+      id: 'msg12',
+      chatRoomId: 'chat5',
+      senderId: 'system',
+      senderName: 'System',
+      content: '박민수 님이 선택되었습니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 4)),
+      isMine: false,
+      type: MessageType.system,
+    ),
+    Message(
+      id: 'msg13',
+      chatRoomId: 'chat5',
+      senderId: 'partner3',
+      senderName: '박민수',
+      content: '작업 완료했습니다. 감사합니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 1)),
+      isMine: false,
+    ),
+    Message(
+      id: 'msg14',
+      chatRoomId: 'chat5',
+      senderId: 'farm3',
+      senderName: '자연농장',
+      content: '수고하셨습니다. 평가 남겼습니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 1)),
+      isMine: true,
+    ),
+
+    // chat6 (양파 묘 이식 - 진행중, 파트너)
+    Message(
+      id: 'msg15',
+      chatRoomId: 'chat6',
+      senderId: 'partner4',
+      senderName: '최드론',
+      content: '이식 작업 신청합니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 2)),
+      isMine: true,
+    ),
+    Message(
+      id: 'msg16',
+      chatRoomId: 'chat6',
+      senderId: 'farm4',
+      senderName: '행복농원',
+      content: '장비 준비 상태는 어떠신가요?',
+      timestamp: DateTime.now().subtract(const Duration(days: 2)),
+      isMine: false,
+    ),
+    Message(
+      id: 'msg17',
+      chatRoomId: 'chat6',
+      senderId: 'partner4',
+      senderName: '최드론',
+      content: '이식기 점검 완료했습니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 1)),
+      isMine: true,
+    ),
+    Message(
+      id: 'msg18',
+      chatRoomId: 'chat6',
+      senderId: 'system',
+      senderName: 'System',
+      content: '최드론 님이 선택되었습니다',
+      timestamp: DateTime.now().subtract(const Duration(hours: 12)),
+      isMine: false,
+      type: MessageType.system,
+    ),
+    Message(
+      id: 'msg19',
+      chatRoomId: 'chat6',
+      senderId: 'partner4',
+      senderName: '최드론',
+      content: '내일 오전 8시에 시작하겠습니다',
+      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+      isMine: true,
+    ),
+
+    // chat7 (과수원 병해충 방제 - 진행중, 파트너)
+    Message(
+      id: 'msg20',
+      chatRoomId: 'chat7',
+      senderId: 'partner5',
+      senderName: '정하늘',
+      content: '방제 작업 신청합니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 3)),
+      isMine: true,
+    ),
+    Message(
+      id: 'msg21',
+      chatRoomId: 'chat7',
+      senderId: 'system',
+      senderName: 'System',
+      content: '정하늘 님이 선택되었습니다',
+      timestamp: DateTime.now().subtract(const Duration(days: 2)),
+      isMine: false,
+      type: MessageType.system,
+    ),
+    Message(
+      id: 'msg22',
+      chatRoomId: 'chat7',
+      senderId: 'partner5',
+      senderName: '정하늘',
+      content: '작업 일지 업로드했습니다',
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+      isMine: true,
+    ),
+
+    // chat12 (배추 수확 작업 - 진행중, 농가, 안읽음)
+    Message(
+      id: 'msg23',
+      chatRoomId: 'chat12',
+      senderId: 'partner6',
+      senderName: '강수확',
+      content: '작업 준비 완료했습니다',
+      timestamp: DateTime.now().subtract(const Duration(minutes: 10)),
+      isMine: false,
+    ),
+
+    // chat9 (감자 수확 - 대기, 파트너)
+    Message(
+      id: 'msg24',
+      chatRoomId: 'chat9',
+      senderId: 'partner7',
+      senderName: '임정비',
+      content: '신청 완료했습니다',
+      timestamp: DateTime.now().subtract(const Duration(hours: 4)),
+      isMine: true,
+    ),
+
+    // chat10 (농기계 점검 - 대기, 파트너)
+    Message(
+      id: 'msg25',
+      chatRoomId: 'chat10',
+      senderId: 'partner8',
+      senderName: '윤이식',
+      content: '확인 부탁드립니다',
+      timestamp: DateTime.now().subtract(const Duration(hours: 6)),
+      isMine: true,
+    ),
+  ];
+
+  /// 역할별 채팅방 필터링
+  static List<ChatRoom> getChatRoomsByRole(String? role) {
+    if (role == null || role == 'all') {
+      return dummyChatRooms;
+    }
+    return dummyChatRooms.where((room) => room.role == role).toList();
+  }
+
+  /// 안 읽음 채팅방 필터링
+  static List<ChatRoom> getUnreadChatRooms(List<ChatRoom> rooms) {
+    return rooms.where((room) => room.unread).toList();
+  }
+
+  /// 채팅방별 메시지 조회
+  static List<Message> getMessagesForChatRoom(String chatRoomId) {
+    return dummyMessages
+        .where((msg) => msg.chatRoomId == chatRoomId)
+        .toList()
+      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+  }
+
+  /// 작업별 신청 목록 조회
+  static List<Application> getApplicationsForJob(String jobId) {
+    return dummyApplications.where((app) => app.jobId == jobId).toList();
   }
 }
