@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:danngam_app/shared/models/work.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/features/partners/components/work_card_widget.dart';
-import 'package:danngam_app/core/widgets/root_tab.dart';
 
 class PartnersScreen extends StatefulWidget {
   const PartnersScreen({super.key});
@@ -268,7 +267,6 @@ class _PartnersScreenState extends State<PartnersScreen>
           ),
         ],
       ),
-      bottomNavigationBar: const RootTab(currentIndex: 3),
     );
   }
 
