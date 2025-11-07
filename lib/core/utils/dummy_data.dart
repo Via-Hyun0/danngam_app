@@ -4,6 +4,9 @@ import 'package:danngam_app/shared/models/application.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/equipment.dart';
 import 'package:danngam_app/shared/models/user.dart';
+import 'package:danngam_app/shared/models/work.dart';
+import 'package:danngam_app/shared/models/work_log.dart';
+import 'package:danngam_app/shared/models/notification.dart';
 
 /// 더미 데이터
 /// Wireframe 단계에서 사용
@@ -11,12 +14,159 @@ class DummyData {
   /// 현재 로그인한 사용자 (더미)
   static final User dummyCurrentUser = User(
     id: 'user1',
-    name: '김농부',
-    role: 'farm', // 'farm' or 'partner'
+    name: '김파트너',
+    role: 'partner', // 'farm' or 'partner'
     rating: 4.8,
     completedCount: 23,
     joinedAt: DateTime(2024, 3, 15),
   );
+
+  /// 현재 사용자 보유 장비 (더미)
+  static final List<Equipment> dummyUserEquipment = [
+    Equipment(
+      name: '트랙터',
+      manufacturer: '존디어',
+      model: '6M Series',
+      year: 2020,
+    ),
+    Equipment(
+      name: '로터베이터',
+      manufacturer: '쿠보타',
+      model: 'RT-150',
+      year: 2019,
+    ),
+    Equipment(
+      name: '콤바인',
+      manufacturer: 'LS엠트론',
+      model: 'XR7',
+      year: 2021,
+    ),
+  ];
+
+  /// 더미 작업 이력 (Work)
+  /// 진행중 및 완료된 계약 작업 목록
+  static const List<Work> dummyWorks = [
+    Work(
+      id: 'w1',
+      jobId: 'j1',
+      role: 'partner',
+      status: 'today',
+      title: '벼 수확 작업',
+      location: '전북 익산시 삼기면',
+      dateRange: '2024.11.07 - 11.09',
+      partnerName: '행복농장 김농부',
+      hourlyRate: 35,
+      totalHours: 0,
+      progress: 0,
+      logCount: 0,
+      totalCost: 0,
+    ),
+    Work(
+      id: 'w2',
+      jobId: 'j2',
+      role: 'farm',
+      status: 'in-progress',
+      title: '과수원 방제 작업',
+      location: '전북 정읍시 산외면',
+      dateRange: '2024.11.05 - 11.08',
+      partnerName: '김파트너',
+      hourlyRate: 40,
+      totalHours: 12.5,
+      progress: 65,
+      logCount: 3,
+      totalCost: 500,
+    ),
+    Work(
+      id: 'w3',
+      jobId: 'j3',
+      role: 'partner',
+      status: 'scheduled',
+      title: '경운 정지 작업',
+      location: '전북 전주시 덕진구',
+      dateRange: '2024.11.11 - 11.12',
+      partnerName: '풍년농장 이농부',
+      hourlyRate: 45,
+      totalHours: 0,
+      progress: 0,
+      logCount: 0,
+      totalCost: 0,
+    ),
+    Work(
+      id: 'w4',
+      jobId: 'j4',
+      role: 'partner',
+      status: 'in-progress',
+      title: '감자 수확 작업',
+      location: '전북 김제시 백산면',
+      dateRange: '2024.11.06 - 11.09',
+      partnerName: '청년농장 박농부',
+      hourlyRate: 38,
+      totalHours: 8.0,
+      progress: 40,
+      logCount: 2,
+      totalCost: 304,
+    ),
+    Work(
+      id: 'w5',
+      jobId: 'j5',
+      role: 'farm',
+      status: 'inspection',
+      title: '논 써레질 작업',
+      location: '전북 부안군 백산면',
+      dateRange: '2024.11.03 - 11.05',
+      partnerName: '최파트너',
+      hourlyRate: 42,
+      totalHours: 15.0,
+      progress: 100,
+      logCount: 3,
+      totalCost: 630,
+    ),
+    Work(
+      id: 'w6',
+      jobId: 'j6',
+      role: 'partner',
+      status: 'completed',
+      title: '트랙터 로터리 작업',
+      location: '전북 전주시 완산구',
+      dateRange: '2024.10.25 - 10.27',
+      partnerName: '푸른들농장 이농부',
+      hourlyRate: 35,
+      totalHours: 24.0,
+      progress: 100,
+      logCount: 4,
+      totalCost: 840,
+    ),
+    Work(
+      id: 'w7',
+      jobId: 'j7',
+      role: 'farm',
+      status: 'completed',
+      title: '밭 갈이 및 정리',
+      location: '전북 김제시',
+      dateRange: '2024.10.20 - 10.22',
+      partnerName: '박파트너',
+      hourlyRate: 40,
+      totalHours: 18.0,
+      progress: 100,
+      logCount: 3,
+      totalCost: 720,
+    ),
+    Work(
+      id: 'w8',
+      jobId: 'j8',
+      role: 'partner',
+      status: 'completed',
+      title: '콩 파종 작업',
+      location: '전북 정읍시',
+      dateRange: '2024.10.15 - 10.16',
+      partnerName: '햇살농장 최농부',
+      hourlyRate: 38,
+      totalHours: 12.0,
+      progress: 100,
+      logCount: 2,
+      totalCost: 456,
+    ),
+  ];
 
   /// 더미 작업 목록 (15개)
   /// 6개 카테고리: 경운·정지, 파종·이식, 방제·시비, 재배·관리, 수확·운반, 기타 지원
@@ -905,5 +1055,226 @@ class DummyData {
   /// 작업별 신청 목록 조회
   static List<Application> getApplicationsForJob(String jobId) {
     return dummyApplications.where((app) => app.jobId == jobId).toList();
+  }
+
+  // ==================== 작업 일지 관련 더미 데이터 ====================
+
+  /// 더미 작업 일지 목록
+  static final List<WorkLog> dummyWorkLogs = [
+    // w2 (과수원 방제 작업 - 진행중, 농가)
+    WorkLog(
+      id: 'log1',
+      workId: 'w2',
+      date: '2024-11-05',
+      hours: 4.0,
+      progressBefore: 0,
+      progressAfter: 30,
+      content: '1차 방제 작업 완료. 과수원 북쪽 구역 작업 진행했습니다.',
+      photos: [],
+      isCompleted: false,
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+      startTime: DateTime.now().subtract(const Duration(days: 2, hours: 4)),
+      endTime: DateTime.now().subtract(const Duration(days: 2)),
+    ),
+    WorkLog(
+      id: 'log2',
+      workId: 'w2',
+      date: '2024-11-06',
+      hours: 4.5,
+      progressBefore: 30,
+      progressAfter: 55,
+      content: '2차 방제 작업 완료. 과수원 남쪽 구역 작업 진행했습니다.',
+      photos: [],
+      isCompleted: false,
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      startTime: DateTime.now().subtract(const Duration(days: 1, hours: 5)),
+      endTime: DateTime.now().subtract(const Duration(days: 1, minutes: 30)),
+    ),
+    WorkLog(
+      id: 'log3',
+      workId: 'w2',
+      date: '2024-11-07',
+      hours: 4.0,
+      progressBefore: 55,
+      progressAfter: 65,
+      content: '3차 방제 작업 완료. 과수원 동쪽 구역 작업 진행했습니다.',
+      photos: [],
+      isCompleted: false,
+      createdAt: DateTime.now(),
+      startTime: DateTime.now().subtract(const Duration(hours: 4)),
+      endTime: DateTime.now(),
+    ),
+
+    // w4 (감자 수확 작업 - 진행중, 파트너)
+    WorkLog(
+      id: 'log4',
+      workId: 'w4',
+      date: '2024-11-06',
+      hours: 5.0,
+      progressBefore: 0,
+      progressAfter: 25,
+      content: '감자 수확 시작. A구역 작업 완료했습니다.',
+      photos: [],
+      isCompleted: false,
+      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      startTime: DateTime.now().subtract(const Duration(days: 1, hours: 5)),
+      endTime: DateTime.now().subtract(const Duration(days: 1)),
+    ),
+    WorkLog(
+      id: 'log5',
+      workId: 'w4',
+      date: '2024-11-07',
+      hours: 3.0,
+      progressBefore: 25,
+      progressAfter: 40,
+      content: 'B구역 작업 진행. 감자 상태 양호합니다.',
+      photos: [],
+      isCompleted: false,
+      createdAt: DateTime.now(),
+      startTime: DateTime.now().subtract(const Duration(hours: 3)),
+      endTime: DateTime.now(),
+    ),
+
+    // w5 (논 써레질 작업 - 검수중, 농가)
+    WorkLog(
+      id: 'log6',
+      workId: 'w5',
+      date: '2024-11-03',
+      hours: 5.0,
+      progressBefore: 0,
+      progressAfter: 35,
+      content: '논 써레질 1구역 작업 완료',
+      photos: [],
+      isCompleted: false,
+      createdAt: DateTime.now().subtract(const Duration(days: 4)),
+      startTime: DateTime.now().subtract(const Duration(days: 4, hours: 5)),
+      endTime: DateTime.now().subtract(const Duration(days: 4)),
+    ),
+    WorkLog(
+      id: 'log7',
+      workId: 'w5',
+      date: '2024-11-04',
+      hours: 5.0,
+      progressBefore: 35,
+      progressAfter: 70,
+      content: '논 써레질 2구역 작업 완료',
+      photos: [],
+      isCompleted: false,
+      createdAt: DateTime.now().subtract(const Duration(days: 3)),
+      startTime: DateTime.now().subtract(const Duration(days: 3, hours: 5)),
+      endTime: DateTime.now().subtract(const Duration(days: 3)),
+    ),
+    WorkLog(
+      id: 'log8',
+      workId: 'w5',
+      date: '2024-11-05',
+      hours: 5.0,
+      progressBefore: 70,
+      progressAfter: 100,
+      content: '논 써레질 최종 구역 작업 완료. 전체 작업 마무리했습니다.',
+      photos: [],
+      isCompleted: true,
+      createdAt: DateTime.now().subtract(const Duration(days: 2)),
+      startTime: DateTime.now().subtract(const Duration(days: 2, hours: 5)),
+      endTime: DateTime.now().subtract(const Duration(days: 2)),
+    ),
+  ];
+
+  /// 작업별 일지 목록 조회
+  static List<WorkLog> getWorkLogsForWork(String workId) {
+    return dummyWorkLogs
+        .where((log) => log.workId == workId)
+        .toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  }
+
+  /// 더미 알림 목록
+  static final List<AppNotification> dummyNotifications = [
+    // 작업 알림 (2개)
+    AppNotification(
+      id: 'noti1',
+      title: '새로운 작업 요청',
+      content: '논 갈이 작업 (전주시 덕진구) - 관심 표시가 등록되었습니다',
+      type: NotificationType.job,
+      timestamp: DateTime.now().subtract(const Duration(minutes: 30)),
+      isRead: false,
+      relatedId: 'job1',
+    ),
+    AppNotification(
+      id: 'noti2',
+      title: '작업 완료 요청',
+      content: '벼 수확 작업이 완료되었습니다. 검수를 진행해주세요',
+      type: NotificationType.job,
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      isRead: false,
+      relatedId: 'work2',
+    ),
+    // 검수 알림 (2개)
+    AppNotification(
+      id: 'noti3',
+      title: '검수 승인',
+      content: '고추 정식 작업 검수가 승인되었습니다',
+      type: NotificationType.inspection,
+      timestamp: DateTime.now().subtract(const Duration(hours: 5)),
+      isRead: true,
+      relatedId: 'work1',
+    ),
+    AppNotification(
+      id: 'noti4',
+      title: '검수 요청',
+      content: '방제 작업이 완료되어 검수를 요청합니다',
+      type: NotificationType.inspection,
+      timestamp: DateTime.now().subtract(const Duration(hours: 8)),
+      isRead: true,
+      relatedId: 'work3',
+    ),
+    // 정산 알림 (2개)
+    AppNotification(
+      id: 'noti5',
+      title: '정산 완료',
+      content: '논 갈이 작업 대금 350,000원이 입금되었습니다',
+      type: NotificationType.payment,
+      timestamp: DateTime.now().subtract(const Duration(days: 1)),
+      isRead: false,
+      relatedId: 'work1',
+    ),
+    AppNotification(
+      id: 'noti6',
+      title: '정산 예정',
+      content: '벼 수확 작업 대금이 3일 후 입금 예정입니다',
+      type: NotificationType.payment,
+      timestamp: DateTime.now().subtract(const Duration(days: 2)),
+      isRead: true,
+      relatedId: 'work2',
+    ),
+    // 시스템 알림 (2개)
+    AppNotification(
+      id: 'noti7',
+      title: '서비스 업데이트',
+      content: '새로운 기능이 추가되었습니다. 지금 확인해보세요',
+      type: NotificationType.system,
+      timestamp: DateTime.now().subtract(const Duration(days: 3)),
+      isRead: true,
+    ),
+    AppNotification(
+      id: 'noti8',
+      title: '공지사항',
+      content: '12월 정기 점검 안내 - 12월 15일 02:00-06:00',
+      type: NotificationType.system,
+      timestamp: DateTime.now().subtract(const Duration(days: 5)),
+      isRead: true,
+    ),
+  ];
+
+  /// 읽지 않은 알림 개수 조회
+  static int getUnreadNotificationCount() {
+    return dummyNotifications.where((noti) => !noti.isRead).length;
+  }
+
+  /// 최신 알림순으로 정렬
+  static List<AppNotification> getSortedNotifications() {
+    final notifications = List<AppNotification>.from(dummyNotifications);
+    notifications.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return notifications;
   }
 }
