@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:danngam_app/shared/models/application.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
+import 'package:danngam_app/features/chats/views/equipment_detail_bottom_sheet.dart';
 
 class ApplicationCardWidget extends StatelessWidget {
   final Application application;
@@ -56,114 +58,157 @@ class ApplicationCardWidget extends StatelessWidget {
 
   /// 프로필 섹션
   Widget _buildProfileSection() {
-    return Row(
-      children: [
-        // 프로필 아이콘
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: AppTheme.grey300,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.person,
-            size: 28,
-            color: AppTheme.grey600,
-          ),
-        ),
-        const SizedBox(width: 12),
-
-        // 이름, 별점, 완료 건수, 거리
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Builder(
+      builder: (context) => InkWell(
+        onTap: () {
+          // 타인 프로필 화면으로 이동
+          context.pushNamed('user-profile', pathParameters: {
+            'userId': application.partnerId,
+          });
+        },
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Row(
             children: [
-              // 이름
-              Text(
-                application.partnerName,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.grey900,
+              // 프로필 아이콘
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppTheme.grey300,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.person,
+                  size: 28,
+                  color: AppTheme.grey600,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(width: 12),
 
-              // 별점, 완료 건수, 거리
-              Row(
-                children: [
-                  Icon(Icons.star, size: 14, color: AppTheme.grey700),
-                  const SizedBox(width: 2),
-                  Text(
-                    '${application.rating}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.grey700,
+              // 이름, 별점, 완료 건수, 거리
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 이름
+                    Row(
+                      children: [
+                        Text(
+                          application.partnerName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.grey900,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 16,
+                          color: AppTheme.grey600,
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '완료 ${application.completedCount}건',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.grey600,
+                    const SizedBox(height: 4),
+
+                    // 별점, 완료 건수, 거리
+                    Row(
+                      children: [
+                        Icon(Icons.star, size: 14, color: AppTheme.grey700),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${application.rating}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.grey700,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '완료 ${application.completedCount}건',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.grey600,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(Icons.location_on, size: 14, color: AppTheme.grey600),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${application.distance}km',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.grey600,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.location_on, size: 14, color: AppTheme.grey600),
-                  const SizedBox(width: 2),
-                  Text(
-                    '${application.distance}km',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.grey600,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 
   /// 장비 섹션
   Widget _buildEquipmentSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '보유 장비',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.grey700,
+    return Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '보유 장비',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.grey700,
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
-        ...application.equipment.map((equipment) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Row(
-              children: [
-                Icon(Icons.build, size: 14, color: AppTheme.grey600),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    '${equipment.name} (${equipment.manufacturer} ${equipment.model}, ${equipment.year}년)',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.grey700,
-                    ),
+          const SizedBox(height: 6),
+          ...application.equipment.map((equipment) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: InkWell(
+                onTap: () {
+                  // 장비 상세 정보 Bottom Sheet 표시
+                  EquipmentDetailBottomSheet.show(context, equipment);
+                },
+                borderRadius: BorderRadius.circular(4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                  child: Row(
+                    children: [
+                      Icon(Icons.build, size: 14, color: AppTheme.grey600),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          '${equipment.name} (${equipment.manufacturer} ${equipment.model}, ${equipment.year}년)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.grey700,
+                            decoration: TextDecoration.underline,
+                            decorationStyle: TextDecorationStyle.dotted,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.info_outline,
+                        size: 14,
+                        color: AppTheme.grey500,
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          );
-        }),
-      ],
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 

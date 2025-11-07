@@ -6,6 +6,7 @@ import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/application.dart';
 import 'package:danngam_app/features/chats/components/message_bubble_widget.dart';
 import 'package:danngam_app/features/chats/components/application_card_widget.dart';
+import 'package:danngam_app/features/chats/views/dialogs/reject_application_dialog.dart';
 
 /// 채팅방 화면
 /// DEV_REQUIREMENTS.md 섹션 4.4 기준
@@ -383,20 +384,49 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   /// 신청 거절
   void _handleReject(Application application) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${application.partnerName} 님의 신청을 거절했습니다 (구현 예정)'),
-        duration: const Duration(seconds: 2),
-      ),
+    // 거절 확인 다이얼로그 표시
+    RejectApplicationDialog.show(
+      context,
+      partnerName: application.partnerName,
+      onConfirm: () {
+        // 실제로 거절 처리 (Wireframe: 더미)
+        setState(() {
+          // TODO: Application 상태 변경 (Riverpod 도입 시 구현)
+        });
+
+        // 피드백
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${application.partnerName} 님의 신청을 거절했습니다'),
+            duration: const Duration(seconds: 2),
+            backgroundColor: AppTheme.grey800,
+          ),
+        );
+      },
     );
   }
 
   /// 신청 수락
   void _handleAccept(Application application) {
+    // 수락 처리 (Wireframe: 더미)
+    setState(() {
+      // TODO: Application 상태 변경 (Riverpod 도입 시 구현)
+      // - Application status: pending → accepted
+      // - ChatRoom status: pending → in-progress
+    });
+
+    // 명확한 피드백
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${application.partnerName} 님을 선택했습니다 (구현 예정)'),
-        duration: const Duration(seconds: 2),
+        content: Row(
+          children: [
+            Icon(Icons.check_circle, color: AppTheme.white, size: 20),
+            const SizedBox(width: 8),
+            Text('${application.partnerName} 님을 선택했습니다'),
+          ],
+        ),
+        duration: const Duration(seconds: 3),
+        backgroundColor: AppTheme.grey900,
       ),
     );
   }
