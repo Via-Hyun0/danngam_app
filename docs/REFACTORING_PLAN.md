@@ -152,9 +152,9 @@ mkdir -p lib/shared/models
 
 **커밋**: "Refactor: Add data models based on DEV_REQUIREMENTS.md"
 
-### Phase 3: 핵심 화면 재구현 (우선순위 순)
+### Phase 3: 핵심 화면 재구현 (우선순위 순) ✅
 
-#### 3-1. 홈 화면 - 리스트 뷰 (1시간)
+#### 3-1. 홈 화면 - 리스트 뷰 (1시간) ✅
 ```
 lib/features/home/
 ├── views/
@@ -165,21 +165,21 @@ lib/features/home/
 ```
 
 **작업 항목**:
-- [ ] `home_screen.dart` 구현
+- [x] `home_screen.dart` 구현
   - 카테고리 탭 (6개)
   - 뷰 전환 (리스트/지도)
   - 정렬 드롭다운
   - 작업 리스트
-- [ ] `job_card_widget.dart` (리스트 뷰용)
+- [x] `job_card_widget.dart` (리스트 뷰용)
   - 카테고리 라벨, 제목, 농장명, 단가
   - 위치, 날짜, 시간
   - 거리 배지
-- [ ] `compact_job_card_widget.dart` (지도 뷰용)
+- [ ] `compact_job_card_widget.dart` (지도 뷰용) - Phase 4-2에서 구현
   - 간소화된 정보
 
 **커밋**: "Feature: Implement home screen (list view only)"
 
-#### 3-2. 작업 등록 - 7단계 (2시간)
+#### 3-2. 작업 등록 - 7단계 (2시간) ✅
 ```
 lib/features/job_create/
 └── views/
@@ -187,50 +187,49 @@ lib/features/job_create/
 ```
 
 **작업 항목**:
-- [ ] Step 1: 작업 종류 (제목 + 6개 카테고리)
-- [ ] Step 2: 위치 선택
-- [ ] Step 3: 장비 선택 (탭별 리스트, 최대 2개) ← 새로 추가
-- [ ] Step 4: 일정 선택 (showDatePicker 사용)
-- [ ] Step 5: 규모 및 단가 (3가지 기준: 면적/시간/건당)
-- [ ] Step 6: 추가 정보
-- [ ] Step 7: 요약 (수정 링크 포함)
-- [ ] 진행률 바
-- [ ] 실시간 총액 계산
+- [x] Step 1: 작업 종류 (제목 + 6개 카테고리)
+- [x] Step 2: 위치 선택
+- [x] Step 3: 장비 선택 (탭별 리스트, 최대 2개) ← 새로 추가
+- [x] Step 4: 일정 선택 (showDatePicker 사용)
+- [x] Step 5: 규모 및 단가 (3가지 기준: 면적/시간/건당)
+- [x] Step 6: 추가 정보
+- [x] Step 7: 요약 (수정 링크 포함)
+- [x] 진행률 바
+- [x] 실시간 총액 계산
 
 **커밋**: "Feature: Implement 7-step job registration"
 
-#### 3-3. 작업 탭 (2시간)
+#### 3-3. 작업 탭 (2시간) ✅
 ```
 lib/features/partners/
 ├── views/
 │   ├── partners_screen.dart
 │   ├── dialogs/
 │   │   └── work_start_dialog.dart
-│   ├── work_log_bottom_sheet.dart
-│   └── work_detail_bottom_sheet.dart
+│   └── work_log_bottom_sheet.dart
 └── components/
     └── work_card_widget.dart
 ```
 
 **작업 항목**:
-- [ ] `partners_screen.dart` 구현
+- [x] `partners_screen.dart` 구현
   - 탭: 진행중 / 완료
   - 필터: 전체 / 농가 / 파트너
   - 알림 배너 (오늘 작업)
   - 작업 리스트
-- [ ] `work_start_dialog.dart` (파트너 - Today 상태)
+- [x] `work_start_dialog.dart` (파트너 - Today 상태)
   - 작업 정보
   - 체크리스트 (3개)
   - 안내 메시지
-- [ ] `work_log_bottom_sheet.dart` (파트너 - 진행중)
+- [x] `work_log_bottom_sheet.dart` (파트너 - 진행중)
   - 작업 날짜, 시간, 진행률
   - 작업 내용 (음성 인식 버튼만, 기능은 나중에)
   - 현장 사진 (플레이스홀더)
   - 완료 체크
-- [ ] `work_detail_bottom_sheet.dart` (농가)
+- [ ] `work_detail_bottom_sheet.dart` (농가) - Phase 4-1에서 구현
   - 작업 정보, 통계
   - 작업 기록 목록
-- [ ] `work_card_widget.dart`
+- [x] `work_card_widget.dart`
   - 역할 배지, 상태 배지
   - 작업 제목, 메타 정보
   - 액션 버튼 (역할별)
@@ -328,10 +327,15 @@ lib/features/home/
 - Phase 0: ⬜⬜⬜⬜⬜⬜⬜⬜ 0% (0/8)
 - Phase 1: ⬜⬜⬜⬜⬜ 0% (0/5)
 - Phase 2: ⬜⬜⬜⬜⬜⬜ 0% (0/6)
-- Phase 3: ⬜⬜⬜ 0% (0/3)
+- Phase 3: ✅✅✅ 100% (3/3) ← 완료!
 - Phase 4: ⬜⬜⬜ 0% (0/3)
 
-**전체 진행률**: 0% (0/25)
+**전체 진행률**: 12% (3/25)
+
+**Phase 3 완료 내역**:
+- ✅ 홈 화면 (리스트 뷰)
+- ✅ 작업 등록 7단계
+- ✅ 작업 관리 화면 (진행중/완료, 필터, 다이얼로그, 작업 일지)
 
 ---
 
