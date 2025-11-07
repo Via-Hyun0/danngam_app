@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:danngam_app/shared/models/job.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/features/home/components/job_card_widget.dart';
 import 'package:danngam_app/features/home/components/map_view_widget.dart';
+import 'package:danngam_app/features/home/views/location_selection_bottom_sheet.dart';
+import 'package:danngam_app/features/home/views/notification_bottom_sheet.dart';
 
 /// 홈 화면 (작업 찾기)
 /// DEV_REQUIREMENTS.md 섹션 1 기준
@@ -20,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen>
   String _selectedCategory = '전체';
   String _selectedSort = '최신순';
   bool _isListView = true; // true: 리스트 뷰, false: 지도 뷰
+  String _currentLocation = '전북특별자치도 전주시'; // 현재 선택된 위치
 
   @override
   void initState() {
@@ -56,54 +60,105 @@ class _HomeScreenState extends State<HomeScreen>
       appBar: AppBar(
         backgroundColor: AppTheme.white,
         elevation: 0,
-        title: Row(
-          children: [
-            Text(
-              '전북 전주시',
-              style: TextStyle(
-                color: AppTheme.black,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+        title: InkWell(
+          onTap: () async {
+            final selectedLocation = await showModalBottomSheet<String>(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: LocationSelectionBottomSheet(
+                  initialLocation: _currentLocation,
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Icon(Icons.arrow_drop_down, color: AppTheme.grey700),
-          ],
+            );
+
+            if (selectedLocation != null && selectedLocation.isNotEmpty) {
+              setState(() {
+                _currentLocation = selectedLocation;
+              });
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('위치가 $_currentLocation(으)로 변경되었습니다'),
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              }
+            }
+          },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _currentLocation,
+                style: const TextStyle(
+                  color: AppTheme.black,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.arrow_drop_down, color: AppTheme.grey700),
+            ],
+          ),
         ),
         actions: [
           IconButton(
             icon: Icon(Icons.search, color: AppTheme.grey700),
             onPressed: () {
-              // TODO: 검색 기능
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('검색 기능 (추후 구현)')),
-              );
+              context.pushNamed('search');
             },
           ),
           Stack(
             children: [
               IconButton(
                 icon: Icon(Icons.notifications_outlined, color: AppTheme.grey700),
-                onPressed: () {
-                  // TODO: 알림 기능
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('알림 기능 (추후 구현)')),
+                onPressed: () async {
+                  await showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => DraggableScrollableSheet(
+                      initialChildSize: 0.7,
+                      minChildSize: 0.5,
+                      maxChildSize: 0.9,
+                      builder: (context, scrollController) =>
+                          const NotificationBottomSheet(),
+                    ),
                   );
                 },
               ),
-              // 알림 배지 (더미)
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: AppTheme.grey900,
-                    shape: BoxShape.circle,
+              // 알림 배지 (개수 표시)
+              if (DummyData.getUnreadNotificationCount() > 0)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    decoration: BoxDecoration(
+                      color: AppTheme.grey900,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${DummyData.getUnreadNotificationCount()}',
+                        style: const TextStyle(
+                          color: AppTheme.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(width: 8),
@@ -232,10 +287,9 @@ class _HomeScreenState extends State<HomeScreen>
                       return JobCardWidget(
                         job: job,
                         onTap: () {
-                          // TODO: 작업 상세 화면 이동
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('${job.title} 상세 (추후 구현)')),
-                          );
+                          // 작업 상세 화면으로 이동
+                          context.pushNamed('job-detail',
+                              pathParameters: {'jobId': job.id});
                         },
                       );
                     },
@@ -243,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen>
                 : MapViewWidget(
                     jobs: _filteredJobs,
                     onJobTap: () {
-                      // TODO: 작업 상세 화면 이동
+                      // TODO: 지도에서 작업 클릭 시 상세 화면 이동 (jobId 필요)
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('작업 상세 (추후 구현)')),
                       );

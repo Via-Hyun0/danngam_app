@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:danngam_app/shared/models/job.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/features/home/components/compact_job_card_widget.dart';
+import 'package:danngam_app/features/home/components/map_popup_widget.dart';
+import 'package:go_router/go_router.dart';
 
 /// 지도 뷰 위젯 (더미 지도 + 드래그 가능한 패널)
 /// DEV_REQUIREMENTS.md 섹션 1.2 기준
@@ -9,7 +11,8 @@ import 'package:danngam_app/features/home/components/compact_job_card_widget.dar
 /// - DraggableScrollableSheet
 /// - 핸들 바, 헤더
 /// - 작업 카드 리스트 (간소화)
-class MapViewWidget extends StatelessWidget {
+/// - 마커 클릭 시 팝업 표시
+class MapViewWidget extends StatefulWidget {
   final List<Job> jobs;
   final VoidCallback? onJobTap;
 
@@ -20,15 +23,109 @@ class MapViewWidget extends StatelessWidget {
   });
 
   @override
+  State<MapViewWidget> createState() => _MapViewWidgetState();
+}
+
+class _MapViewWidgetState extends State<MapViewWidget>
+    with SingleTickerProviderStateMixin {
+  String? _selectedJobId;
+  late AnimationController _rotationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _rotationController = AnimationController(
+      duration: const Duration(milliseconds: 500),
+      vsync: this,
+    );
+  }
+
+  @override
+  void dispose() {
+    _rotationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
         // 더미 지도
         _buildDummyMap(),
 
+        // 위치 새로고침 버튼
+        _buildLocationRefreshButton(context),
+
         // 드래그 가능한 패널
         _buildDraggablePanel(context),
+
+        // 팝업 (선택된 마커가 있을 때만)
+        if (_selectedJobId != null) _buildPopup(),
       ],
+    );
+  }
+
+  /// 위치 새로고침 버튼
+  Widget _buildLocationRefreshButton(BuildContext context) {
+    return Positioned(
+      right: 16,
+      top: 16,
+      child: RotationTransition(
+        turns: _rotationController,
+        child: FloatingActionButton(
+          onPressed: () => _onLocationRefresh(context),
+          backgroundColor: AppTheme.white,
+          elevation: 4,
+          shape: const CircleBorder(),
+          child: Icon(
+            Icons.my_location,
+            color: AppTheme.grey900,
+            size: 24,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 위치 새로고침 버튼 클릭 핸들러
+  void _onLocationRefresh(BuildContext context) {
+    // 회전 애니메이션 실행
+    _rotationController.forward(from: 0.0);
+
+    // SnackBar 피드백
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('위치를 업데이트했습니다'),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppTheme.grey900,
+      ),
+    );
+  }
+
+  /// 팝업 빌더
+  Widget _buildPopup() {
+    // 선택된 Job 찾기
+    final selectedJob = widget.jobs.firstWhere(
+      (job) => job.id == _selectedJobId,
+      orElse: () => widget.jobs.first,
+    );
+
+    return Positioned(
+      bottom: 16,
+      left: 16,
+      right: 16,
+      child: MapPopupWidget(
+        job: selectedJob,
+        onClose: () {
+          setState(() {
+            _selectedJobId = null;
+          });
+        },
+        onDetail: () {
+          context.push('/job/${selectedJob.id}');
+        },
+      ),
     );
   }
 
@@ -65,8 +162,16 @@ class MapViewWidget extends StatelessWidget {
             ),
           ),
 
-          // 마커들 (더미)
+          // 마커들 (더미) - 8개 Job과 매핑
           ...List.generate(8, (index) {
+            // 8개 마커 → 처음 8개 Job 매핑
+            if (index >= widget.jobs.length) {
+              return const SizedBox.shrink();
+            }
+
+            final job = widget.jobs[index];
+            final bool isSelected = _selectedJobId == job.id;
+
             // 마커 위치 계산 (간단한 분산 배치)
             final double left = 40.0 + (index % 3) * 100.0;
             final double top = 80.0 + (index ~/ 3) * 80.0;
@@ -74,10 +179,22 @@ class MapViewWidget extends StatelessWidget {
             return Positioned(
               left: left,
               top: top,
-              child: Icon(
-                Icons.location_pin,
-                size: 32,
-                color: AppTheme.grey700,
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    // 같은 마커 재클릭 시 팝업 닫기
+                    if (_selectedJobId == job.id) {
+                      _selectedJobId = null;
+                    } else {
+                      _selectedJobId = job.id;
+                    }
+                  });
+                },
+                child: Icon(
+                  Icons.location_pin,
+                  size: isSelected ? 40 : 32,
+                  color: isSelected ? AppTheme.grey900 : AppTheme.grey700,
+                ),
               ),
             );
           }),
@@ -148,7 +265,7 @@ class MapViewWidget extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            '작업 ${jobs.length}개',
+            '작업 ${widget.jobs.length}개',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -163,7 +280,7 @@ class MapViewWidget extends StatelessWidget {
 
   /// 작업 카드 리스트 (가로 스크롤)
   Widget _buildJobList(ScrollController scrollController) {
-    if (jobs.isEmpty) {
+    if (widget.jobs.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -190,14 +307,14 @@ class MapViewWidget extends StatelessWidget {
       controller: scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       scrollDirection: Axis.horizontal,
-      itemCount: jobs.length,
+      itemCount: widget.jobs.length,
       itemBuilder: (context, index) {
-        final job = jobs[index];
+        final job = widget.jobs[index];
         return CompactJobCardWidget(
           job: job,
           onTap: () {
-            if (onJobTap != null) {
-              onJobTap!();
+            if (widget.onJobTap != null) {
+              widget.onJobTap!();
             }
           },
         );
