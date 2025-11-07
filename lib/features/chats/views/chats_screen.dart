@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
@@ -160,15 +161,6 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   /// 채팅방으로 이동
   void _navigateToChatRoom(ChatRoom chatRoom) {
-    // TODO: Uncomment after ChatRoomScreen implementation
-    // context.pushNamed('chat-room', pathParameters: {'roomId': chatRoom.id});
-
-    // Temporary: Show SnackBar
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('채팅방 "${chatRoom.jobTitle}"로 이동 (구현 예정)'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    context.pushNamed('chat-room', pathParameters: {'roomId': chatRoom.id});
   }
 }
