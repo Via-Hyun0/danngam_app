@@ -174,7 +174,7 @@ lib/features/home/
   - 카테고리 라벨, 제목, 농장명, 단가
   - 위치, 날짜, 시간
   - 거리 배지
-- [ ] `compact_job_card_widget.dart` (지도 뷰용) - Phase 4-2에서 구현
+- [x] `compact_job_card_widget.dart` (지도 뷰용) - Phase 4-2에서 구현 완료
   - 간소화된 정보
 
 **커밋**: "Feature: Implement home screen (list view only)"
@@ -267,19 +267,22 @@ lib/features/chats/
 
 **커밋**: "Feature: Implement chat screens with application review"
 
-#### 4-2. 홈 화면 - 지도 뷰
+#### 4-2. 홈 화면 - 지도 뷰 ✅
 ```
 lib/features/home/
 └── components/
+    ├── compact_job_card_widget.dart
     └── map_view_widget.dart
 ```
 
 **작업 항목**:
-- [ ] `map_view_widget.dart`
+- [x] `compact_job_card_widget.dart` (지도 뷰용 간소화 카드)
+- [x] `map_view_widget.dart`
   - 더미 지도 (회색 배경 + 아이콘)
   - DraggableScrollableSheet
   - 핸들 바, 헤더
   - 작업 카드 리스트 (간소화)
+- [x] `home_screen.dart` 수정 (지도 뷰 통합)
 
 **커밋**: "Feature: Add map view with draggable panel"
 
@@ -328,9 +331,9 @@ lib/features/home/
 - Phase 1: ⬜⬜⬜⬜⬜ 0% (0/5)
 - Phase 2: ⬜⬜⬜⬜⬜⬜ 0% (0/6)
 - Phase 3: ✅✅✅ 100% (3/3) ← 완료!
-- Phase 4: ✅⬜⬜ 33% (1/3) ← 진행중
+- Phase 4: ✅✅⬜ 66% (2/3) ← 진행중
 
-**전체 진행률**: 16% (4/25)
+**전체 진행률**: 20% (5/25)
 
 **Phase 3 완료 내역**:
 - ✅ 홈 화면 (리스트 뷰)
@@ -344,6 +347,15 @@ lib/features/home/
 - ✅ 채팅 리스트 화면 (탭, 필터, 빈 상태)
 - ✅ 채팅방 화면 (신청 검토, 메시지, 빠른 답장, 입력)
 - ✅ 라우터 연결 및 네비게이션
+
+**Phase 4-2 완료 내역** (2025-11-07):
+- ✅ CompactJobCardWidget 생성 (지도 뷰용 간소화 카드)
+- ✅ MapViewWidget 생성 (DraggableScrollableSheet 포함)
+  - 더미 지도 (회색 배경 + Material Icons 마커 8개)
+  - 드래그 가능한 패널 (초기 30%, 최소 20%, 최대 70%)
+  - 핸들 바, 헤더 (작업 개수)
+  - 가로 스크롤 작업 카드 리스트
+- ✅ HomeScreen 지도 뷰 통합 (뷰 전환 완전 동작)
 
 ---
 
