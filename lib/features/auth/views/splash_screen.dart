@@ -39,14 +39,6 @@ class _SplashScreenState extends State<SplashScreen> {
                 color: AppTheme.grey900,
               ),
             ),
-            const SizedBox(height: 16),
-            Text(
-              '단순하게 요청하고 감동 받아가세요',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppTheme.grey600,
-              ),
-            ),
           ],
         ),
       ),

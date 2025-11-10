@@ -52,18 +52,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-
-                // 서브타이틀
-                Center(
-                  child: Text(
-                    '단순하게 요청하고 감동 받아가세요',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.grey600,
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 60),
 
                 // 이메일 입력

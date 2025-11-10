@@ -31,6 +31,11 @@ class _MapViewWidgetState extends State<MapViewWidget>
   String? _selectedJobId;
   late AnimationController _rotationController;
 
+  /// 50km 이내 작업만 필터링
+  List<Job> get nearbyJobs {
+    return widget.jobs.where((job) => job.distance <= 50).toList();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -105,10 +110,10 @@ class _MapViewWidgetState extends State<MapViewWidget>
 
   /// 팝업 빌더
   Widget _buildPopup() {
-    // 선택된 Job 찾기
-    final selectedJob = widget.jobs.firstWhere(
+    // 선택된 Job 찾기 (nearbyJobs에서)
+    final selectedJob = nearbyJobs.firstWhere(
       (job) => job.id == _selectedJobId,
-      orElse: () => widget.jobs.first,
+      orElse: () => nearbyJobs.first,
     );
 
     return Positioned(
@@ -162,14 +167,14 @@ class _MapViewWidgetState extends State<MapViewWidget>
             ),
           ),
 
-          // 마커들 (더미) - 8개 Job과 매핑
+          // 마커들 (더미) - nearbyJobs와 매핑
           ...List.generate(8, (index) {
-            // 8개 마커 → 처음 8개 Job 매핑
-            if (index >= widget.jobs.length) {
+            // 8개 마커 → 처음 8개 nearbyJobs 매핑
+            if (index >= nearbyJobs.length) {
               return const SizedBox.shrink();
             }
 
-            final job = widget.jobs[index];
+            final job = nearbyJobs[index];
             final bool isSelected = _selectedJobId == job.id;
 
             // 마커 위치 계산 (간단한 분산 배치)
@@ -208,9 +213,11 @@ class _MapViewWidgetState extends State<MapViewWidget>
     return DraggableScrollableSheet(
       initialChildSize: 0.3, // 초기 높이 (화면의 30%)
       minChildSize: 0.2, // 최소 높이 (화면의 20%)
-      maxChildSize: 0.7, // 최대 높이 (화면의 70%)
+      maxChildSize: 0.85, // 최대 높이 (화면의 85% - 내위치 버튼 아래까지)
+      snap: true, // 스냅 동작 활성화
       builder: (context, scrollController) {
         return Container(
+          clipBehavior: Clip.hardEdge,
           decoration: BoxDecoration(
             color: AppTheme.white,
             borderRadius: const BorderRadius.only(
@@ -225,17 +232,38 @@ class _MapViewWidgetState extends State<MapViewWidget>
               ),
             ],
           ),
-          child: Column(
-            children: [
-              // 핸들 바
-              _buildHandleBar(),
+          child: CustomScrollView(
+            controller: scrollController,
+            slivers: [
+              // 핸들 바 (고정)
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SliverHeaderDelegate(
+                  minHeight: 24,
+                  maxHeight: 24,
+                  child: Container(
+                    color: AppTheme.white,
+                    child: _buildHandleBar(),
+                  ),
+                ),
+              ),
 
-              // 헤더
-              _buildHeader(),
+              // 헤더 (고정)
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _SliverHeaderDelegate(
+                  minHeight: 48,
+                  maxHeight: 48,
+                  child: Container(
+                    color: AppTheme.white,
+                    child: _buildHeader(),
+                  ),
+                ),
+              ),
 
-              // 작업 카드 리스트
-              Expanded(
-                child: _buildJobList(scrollController),
+              // 작업 카드 리스트 (스크롤)
+              SliverList(
+                delegate: SliverChildListDelegate(_buildJobList()),
               ),
             ],
           ),
@@ -246,13 +274,15 @@ class _MapViewWidgetState extends State<MapViewWidget>
 
   /// 핸들 바
   Widget _buildHandleBar() {
-    return Container(
-      margin: const EdgeInsets.only(top: 12, bottom: 8),
-      width: 40,
-      height: 4,
-      decoration: BoxDecoration(
-        color: AppTheme.grey400,
-        borderRadius: BorderRadius.circular(2),
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.only(top: 12, bottom: 8),
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: AppTheme.grey400,
+          borderRadius: BorderRadius.circular(2),
+        ),
       ),
     );
   }
@@ -265,60 +295,100 @@ class _MapViewWidgetState extends State<MapViewWidget>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            '작업 ${widget.jobs.length}개',
+            '내 주변 작업',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppTheme.grey900,
             ),
           ),
-          Icon(Icons.filter_list, size: 20, color: AppTheme.grey700),
+          Text(
+            '${nearbyJobs.length}건',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.grey900,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  /// 작업 카드 리스트 (가로 스크롤)
-  Widget _buildJobList(ScrollController scrollController) {
-    if (widget.jobs.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.work_outline,
-              size: 64,
-              color: AppTheme.grey400,
+  /// 작업 카드 리스트 (세로 배치)
+  List<Widget> _buildJobList() {
+    if (nearbyJobs.isEmpty) {
+      return [
+        SizedBox(
+          height: 200,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.work_outline,
+                  size: 64,
+                  color: AppTheme.grey400,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '50km 이내에 작업이 없습니다',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppTheme.grey600,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              '작업이 없습니다',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppTheme.grey600,
-              ),
-            ),
-          ],
+          ),
         ),
-      );
+      ];
     }
 
-    return ListView.builder(
-      controller: scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      scrollDirection: Axis.horizontal,
-      itemCount: widget.jobs.length,
-      itemBuilder: (context, index) {
-        final job = widget.jobs[index];
-        return CompactJobCardWidget(
+    return nearbyJobs.map((job) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: CompactJobCardWidget(
           job: job,
           onTap: () {
             if (widget.onJobTap != null) {
               widget.onJobTap!();
             }
           },
-        );
-      },
-    );
+        ),
+      );
+    }).toList();
+  }
+}
+
+/// SliverPersistentHeader용 Delegate
+class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final double minHeight;
+  final double maxHeight;
+  final Widget child;
+
+  _SliverHeaderDelegate({
+    required this.minHeight,
+    required this.maxHeight,
+    required this.child,
+  });
+
+  @override
+  double get minExtent => minHeight;
+
+  @override
+  double get maxExtent => maxHeight;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return SizedBox.expand(child: child);
+  }
+
+  @override
+  bool shouldRebuild(_SliverHeaderDelegate oldDelegate) {
+    return maxHeight != oldDelegate.maxHeight ||
+        minHeight != oldDelegate.minHeight ||
+        child != oldDelegate.child;
   }
 }

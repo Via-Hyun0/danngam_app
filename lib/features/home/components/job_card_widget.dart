@@ -85,12 +85,7 @@ class JobCardWidget extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // 구분선
-              Divider(color: AppTheme.grey300, height: 1),
-
-              const SizedBox(height: 12),
-
-              // 메타 정보 (위치, 날짜, 시간)
+              // 메타 정보 첫째줄 (위치 + 날짜)
               Row(
                 children: [
                   // 위치
@@ -102,15 +97,21 @@ class JobCardWidget extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
 
-                  // 날짜
+                  // 날짜 (년도 포함)
                   Icon(Icons.calendar_today, size: 16, color: AppTheme.grey600),
                   const SizedBox(width: 4),
                   Text(
-                    job.date,
+                    '2025.${job.date}',
                     style: TextStyle(fontSize: 13, color: AppTheme.grey700),
                   ),
-                  const SizedBox(width: 12),
+                ],
+              ),
 
+              const SizedBox(height: 8),
+
+              // 메타 정보 둘째줄 (시간 + 면적)
+              Row(
+                children: [
                   // 시간
                   Icon(Icons.access_time, size: 16, color: AppTheme.grey600),
                   const SizedBox(width: 4),
@@ -118,10 +119,26 @@ class JobCardWidget extends StatelessWidget {
                     job.time,
                     style: TextStyle(fontSize: 13, color: AppTheme.grey700),
                   ),
+                  const SizedBox(width: 12),
+
+                  // 면적
+                  Text(
+                    '(${job.area}ha)',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.grey700,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+
+              // 구분선
+              Divider(color: AppTheme.grey300, height: 1),
+
+              const SizedBox(height: 12),
 
               // 거리 배지
               Row(

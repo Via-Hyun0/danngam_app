@@ -182,6 +182,7 @@ class DummyData {
       time: '약 8시간',
       price: '35만원',
       distance: 3.2,
+      area: 1.5,
       status: 'pending',
     ),
     Job(
@@ -194,6 +195,7 @@ class DummyData {
       time: '4시간',
       price: '20만원',
       distance: 12.5,
+      area: 2.3,
       status: 'pending',
     ),
     Job(
@@ -206,6 +208,7 @@ class DummyData {
       time: '약 12시간',
       price: '시급 4만원',
       distance: 18.7,
+      area: 3.5,
       status: 'pending',
     ),
 
@@ -220,6 +223,7 @@ class DummyData {
       time: '6시간',
       price: '25만원',
       distance: 22.1,
+      area: 1.8,
       status: 'pending',
     ),
     Job(
@@ -232,6 +236,7 @@ class DummyData {
       time: '약 10시간',
       price: '일급 12만원',
       distance: 5.8,
+      area: 2.0,
       status: 'pending',
     ),
     Job(
@@ -244,6 +249,7 @@ class DummyData {
       time: '8시간',
       price: '40만원',
       distance: 25.3,
+      area: 3.2,
       status: 'pending',
     ),
 
@@ -258,6 +264,7 @@ class DummyData {
       time: '3시간',
       price: '30만원',
       distance: 8.4,
+      area: 2.5,
       status: 'pending',
     ),
     Job(
@@ -270,6 +277,7 @@ class DummyData {
       time: '약 6시간',
       price: '시급 3.5만원',
       distance: 4.2,
+      area: 1.6,
       status: 'pending',
     ),
 
@@ -284,6 +292,7 @@ class DummyData {
       time: '5시간',
       price: '18만원',
       distance: 14.6,
+      area: 1.2,
       status: 'pending',
     ),
     Job(
@@ -296,6 +305,7 @@ class DummyData {
       time: '약 9시간',
       price: '일급 10만원',
       distance: 19.8,
+      area: 2.8,
       status: 'pending',
     ),
 
@@ -310,6 +320,7 @@ class DummyData {
       time: '약 15시간',
       price: '면적당 25만원/ha',
       distance: 23.5,
+      area: 4.5,
       status: 'pending',
     ),
     Job(
@@ -322,6 +333,7 @@ class DummyData {
       time: '7시간',
       price: '35만원',
       distance: 11.2,
+      area: 2.7,
       status: 'pending',
     ),
     Job(
@@ -334,6 +346,7 @@ class DummyData {
       time: '6시간',
       price: '28만원',
       distance: 6.9,
+      area: 3.0,
       status: 'pending',
     ),
 
@@ -348,6 +361,7 @@ class DummyData {
       time: '4시간',
       price: '20만원',
       distance: 15.1,
+      area: 0.5,
       status: 'pending',
     ),
     Job(
@@ -360,6 +374,7 @@ class DummyData {
       time: '약 20시간',
       price: '일급 15만원',
       distance: 27.4,
+      area: 1.0,
       status: 'pending',
     ),
   ];

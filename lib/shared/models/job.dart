@@ -11,6 +11,7 @@ class Job {
   final String time; // 작업 시간 텍스트 (예: "약 8시간")
   final String price; // 단가 텍스트 (예: "35만원")
   final double distance; // 거리 (km)
+  final double area; // 면적 (ha)
   final String status; // pending, in-progress, completed
 
   const Job({
@@ -23,6 +24,7 @@ class Job {
     required this.time,
     required this.price,
     required this.distance,
+    required this.area,
     this.status = 'pending',
   });
 
@@ -36,6 +38,7 @@ class Job {
     String? time,
     String? price,
     double? distance,
+    double? area,
     String? status,
   }) {
     return Job(
@@ -48,6 +51,7 @@ class Job {
       time: time ?? this.time,
       price: price ?? this.price,
       distance: distance ?? this.distance,
+      area: area ?? this.area,
       status: status ?? this.status,
     );
   }

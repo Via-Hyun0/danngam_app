@@ -23,6 +23,7 @@ class _LocationSelectionBottomSheetState
   String? _selectedProvince;
   String? _selectedCity;
   String? _selectedDistrict;
+  bool _isDirectSelectionExpanded = false; // 직접 선택 섹션 펼침 상태
 
   @override
   void initState() {
@@ -77,7 +78,7 @@ class _LocationSelectionBottomSheetState
         children: [
           // 드래그 핸들
           Container(
-            margin: const EdgeInsets.only(top: 12, bottom: 8),
+            margin: const EdgeInsets.only(top: 8, bottom: 4),
             width: 40,
             height: 4,
             decoration: BoxDecoration(
@@ -88,7 +89,7 @@ class _LocationSelectionBottomSheetState
 
           // 헤더
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -178,72 +179,119 @@ class _LocationSelectionBottomSheetState
 
           const SizedBox(height: 24),
 
-          // 지역 선택 드롭다운들
+          // 직접 선택 섹션 (접기/펼치기)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '직접 선택',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.grey900,
+                // 직접 선택 헤더 (클릭 가능)
+                InkWell(
+                  onTap: () {
+                    setState(() {
+                      _isDirectSelectionExpanded = !_isDirectSelectionExpanded;
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          '다른 지역 선택',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.grey900,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              '시/도/군/구를 직접 선택',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppTheme.grey600,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              _isDirectSelectionExpanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                              color: AppTheme.grey600,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 16),
 
-                // 1단계: 시/도 선택
-                _buildDropdown(
-                  label: '시/도',
-                  hint: '시/도 선택',
-                  value: _selectedProvince,
-                  items: Regions.provinces,
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedProvince = value;
-                      _selectedCity = null;
-                      _selectedDistrict = null;
-                    });
-                  },
-                ),
+                // 드롭다운 영역 (애니메이션)
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOut,
+                  child: _isDirectSelectionExpanded
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: Column(
+                            children: [
+                              // 1단계: 시/도 선택
+                              _buildDropdown(
+                                label: '시/도',
+                                hint: '시/도 선택',
+                                value: _selectedProvince,
+                                items: Regions.provinces,
+                                onChanged: (value) {
+                                  setState(() {
+                                    _selectedProvince = value;
+                                    _selectedCity = null;
+                                    _selectedDistrict = null;
+                                  });
+                                },
+                              ),
 
-                const SizedBox(height: 12),
+                              const SizedBox(height: 12),
 
-                // 2단계: 시/군/구 선택
-                _buildDropdown(
-                  label: '시/군/구',
-                  hint: '시/군/구 선택',
-                  value: _selectedCity,
-                  items: _selectedProvince != null
-                      ? Regions.getCities(_selectedProvince!)
-                      : [],
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedCity = value;
-                      _selectedDistrict = null;
-                    });
-                  },
-                  enabled: _selectedProvince != null,
-                ),
+                              // 2단계: 시/군/구 선택
+                              _buildDropdown(
+                                label: '시/군/구',
+                                hint: '시/군/구 선택',
+                                value: _selectedCity,
+                                items: _selectedProvince != null
+                                    ? Regions.getCities(_selectedProvince!)
+                                    : [],
+                                onChanged: (value) {
+                                  setState(() {
+                                    _selectedCity = value;
+                                    _selectedDistrict = null;
+                                  });
+                                },
+                                enabled: _selectedProvince != null,
+                              ),
 
-                const SizedBox(height: 12),
+                              const SizedBox(height: 12),
 
-                // 3단계: 읍/면/동 선택
-                _buildDropdown(
-                  label: '읍/면/동',
-                  hint: '읍/면/동 선택 (선택사항)',
-                  value: _selectedDistrict,
-                  items: _selectedCity != null
-                      ? Regions.getDistricts(_selectedCity!)
-                      : [],
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedDistrict = value;
-                    });
-                  },
-                  enabled: _selectedCity != null,
+                              // 3단계: 읍/면/동 선택
+                              _buildDropdown(
+                                label: '읍/면/동',
+                                hint: '읍/면/동 선택 (선택사항)',
+                                value: _selectedDistrict,
+                                items: _selectedCity != null
+                                    ? Regions.getDistricts(_selectedCity!)
+                                    : [],
+                                onChanged: (value) {
+                                  setState(() {
+                                    _selectedDistrict = value;
+                                  });
+                                },
+                                enabled: _selectedCity != null,
+                              ),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ],
             ),
@@ -253,7 +301,12 @@ class _LocationSelectionBottomSheetState
 
           // 적용 버튼
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: 20 + MediaQuery.of(context).padding.bottom,
+            ),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(

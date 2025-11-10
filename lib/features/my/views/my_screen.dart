@@ -26,6 +26,12 @@ class MyScreen extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.settings_outlined, color: AppTheme.grey800),
+            onPressed: () => context.push('/settings'),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -42,8 +48,42 @@ class MyScreen extends StatelessWidget {
 
             // 메뉴 섹션
             _buildMenuSection(context, user),
+
+            const SizedBox(height: 12),
+
+            // Copyright 섹션
+            _buildCopyrightSection(),
+
+            const SizedBox(height: 40),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Copyright 섹션
+  Widget _buildCopyrightSection() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          Text(
+            '© ${DateTime.now().year} Danngam',
+            style: TextStyle(
+              fontSize: 12,
+              color: AppTheme.grey500,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'All rights reserved.',
+            style: TextStyle(
+              fontSize: 11,
+              color: AppTheme.grey500,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -236,15 +276,6 @@ class MyScreen extends StatelessWidget {
             icon: Icons.notifications_outlined,
             title: '알림 설정',
             onTap: () => context.push('/notification-settings'),
-          ),
-
-          Divider(height: 1, color: AppTheme.grey300),
-
-          _buildMenuItem(
-            context: context,
-            icon: Icons.settings_outlined,
-            title: '설정',
-            onTap: () => context.push('/settings'),
           ),
         ],
       ),

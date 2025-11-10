@@ -8,6 +8,7 @@ import 'package:danngam_app/features/chats/views/chat_room_screen.dart';
 import 'package:danngam_app/features/home/views/job_detail_screen.dart';
 import 'package:danngam_app/features/home/views/job_application_screen.dart';
 import 'package:danngam_app/features/home/views/search_screen.dart';
+import 'package:danngam_app/features/home/views/notification_screen.dart';
 import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
 import 'package:danngam_app/features/partners/views/work_start_confirmation_screen.dart';
 import 'package:danngam_app/features/user_profile/views/user_profile_screen.dart';
@@ -84,6 +85,13 @@ final GoRouter appRouter = GoRouter(
       path: '/search',
       name: 'search',
       builder: (context, state) => const SearchScreen(),
+    ),
+
+    // Notifications
+    GoRoute(
+      path: '/notifications',
+      name: 'notifications',
+      builder: (context, state) => const NotificationScreen(),
     ),
 
     // Job Create

@@ -18,18 +18,17 @@ class CompactJobCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(right: 12),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: 240,
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 상단: 카테고리 라벨 + 거리 배지
+              // 상단: 카테고리 라벨 + 단가
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -51,21 +50,13 @@ class CompactJobCardWidget extends StatelessWidget {
                     ),
                   ),
 
-                  // 거리 배지
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppTheme.grey100,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppTheme.grey400),
-                    ),
-                    child: Text(
-                      '${job.distance}km',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: AppTheme.grey700,
-                        fontWeight: FontWeight.w500,
-                      ),
+                  // 단가
+                  Text(
+                    job.price,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.grey900,
                     ),
                   ),
                 ],
@@ -85,33 +76,15 @@ class CompactJobCardWidget extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
 
-              // 농장명 + 위치
+              // 메타 정보 (위치 + 날짜)
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      job.farmName,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.grey600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 2),
-
-              // 위치
-              Row(
-                children: [
+                  // 위치
                   Icon(Icons.location_on, size: 12, color: AppTheme.grey600),
                   const SizedBox(width: 2),
-                  Expanded(
+                  Flexible(
                     child: Text(
                       job.location,
                       style: TextStyle(fontSize: 11, color: AppTheme.grey600),
@@ -119,21 +92,37 @@ class CompactJobCardWidget extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
+
+                  // 날짜 (년도 포함)
+                  Icon(Icons.calendar_today, size: 12, color: AppTheme.grey600),
+                  const SizedBox(width: 2),
+                  Text(
+                    '2025.${job.date}',
+                    style: TextStyle(fontSize: 11, color: AppTheme.grey600),
+                  ),
                 ],
               ),
 
               const SizedBox(height: 8),
 
-              // 단가
+              // 거리 배지 (좌측)
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    job.price,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.grey900,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppTheme.grey100,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppTheme.grey400),
+                    ),
+                    child: Text(
+                      '${job.distance}km',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppTheme.grey700,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],

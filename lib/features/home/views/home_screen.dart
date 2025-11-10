@@ -6,7 +6,6 @@ import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/features/home/components/job_card_widget.dart';
 import 'package:danngam_app/features/home/components/map_view_widget.dart';
 import 'package:danngam_app/features/home/views/location_selection_bottom_sheet.dart';
-import 'package:danngam_app/features/home/views/notification_bottom_sheet.dart';
 
 /// 홈 화면 (작업 찾기)
 /// DEV_REQUIREMENTS.md 섹션 1 기준
@@ -60,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen>
       appBar: AppBar(
         backgroundColor: AppTheme.white,
         elevation: 0,
+        centerTitle: false,
         title: InkWell(
           onTap: () async {
             final selectedLocation = await showModalBottomSheet<String>(
@@ -117,19 +117,8 @@ class _HomeScreenState extends State<HomeScreen>
             children: [
               IconButton(
                 icon: Icon(Icons.notifications_outlined, color: AppTheme.grey700),
-                onPressed: () async {
-                  await showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) => DraggableScrollableSheet(
-                      initialChildSize: 0.7,
-                      minChildSize: 0.5,
-                      maxChildSize: 0.9,
-                      builder: (context, scrollController) =>
-                          const NotificationBottomSheet(),
-                    ),
-                  );
+                onPressed: () {
+                  context.push('/notifications');
                 },
               ),
               // 알림 배지 (개수 표시)
@@ -164,12 +153,15 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(width: 8),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
+          preferredSize: const Size.fromHeight(34),
           child: Container(
+            padding: EdgeInsets.zero,
             color: AppTheme.white,
             child: TabBar(
               controller: _tabController,
               isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              padding: EdgeInsets.zero,
               labelColor: AppTheme.black,
               unselectedLabelColor: AppTheme.grey600,
               indicatorColor: AppTheme.grey900,
@@ -192,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen>
         children: [
           // 뷰 전환 + 정렬 바
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: AppTheme.white,
               border: Border(
@@ -212,7 +204,6 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       _buildViewToggleButton(
                         icon: Icons.list,
-                        label: '리스트',
                         isSelected: _isListView,
                         onTap: () {
                           setState(() {
@@ -222,7 +213,6 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       _buildViewToggleButton(
                         icon: Icons.map,
-                        label: '지도',
                         isSelected: !_isListView,
                         onTap: () {
                           setState(() {
@@ -311,35 +301,24 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildViewToggleButton({
     required IconData icon,
-    required String label,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: isSelected
+          ? const EdgeInsets.all(3)
+          : EdgeInsets.zero,
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: isSelected ? AppTheme.white : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
         ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isSelected ? AppTheme.grey900 : AppTheme.grey600,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                color: isSelected ? AppTheme.grey900 : AppTheme.grey600,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
-          ],
+        child: Icon(
+          icon,
+          size: 20,
+          color: isSelected ? AppTheme.grey900 : AppTheme.grey600,
         ),
       ),
     );
