@@ -10,8 +10,7 @@ class PartnersScreen extends StatefulWidget {
   State<PartnersScreen> createState() => _PartnersScreenState();
 }
 
-class _PartnersScreenState extends State<PartnersScreen>
-    with SingleTickerProviderStateMixin {
+class _PartnersScreenState extends State<PartnersScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   String _filter = 'all';
 
@@ -91,6 +90,52 @@ class _PartnersScreenState extends State<PartnersScreen>
       logCount: 3,
       totalCost: 630,
     ),
+    // 완료된 작업들
+    const Work(
+      id: 'w6',
+      jobId: 'j6',
+      role: 'partner',
+      status: 'completed',
+      title: '밭 경운 작업',
+      location: '전북 익산시 왕궁면',
+      dateRange: '2024.10.28 - 10.30',
+      partnerName: '한우농장 정농부',
+      hourlyRate: 40,
+      totalHours: 18.5,
+      progress: 100,
+      logCount: 4,
+      totalCost: 740,
+    ),
+    const Work(
+      id: 'w7',
+      jobId: 'j7',
+      role: 'farm',
+      status: 'completed',
+      title: '콩 수확 작업',
+      location: '전북 정읍시 감곡면',
+      dateRange: '2024.10.20 - 10.23',
+      partnerName: '이파트너',
+      hourlyRate: 38,
+      totalHours: 24.0,
+      progress: 100,
+      logCount: 5,
+      totalCost: 912,
+    ),
+    const Work(
+      id: 'w8',
+      jobId: 'j8',
+      role: 'partner',
+      status: 'completed',
+      title: '과수원 제초 작업',
+      location: '전북 완주군 봉동읍',
+      dateRange: '2024.10.15 - 10.17',
+      partnerName: '청년과수원 박농부',
+      hourlyRate: 35,
+      totalHours: 16.0,
+      progress: 100,
+      logCount: 3,
+      totalCost: 560,
+    ),
   ];
 
   @override
@@ -107,17 +152,13 @@ class _PartnersScreenState extends State<PartnersScreen>
 
   List<Work> get _inProgressWorks {
     return _dummyWorks
-        .where((w) => ['today', 'scheduled', 'in-progress', 'inspection']
-            .contains(w.status))
+        .where((w) => ['today', 'scheduled', 'in-progress', 'inspection'].contains(w.status))
         .where(_applyFilter)
         .toList();
   }
 
   List<Work> get _completedWorks {
-    return _dummyWorks
-        .where((w) => w.status == 'completed')
-        .where(_applyFilter)
-        .toList();
+    return _dummyWorks.where((w) => w.status == 'completed').where(_applyFilter).toList();
   }
 
   bool _applyFilter(Work work) {
@@ -146,79 +187,67 @@ class _PartnersScreenState extends State<PartnersScreen>
       ),
       body: Column(
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                FilterChip(
-                  label: const Text('전체'),
-                  selected: _filter == 'all',
-                  onSelected: (selected) {
-                    setState(() => _filter = 'all');
-                  },
-                  selectedColor: AppTheme.grey900,
-                  backgroundColor: AppTheme.white,
-                  labelStyle: TextStyle(
-                    color: _filter == 'all' ? AppTheme.white : AppTheme.grey700,
-                    fontWeight:
-                        _filter == 'all' ? FontWeight.w600 : FontWeight.w400,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  FilterChip(
+                    label: const Text('전체'),
+                    selected: _filter == 'all',
+                    onSelected: (selected) {
+                      setState(() => _filter = 'all');
+                    },
+                    selectedColor: AppTheme.grey900,
+                    backgroundColor: AppTheme.white,
+                    labelStyle: TextStyle(
+                      color: _filter == 'all' ? AppTheme.white : AppTheme.grey700,
+                      fontWeight: _filter == 'all' ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                    side: BorderSide(color: _filter == 'all' ? AppTheme.grey900 : AppTheme.grey300),
                   ),
-                  side: BorderSide(
-                    color:
-                        _filter == 'all' ? AppTheme.grey900 : AppTheme.grey300,
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('농가'),
+                    selected: _filter == 'farm',
+                    onSelected: (selected) {
+                      setState(() => _filter = 'farm');
+                    },
+                    selectedColor: AppTheme.grey900,
+                    backgroundColor: AppTheme.white,
+                    labelStyle: TextStyle(
+                      color: _filter == 'farm' ? AppTheme.white : AppTheme.grey700,
+                      fontWeight: _filter == 'farm' ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                    side: BorderSide(color: _filter == 'farm' ? AppTheme.grey900 : AppTheme.grey300),
                   ),
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('농가'),
-                  selected: _filter == 'farm',
-                  onSelected: (selected) {
-                    setState(() => _filter = 'farm');
-                  },
-                  selectedColor: AppTheme.grey900,
-                  backgroundColor: AppTheme.white,
-                  labelStyle: TextStyle(
-                    color:
-                        _filter == 'farm' ? AppTheme.white : AppTheme.grey700,
-                    fontWeight:
-                        _filter == 'farm' ? FontWeight.w600 : FontWeight.w400,
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('파트너'),
+                    selected: _filter == 'partner',
+                    onSelected: (selected) {
+                      setState(() => _filter = 'partner');
+                    },
+                    selectedColor: AppTheme.grey900,
+                    backgroundColor: AppTheme.white,
+                    labelStyle: TextStyle(
+                      color: _filter == 'partner' ? AppTheme.white : AppTheme.grey700,
+                      fontWeight: _filter == 'partner' ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                    side: BorderSide(
+                      color: _filter == 'partner' ? AppTheme.grey900 : AppTheme.grey300,
+                    ),
                   ),
-                  side: BorderSide(
-                    color:
-                        _filter == 'farm' ? AppTheme.grey900 : AppTheme.grey300,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('파트너'),
-                  selected: _filter == 'partner',
-                  onSelected: (selected) {
-                    setState(() => _filter = 'partner');
-                  },
-                  selectedColor: AppTheme.grey900,
-                  backgroundColor: AppTheme.white,
-                  labelStyle: TextStyle(
-                    color: _filter == 'partner'
-                        ? AppTheme.white
-                        : AppTheme.grey700,
-                    fontWeight: _filter == 'partner'
-                        ? FontWeight.w600
-                        : FontWeight.w400,
-                  ),
-                  side: BorderSide(
-                    color: _filter == 'partner'
-                        ? AppTheme.grey900
-                        : AppTheme.grey300,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           if (_hasTodayWork())
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [AppTheme.grey100, AppTheme.grey200],
@@ -245,8 +274,7 @@ class _PartnersScreenState extends State<PartnersScreen>
                         ),
                         Text(
                           '오늘 총 ${_dummyWorks.where((w) => w.status == 'today').length}건의 작업이 예정되어 있습니다',
-                          style: const TextStyle(
-                              fontSize: 12, color: AppTheme.grey700),
+                          style: const TextStyle(fontSize: 12, color: AppTheme.grey700),
                         ),
                       ],
                     ),
@@ -255,14 +283,12 @@ class _PartnersScreenState extends State<PartnersScreen>
                 ],
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           Expanded(
             child: TabBarView(
+              key: ValueKey(_filter),
               controller: _tabController,
-              children: [
-                _buildWorkList(_inProgressWorks),
-                _buildWorkList(_completedWorks),
-              ],
+              children: [_buildWorkList(_inProgressWorks), _buildWorkList(_completedWorks)],
             ),
           ),
         ],
@@ -278,10 +304,7 @@ class _PartnersScreenState extends State<PartnersScreen>
           children: [
             Icon(Icons.assignment, size: 64, color: AppTheme.grey400),
             const SizedBox(height: 16),
-            Text(
-              '작업이 없습니다',
-              style: TextStyle(fontSize: 16, color: AppTheme.grey600),
-            ),
+            Text('작업이 없습니다', style: TextStyle(fontSize: 16, color: AppTheme.grey600)),
           ],
         ),
       );

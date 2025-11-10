@@ -157,11 +157,13 @@ class _HomeScreenState extends State<HomeScreen>
           child: Container(
             padding: EdgeInsets.zero,
             color: AppTheme.white,
+            alignment: Alignment.centerLeft,
             child: TabBar(
               controller: _tabController,
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              padding: EdgeInsets.zero,
+              padding: const EdgeInsets.only(left: 16),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 12),
               labelColor: AppTheme.black,
               unselectedLabelColor: AppTheme.grey600,
               indicatorColor: AppTheme.grey900,
