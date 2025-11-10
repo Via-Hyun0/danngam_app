@@ -10,6 +10,7 @@ import 'package:danngam_app/features/home/views/job_application_screen.dart';
 import 'package:danngam_app/features/home/views/search_screen.dart';
 import 'package:danngam_app/features/home/views/notification_screen.dart';
 import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
+import 'package:danngam_app/features/job_create/views/job_create_complete_screen.dart';
 import 'package:danngam_app/features/partners/views/work_start_confirmation_screen.dart';
 import 'package:danngam_app/features/user_profile/views/user_profile_screen.dart';
 import 'package:danngam_app/features/my/views/profile_edit_screen.dart';
@@ -99,6 +100,13 @@ final GoRouter appRouter = GoRouter(
       path: '/job-create',
       name: 'job-create',
       builder: (context, state) => const JobCreateScreen(),
+    ),
+
+    // Job Create Complete
+    GoRoute(
+      path: '/job-create-complete',
+      name: 'job-create-complete',
+      builder: (context, state) => const JobCreateCompleteScreen(),
     ),
 
     // Work Start Confirmation
