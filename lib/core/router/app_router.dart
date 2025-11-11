@@ -12,6 +12,7 @@ import 'package:danngam_app/features/home/views/notification_screen.dart';
 import 'package:danngam_app/features/job_create/views/job_create_screen.dart';
 import 'package:danngam_app/features/job_create/views/job_create_complete_screen.dart';
 import 'package:danngam_app/features/partners/views/work_start_confirmation_screen.dart';
+import 'package:danngam_app/features/partners/views/work_detail_screen.dart';
 import 'package:danngam_app/features/user_profile/views/user_profile_screen.dart';
 import 'package:danngam_app/features/my/views/profile_edit_screen.dart';
 import 'package:danngam_app/features/my/views/settings_screen.dart';
@@ -78,6 +79,16 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final jobId = state.pathParameters['jobId']!;
         return JobApplicationScreen(jobId: jobId);
+      },
+    ),
+
+    // Work Detail (진행 작업 상세)
+    GoRoute(
+      path: '/work/:workId',
+      name: 'work-detail',
+      builder: (context, state) {
+        final workId = state.pathParameters['workId']!;
+        return WorkDetailScreen(workId: workId);
       },
     ),
 

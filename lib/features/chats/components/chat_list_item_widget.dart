@@ -32,9 +32,9 @@ class ChatListItemWidget extends StatelessWidget {
     }
   }
 
-  /// 역할 라벨
-  String _getRoleLabel() {
-    return chatRoom.role == 'farm' ? '농가' : '파트너';
+  /// 역할 아이콘
+  IconData _getRoleIcon() {
+    return chatRoom.role == 'farm' ? Icons.person : Icons.handyman;
   }
 
   /// 상태 라벨
@@ -58,7 +58,7 @@ class ChatListItemWidget extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
@@ -79,14 +79,16 @@ class ChatListItemWidget extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 작업 제목 + 신청자 수
+                  // 1줄: 작업 제목 + 시간
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: Text(
                           chatRoom.jobTitle,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.grey900,
                           ),
@@ -94,76 +96,41 @@ class ChatListItemWidget extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (chatRoom.applicantCount != null &&
-                          chatRoom.applicantCount! > 0) ...[
-                        const SizedBox(width: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.grey900,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '${chatRoom.applicantCount}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-
-                  // 위치
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.location_on,
-                        size: 14,
-                        color: AppTheme.grey600,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        chatRoom.location,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.grey600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  // 최근 메시지
-                  Text(
-                    chatRoom.lastMessage,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: chatRoom.unread
-                          ? AppTheme.grey900
-                          : AppTheme.grey600,
-                      fontWeight:
-                          chatRoom.unread ? FontWeight.w500 : FontWeight.normal,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-
-                  // 시간 + 상태 라벨
-                  Row(
-                    children: [
+                      const SizedBox(width: 8),
                       Text(
                         chatRoom.lastMessageTime,
                         style: TextStyle(
                           fontSize: 12,
                           color: AppTheme.grey500,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+
+                  // 2줄: 요약 (기간 · 위치 · 신청수)
+                  _buildSummaryLine(),
+                  const SizedBox(height: 8),
+
+                  // 3줄: 최근 메시지 + 상태 라벨
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          chatRoom.lastMessage,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: chatRoom.unread
+                                ? AppTheme.grey900
+                                : AppTheme.grey600,
+                            fontWeight: chatRoom.unread
+                                ? FontWeight.w500
+                                : FontWeight.normal,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -181,6 +148,7 @@ class ChatListItemWidget extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             color: AppTheme.grey700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -195,64 +163,109 @@ class ChatListItemWidget extends StatelessWidget {
     );
   }
 
+  /// 요약 라인 (기간 · 위치 · 신청수)
+  Widget _buildSummaryLine() {
+    List<String> parts = [];
+
+    // 작업 기간
+    if (chatRoom.workPeriod != null) {
+      parts.add(chatRoom.workPeriod!);
+    }
+
+    // 위치
+    parts.add(chatRoom.location);
+
+    // 신청자 수 (pending + 농가일 때만)
+    if (chatRoom.status == 'pending' &&
+        chatRoom.role == 'farm' &&
+        chatRoom.applicantCount != null &&
+        chatRoom.applicantCount! > 0) {
+      parts.add('신청 ${chatRoom.applicantCount}명');
+    }
+
+    return Text(
+      parts.join(' · '),
+      style: TextStyle(
+        fontSize: 12,
+        color: AppTheme.grey500,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
   /// 아이콘 컨테이너
   Widget _buildIconContainer() {
-    return Stack(
-      children: [
-        // 카테고리 아이콘 배경
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: AppTheme.grey200,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            _getCategoryIcon(),
-            size: 28,
-            color: AppTheme.grey700,
-          ),
-        ),
-
-        // 역할 배지 (우측 상단)
-        Positioned(
-          top: 0,
-          right: 0,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: Stack(
+        children: [
+          // 카테고리 아이콘 배경
+          Container(
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: chatRoom.role == 'farm'
-                  ? AppTheme.grey900
-                  : AppTheme.grey700,
-              borderRadius: BorderRadius.circular(4),
+              color: AppTheme.grey200,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              _getRoleLabel(),
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.white,
+            child: Icon(
+              _getCategoryIcon(),
+              size: 28,
+              color: AppTheme.grey700,
+            ),
+          ),
+
+          // 안읽음 표시 (우상단)
+          if (chatRoom.unread)
+            Positioned(
+              top: -2,
+              right: -2,
+              child: Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: AppTheme.grey900,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTheme.white, width: 2),
+                ),
               ),
             ),
-          ),
-        ),
 
-        // 안읽음 표시 (우측 하단)
-        if (chatRoom.unread)
+          // 역할 배지 (우하단 원형)
           Positioned(
-            bottom: 0,
-            right: 0,
+            bottom: -4,
+            right: -4,
             child: Container(
-              width: 10,
-              height: 10,
+              width: 20,
+              height: 20,
               decoration: BoxDecoration(
-                color: AppTheme.grey900,
+                color: AppTheme.white,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppTheme.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.grey900,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  _getRoleIcon(),
+                  size: 11,
+                  color: AppTheme.white,
+                ),
               ),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

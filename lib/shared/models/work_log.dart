@@ -14,6 +14,8 @@ class WorkLog {
   final DateTime createdAt;
   final DateTime? startTime; // 작업 시작 시간 (선택 사항)
   final DateTime? endTime; // 작업 종료 시간 (선택 사항)
+  final bool? isPrepWork; // 사전 준비 작업 여부
+  final int? dayNumber; // N일차 (사전 준비는 null)
 
   const WorkLog({
     required this.id,
@@ -28,6 +30,8 @@ class WorkLog {
     required this.createdAt,
     this.startTime,
     this.endTime,
+    this.isPrepWork,
+    this.dayNumber,
   });
 
   WorkLog copyWith({
@@ -43,6 +47,8 @@ class WorkLog {
     DateTime? createdAt,
     DateTime? startTime,
     DateTime? endTime,
+    bool? isPrepWork,
+    int? dayNumber,
   }) {
     return WorkLog(
       id: id ?? this.id,
@@ -57,6 +63,8 @@ class WorkLog {
       createdAt: createdAt ?? this.createdAt,
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
+      isPrepWork: isPrepWork ?? this.isPrepWork,
+      dayNumber: dayNumber ?? this.dayNumber,
     );
   }
 }

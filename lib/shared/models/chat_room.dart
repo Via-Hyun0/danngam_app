@@ -9,6 +9,7 @@ class ChatRoom {
   final String role; // farm, partner
   final String categoryIcon; // 카테고리 아이콘 (Material Icons 이름)
   final String location;
+  final String? workPeriod; // 작업 기간 (예: "11.14~11.16")
   final String lastMessage;
   final String lastMessageTime; // 시간 텍스트 (예: "10분 전")
   final bool unread;
@@ -22,6 +23,7 @@ class ChatRoom {
     required this.role,
     required this.categoryIcon,
     required this.location,
+    this.workPeriod,
     required this.lastMessage,
     required this.lastMessageTime,
     this.unread = false,
@@ -36,6 +38,7 @@ class ChatRoom {
     String? role,
     String? categoryIcon,
     String? location,
+    String? workPeriod,
     String? lastMessage,
     String? lastMessageTime,
     bool? unread,
@@ -49,6 +52,7 @@ class ChatRoom {
       role: role ?? this.role,
       categoryIcon: categoryIcon ?? this.categoryIcon,
       location: location ?? this.location,
+      workPeriod: workPeriod ?? this.workPeriod,
       lastMessage: lastMessage ?? this.lastMessage,
       lastMessageTime: lastMessageTime ?? this.lastMessageTime,
       unread: unread ?? this.unread,

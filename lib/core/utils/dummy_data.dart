@@ -482,6 +482,7 @@ class DummyData {
       role: 'farm',
       categoryIcon: 'agriculture',
       location: '전북 전주시 완산구',
+      workPeriod: '11.14~11.16',
       lastMessage: '신청이 들어왔습니다',
       lastMessageTime: '5분 전',
       unread: true,
@@ -495,6 +496,7 @@ class DummyData {
       role: 'farm',
       categoryIcon: 'pest_control',
       location: '전북 완주군',
+      workPeriod: '11.12~11.13',
       lastMessage: '신청이 들어왔습니다',
       lastMessageTime: '1시간 전',
       unread: true,
@@ -510,6 +512,7 @@ class DummyData {
       role: 'farm',
       categoryIcon: 'grass',
       location: '전북 정읍시',
+      workPeriod: '11.10~11.12',
       lastMessage: '오늘 작업 시작하겠습니다',
       lastMessageTime: '2시간 전',
       unread: false,
@@ -523,6 +526,7 @@ class DummyData {
       role: 'farm',
       categoryIcon: 'local_shipping',
       location: '전북 김제시',
+      workPeriod: '11.13~11.15',
       lastMessage: '진행 상황 공유드립니다',
       lastMessageTime: '30분 전',
       unread: true,
@@ -538,6 +542,7 @@ class DummyData {
       role: 'farm',
       categoryIcon: 'yard',
       location: '전북 익산시',
+      workPeriod: '11.05~11.06',
       lastMessage: '작업 완료했습니다. 감사합니다',
       lastMessageTime: '1일 전',
       unread: false,
@@ -553,6 +558,7 @@ class DummyData {
       role: 'partner',
       categoryIcon: 'grass',
       location: '전북 전주시 덕진구',
+      workPeriod: '11.11~11.12',
       lastMessage: '내일 오전 8시에 시작하겠습니다',
       lastMessageTime: '3시간 전',
       unread: false,
@@ -566,6 +572,7 @@ class DummyData {
       role: 'partner',
       categoryIcon: 'pest_control',
       location: '전북 전주시 완산구',
+      workPeriod: '11.09~11.11',
       lastMessage: '작업 일지 업로드했습니다',
       lastMessageTime: '1시간 전',
       unread: true,
@@ -581,6 +588,7 @@ class DummyData {
       role: 'partner',
       categoryIcon: 'agriculture',
       location: '전북 익산시 삼기면',
+      workPeriod: '11.03~11.04',
       lastMessage: '평가 남겨주셔서 감사합니다',
       lastMessageTime: '2일 전',
       unread: false,
@@ -596,6 +604,7 @@ class DummyData {
       role: 'partner',
       categoryIcon: 'local_shipping',
       location: '전북 완주군',
+      workPeriod: '11.15~11.17',
       lastMessage: '신청 완료했습니다',
       lastMessageTime: '4시간 전',
       unread: false,
@@ -609,6 +618,7 @@ class DummyData {
       role: 'partner',
       categoryIcon: 'construction',
       location: '전북 익산시',
+      workPeriod: '11.18~11.19',
       lastMessage: '확인 부탁드립니다',
       lastMessageTime: '6시간 전',
       unread: false,
@@ -624,6 +634,7 @@ class DummyData {
       role: 'farm',
       categoryIcon: 'yard',
       location: '전북 정읍시',
+      workPeriod: '11.07~11.08',
       lastMessage: '죄송합니다. 일정 변경으로 취소합니다',
       lastMessageTime: '3일 전',
       unread: false,
@@ -639,6 +650,7 @@ class DummyData {
       role: 'farm',
       categoryIcon: 'local_shipping',
       location: '전북 전주시 덕진구',
+      workPeriod: '11.14~11.15',
       lastMessage: '작업 준비 완료했습니다',
       lastMessageTime: '10분 전',
       unread: true,
@@ -1256,6 +1268,14 @@ class DummyData {
         .where((log) => log.workId == workId)
         .toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  }
+
+  /// Work ID로 작업 조회
+  static Work getWorkById(String workId) {
+    return dummyWorks.firstWhere(
+      (work) => work.id == workId,
+      orElse: () => dummyWorks.first,
+    );
   }
 
   /// 더미 알림 목록

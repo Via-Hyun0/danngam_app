@@ -5,16 +5,18 @@ import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/application.dart';
 import 'package:danngam_app/features/chats/components/message_bubble_widget.dart';
-import 'package:danngam_app/features/chats/components/application_card_widget.dart';
+import 'package:danngam_app/features/chats/components/application_list_widget.dart';
 import 'package:danngam_app/features/chats/views/dialogs/reject_application_dialog.dart';
+import 'package:danngam_app/features/chats/views/dialogs/accept_application_dialog.dart';
 
 /// 채팅방 화면
 /// DEV_REQUIREMENTS.md 섹션 4.4 기준
 /// - 헤더 (작업명, 상태, 신청자 수)
 /// - 신청 카드 (pending 상태일 때만)
-/// - 메시지 영역
-/// - 빠른 답장 (조건부)
-/// - 입력 영역
+/// - 메시지 영역 (자동 스크롤)
+/// - 빠른 답장 (조건부, 세로 배치)
+/// - 입력 영역 (첨부/위치 버튼 포함)
+/// - SafeArea 적용 (하단)
 class ChatRoomScreen extends StatefulWidget {
   final String roomId;
 
@@ -29,6 +31,7 @@ class ChatRoomScreen extends StatefulWidget {
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   late ChatRoom _chatRoom;
   late List<Message> _messages;
   late List<Application> _applications;
@@ -45,11 +48,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   void initState() {
     super.initState();
     _loadChatRoomData();
+    _scrollToBottom();
   }
 
   @override
   void dispose() {
     _messageController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -72,6 +77,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     }
   }
 
+  /// 메시지 목록 하단으로 자동 스크롤
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   /// 상태 라벨
   String _getStatusLabel() {
     switch (_chatRoom.status) {
@@ -90,135 +108,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _chatRoom.jobTitle,
-              style: const TextStyle(fontSize: 16),
-            ),
-            Row(
-              children: [
-                Text(
-                  _getStatusLabel(),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.grey600,
-                  ),
-                ),
-                if (_chatRoom.applicantCount != null &&
-                    _chatRoom.applicantCount! > 0) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.grey900,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '신청 ${_chatRoom.applicantCount}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('작업 상세 정보 (구현 예정)'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // 신청 카드 (pending 상태, 농가일 때만)
-          if (_applications.isNotEmpty) _buildApplicationSection(),
+    // pending 상태 + 농가 역할: 작업자 선정 화면
+    if (_chatRoom.status == 'pending' && _chatRoom.role == 'farm') {
+      return _buildApplicationReviewScreen();
+    }
 
-          // 메시지 영역
-          Expanded(
-            child: _buildMessageList(),
-          ),
-
-          // 빠른 답장 (조건부)
-          if (_shouldShowQuickReplies()) _buildQuickReplies(),
-
-          // 입력 영역
-          _buildInputArea(),
-        ],
-      ),
-    );
-  }
-
-  /// 신청 섹션
-  Widget _buildApplicationSection() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.grey100,
-        border: Border(
-          bottom: BorderSide(color: AppTheme.grey300, width: 1),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.notifications, size: 20, color: AppTheme.grey700),
-              const SizedBox(width: 8),
-              Text(
-                '신청 검토',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.grey900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // 신청 카드 목록
-          SizedBox(
-            height: 280,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _applications.length,
-              itemBuilder: (context, index) {
-                final application = _applications[index];
-                return SizedBox(
-                  width: MediaQuery.of(context).size.width * 0.85,
-                  child: ApplicationCardWidget(
-                    application: application,
-                    onReject: () => _handleReject(application),
-                    onAccept: () => _handleAccept(application),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
+    // 나머지: 채팅 화면
+    return _buildChatScreen();
   }
 
   /// 메시지 리스트
@@ -247,6 +143,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     }
 
     return ListView.builder(
+      controller: _scrollController,
       padding: const EdgeInsets.symmetric(vertical: 16),
       itemCount: _messages.length,
       itemBuilder: (context, index) {
@@ -258,56 +155,76 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   /// 빠른 답장 표시 조건
   bool _shouldShowQuickReplies() {
-    // 예시: 진행중 상태일 때만 표시
+    // 진행중 상태일 때만 표시
     return _chatRoom.status == 'in-progress';
   }
 
-  /// 빠른 답장
+  /// 빠른 답장 (세로 배치)
   Widget _buildQuickReplies() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
+        color: AppTheme.grey200,
         border: Border(
           top: BorderSide(color: AppTheme.grey300, width: 1),
         ),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: _quickReplies.map((reply) {
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 라벨
+          Text(
+            '빠른 답장',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.grey700,
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // 버튼 리스트 (세로)
+          ..._quickReplies.map((reply) {
             return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: OutlinedButton(
-                onPressed: () => _sendQuickReply(reply),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+              padding: const EdgeInsets.only(bottom: 6),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () => _sendQuickReply(reply),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    backgroundColor: AppTheme.white,
+                    side: BorderSide(color: AppTheme.grey300),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    alignment: Alignment.centerLeft,
                   ),
-                  side: BorderSide(color: AppTheme.grey400),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: Text(
-                  reply,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.grey800,
+                  child: Text(
+                    reply,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.grey900,
+                    ),
                   ),
                 ),
               ),
             );
-          }).toList(),
-        ),
+          }),
+        ],
       ),
     );
   }
 
-  /// 입력 영역
+  /// 입력 영역 (첨부/위치 버튼 추가)
   Widget _buildInputArea() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
         color: AppTheme.white,
         border: Border(
@@ -316,6 +233,40 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       ),
       child: Row(
         children: [
+          // 첨부 버튼
+          IconButton(
+            onPressed: _handleAttachFile,
+            icon: Icon(
+              Icons.attach_file,
+              size: 18,
+              color: AppTheme.grey700,
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: AppTheme.grey200,
+              padding: const EdgeInsets.all(8),
+              minimumSize: const Size(32, 32),
+              maximumSize: const Size(32, 32),
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // 위치 버튼
+          IconButton(
+            onPressed: _handleShareLocation,
+            icon: Icon(
+              Icons.location_on,
+              size: 18,
+              color: AppTheme.grey700,
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: AppTheme.grey200,
+              padding: const EdgeInsets.all(8),
+              minimumSize: const Size(32, 32),
+              maximumSize: const Size(32, 32),
+            ),
+          ),
+          const SizedBox(width: 8),
+
           // 메시지 입력 필드
           Expanded(
             child: TextField(
@@ -326,12 +277,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 filled: true,
                 fillColor: AppTheme.grey100,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(20),
                   borderSide: BorderSide.none,
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 10,
+                  vertical: 8,
                 ),
               ),
               maxLines: 1,
@@ -344,14 +295,37 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             onPressed: _sendMessage,
             icon: Icon(
               Icons.send,
-              color: AppTheme.grey900,
+              size: 16,
+              color: AppTheme.white,
             ),
             style: IconButton.styleFrom(
-              backgroundColor: AppTheme.grey200,
-              padding: const EdgeInsets.all(12),
+              backgroundColor: AppTheme.grey900,
+              padding: const EdgeInsets.all(8),
+              minimumSize: const Size(32, 32),
+              maximumSize: const Size(32, 32),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// 첨부 파일
+  void _handleAttachFile() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('첨부 기능은 추후 구현 예정입니다'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  /// 위치 공유
+  void _handleShareLocation() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('위치 공유 기능은 추후 구현 예정입니다'),
+        duration: Duration(seconds: 2),
       ),
     );
   }
@@ -370,6 +344,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
 
     _messageController.clear();
+
+    // 전송 후 스크롤
+    _scrollToBottom();
   }
 
   /// 빠른 답장 전송
@@ -380,6 +357,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         duration: const Duration(seconds: 2),
       ),
     );
+
+    // 전송 후 스크롤
+    _scrollToBottom();
   }
 
   /// 신청 거절
@@ -408,25 +388,195 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   /// 신청 수락
   void _handleAccept(Application application) {
-    // 수락 처리 (Wireframe: 더미)
-    setState(() {
-      // TODO: Application 상태 변경 (Riverpod 도입 시 구현)
-      // - Application status: pending → accepted
-      // - ChatRoom status: pending → in-progress
-    });
+    // 확인 다이얼로그 표시
+    AcceptApplicationDialog.show(
+      context,
+      partnerName: application.partnerName,
+      onConfirm: () {
+        // 수락 처리 (Wireframe: 더미)
+        setState(() {
+          // TODO: Application 상태 변경 (Riverpod 도입 시 구현)
+          // - Application status: pending → accepted
+          // - ChatRoom status: pending → in-progress
+        });
 
-    // 명확한 피드백
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
+        // 명확한 피드백
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.check_circle, color: AppTheme.white, size: 20),
+                const SizedBox(width: 8),
+                Text('${application.partnerName} 님을 선택했습니다'),
+              ],
+            ),
+            duration: const Duration(seconds: 3),
+            backgroundColor: AppTheme.grey900,
+          ),
+        );
+      },
+    );
+  }
+
+  /// 작업자 선정 화면 (pending 상태)
+  Widget _buildApplicationReviewScreen() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('작업자 선정'),
+      ),
+      body: Column(
+        children: [
+          // 작업 요약 카드
+          _buildJobSummaryCard(),
+
+          // 신청자 리스트 (전체 화면 활용)
+          Expanded(
+            child: ApplicationListWidget(
+              applications: _applications,
+              onReject: _handleReject,
+              onAccept: _handleAccept,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 작업 요약 카드 (작업자 선정 화면용)
+  Widget _buildJobSummaryCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.grey100,
+        border: Border(
+          bottom: BorderSide(color: AppTheme.grey300, width: 1),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 작업명
+          Text(
+            _chatRoom.jobTitle,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.grey900,
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // 작업 기간 · 위치
+          Row(
+            children: [
+              if (_chatRoom.workPeriod != null) ...[
+                Icon(Icons.calendar_today, size: 14, color: AppTheme.grey600),
+                const SizedBox(width: 4),
+                Text(
+                  _chatRoom.workPeriod!,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.grey600,
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Icon(Icons.location_on, size: 14, color: AppTheme.grey600),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  _chatRoom.location,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.grey600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+
+          // 신청자 수
+          if (_chatRoom.applicantCount != null &&
+              _chatRoom.applicantCount! > 0) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.people, size: 14, color: AppTheme.grey600),
+                const SizedBox(width: 4),
+                Text(
+                  '신청자 ${_chatRoom.applicantCount}명',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.grey600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// 채팅 화면 (in-progress, completed 상태)
+  Widget _buildChatScreen() {
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.check_circle, color: AppTheme.white, size: 20),
-            const SizedBox(width: 8),
-            Text('${application.partnerName} 님을 선택했습니다'),
+            Text(
+              _chatRoom.jobTitle,
+              style: const TextStyle(fontSize: 16),
+            ),
+            Text(
+              _getStatusLabel(),
+              style: TextStyle(
+                fontSize: 12,
+                color: AppTheme.grey600,
+              ),
+            ),
           ],
         ),
-        duration: const Duration(seconds: 3),
-        backgroundColor: AppTheme.grey900,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('작업 상세 정보 (구현 예정)'),
+                  duration: Duration(seconds: 2),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // 메시지 영역
+          Expanded(
+            child: _buildMessageList(),
+          ),
+
+          // 하단 영역 (빠른 답장 + 입력) - SafeArea 적용
+          SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // 빠른 답장 (조건부)
+                if (_shouldShowQuickReplies()) _buildQuickReplies(),
+
+                // 입력 영역
+                _buildInputArea(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
