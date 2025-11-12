@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>레시피 앱 - 홈</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Pretendard, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+
+    .app {
+      width: 390px;
+      background: #fff;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      position: relative;
+      min-height: 844px;
+    }
+
+    .app-bar {
+      height: 56px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #eee;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-logo {
+      width: 32px;
+      height: 32px;
+      background: #000;
+      border-radius: 8px;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #000;
+    }
+
+    .app-bar-icons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      background: #ddd;
+      border-radius: 4px;
+    }
+
+    .screen {
+      padding: 0;
+      min-height: calc(844px - 56px - 60px);
+    }
+
+    .hero-banner {
+      width: 100%;
+      height: 200px;
+      background: #e0e0e0;
+      position: relative;
+    }
+
+    .banner-content {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      color: #000;
+    }
+
+    .banner-tag {
+      font-size: 12px;
+      padding: 4px 8px;
+      background: #fff;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .banner-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .banner-subtitle {
+      font-size: 14px;
+      color: #333;
+    }
+
+    .category-chips {
+      display: flex;
+      gap: 8px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .chip {
+      padding: 8px 16px;
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 14px;
+      color: #666;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      padding: 0 16px 12px;
+      color: #000;
+    }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 16px 20px;
+    }
+
+    .recipe-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .recipe-card:active {
+      opacity: 0.8;
+    }
+
+    .recipe-image {
+      width: 100%;
+      height: 170px;
+      background: #e5e5e5;
+    }
+
+    .recipe-info {
+      padding: 12px;
+    }
+
+    .recipe-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 6px;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .recipe-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meta-icon {
+      width: 12px;
+      height: 12px;
+      background: #ccc;
+      border-radius: 2px;
+    }
+
+    .recipe-author {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .author-avatar {
+      width: 20px;
+      height: 20px;
+      background: #ddd;
+      border-radius: 50%;
+    }
+
+    .author-name {
+      font-size: 11px;
+      color: #666;
+    }
+
+    .bottom-nav {
+      height: 60px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      display: flex;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #999;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #000;
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      background: #ccc;
+      border-radius: 2px;
+    }
+
+    .nav-item.active .nav-icon {
+      background: #000;
+    }
+
+    .nav-label {
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 홈 화면 -->
+    <div class="app-bar">
+      <div class="app-bar-left">
+        <div class="app-logo"></div>
+        <div class="app-title">오늘의식탁</div>
+      </div>
+      <div class="app-bar-icons">
+        <div class="icon-btn"></div>
+        <div class="icon-btn"></div>
+      </div>
+    </div>
+
+    <main class="screen">
+      <!-- 히어로 배너 -->
+      <div class="hero-banner">
+        <div class="banner-content">
+          <div class="banner-tag">이달의 추천</div>
+          <div class="banner-title">봄나물 비빔밥</div>
+          <div class="banner-subtitle">제철 식재료로 만드는 건강 레시피</div>
+        </div>
+      </div>
+
+      <!-- 카테고리 칩 -->
+      <div class="category-chips">
+        <div class="chip active">전체</div>
+        <div class="chip">한식</div>
+        <div class="chip">양식</div>
+        <div class="chip">중식</div>
+        <div class="chip">일식</div>
+        <div class="chip">디저트</div>
+        <div class="chip">베이킹</div>
+      </div>
+
+      <!-- 인기 레시피 -->
+      <div class="section-title">인기 레시피</div>
+      <div class="recipe-grid">
+        <div class="recipe-card">
+          <div class="recipe-image"></div>
+          <div class="recipe-info">
+            <div class="recipe-title">크림 파스타 황금 레시피</div>
+            <div class="recipe-meta">
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>25분</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>2.4K</span>
+              </div>
+            </div>
+            <div class="recipe-author">
+              <div class="author-avatar"></div>
+              <div class="author-name">쿡쿡이</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recipe-card">
+          <div class="recipe-image"></div>
+          <div class="recipe-info">
+            <div class="recipe-title">고소한 김치찌개</div>
+            <div class="recipe-meta">
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>40분</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>1.8K</span>
+              </div>
+            </div>
+            <div class="recipe-author">
+              <div class="author-avatar"></div>
+              <div class="author-name">요리왕</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recipe-card">
+          <div class="recipe-image"></div>
+          <div class="recipe-info">
+            <div class="recipe-title">촉촉 초코 브라우니</div>
+            <div class="recipe-meta">
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>60분</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>3.1K</span>
+              </div>
+            </div>
+            <div class="recipe-author">
+              <div class="author-avatar"></div>
+              <div class="author-name">베이킹맘</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recipe-card">
+          <div class="recipe-image"></div>
+          <div class="recipe-info">
+            <div class="recipe-title">매콤 닭볶음탕</div>
+            <div class="recipe-meta">
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>50분</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>1.5K</span>
+              </div>
+            </div>
+            <div class="recipe-author">
+              <div class="author-avatar"></div>
+              <div class="author-name">집밥러버</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recipe-card">
+          <div class="recipe-image"></div>
+          <div class="recipe-info">
+            <div class="recipe-title">바삭 치킨 텐더</div>
+            <div class="recipe-meta">
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>35분</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>2.9K</span>
+              </div>
+            </div>
+            <div class="recipe-author">
+              <div class="author-avatar"></div>
+              <div class="author-name">치킨마스터</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recipe-card">
+          <div class="recipe-image"></div>
+          <div class="recipe-info">
+            <div class="recipe-title">상큼 샐러드 볼</div>
+            <div class="recipe-meta">
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>15분</span>
+              </div>
+              <div class="meta-item">
+                <div class="meta-icon"></div>
+                <span>1.2K</span>
+              </div>
+            </div>
+            <div class="recipe-author">
+              <div class="author-avatar"></div>
+              <div class="author-name">헬시쿡</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <a href="#" class="nav-item active">
+        <div class="nav-icon"></div>
+        <div class="nav-label">홈</div>
+      </a>
+      <a href="#" class="nav-item">
+        <div class="nav-icon"></div>
+        <div class="nav-label">탐색</div>
+      </a>
+      <a href="#" class="nav-item">
+        <div class="nav-icon"></div>
+        <div class="nav-label">레시피북</div>
+      </a>
+      <a href="#" class="nav-item">
+        <div class="nav-icon"></div>
+        <div class="nav-label">마이</div>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>
