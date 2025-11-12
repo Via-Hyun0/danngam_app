@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import 'package:danngam_app/core/theme/app_theme.dart';
 import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/shared/models/work.dart';
 import 'package:danngam_app/shared/models/work_log.dart';
 import 'package:danngam_app/features/partners/views/work_start_confirmation_bottom_sheet.dart';
+import 'package:danngam_app/features/partners/views/work_log_form_bottom_sheet.dart';
+import 'package:danngam_app/features/partners/views/dialogs/review_dialog.dart';
 
 /// 진행 작업 상세 화면
 /// 파트너 탭의 진행중/완료 작업 상세 정보 표시
@@ -959,11 +962,14 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
       } else if (_work.status == 'completed') {
         label = '후기 작성';
         onPressed = () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('후기 작성 (구현 예정)'),
-              duration: Duration(seconds: 2),
-            ),
+          ReviewDialog.show(
+            context,
+            work: _work,
+            onSubmit: () {
+              setState(() {
+                // UI 업데이트 필요 시
+              });
+            },
           );
         };
       } else {
@@ -994,24 +1000,27 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
 
   /// 채팅하기
   void _handleChat() {
-    // TODO: 채팅방으로 이동
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('채팅방으로 이동 (구현 예정)'),
-        duration: Duration(seconds: 2),
-      ),
+    // Work의 jobId로 ChatRoom 찾기
+    final chatRoom = DummyData.dummyChatRooms.firstWhere(
+      (room) => room.jobId == _work.jobId,
+      orElse: () => throw Exception('ChatRoom not found'),
     );
+
+    // 채팅방으로 이동
+    context.push('/chats/${chatRoom.id}');
   }
 
   /// 일지 작성
   void _handleCreateWorkLog() {
-    // TODO: 일지 작성 Bottom Sheet 표시
-    // Note: work_log_form_bottom_sheet.dart 구현 시 연결 예정
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('일지 작성 (구현 예정)'),
-        duration: Duration(seconds: 2),
-      ),
+    WorkLogFormBottomSheet.show(
+      context,
+      work: _work,
+      onSubmit: () {
+        setState(() {
+          // Bottom Sheet에서 이미 DummyData에 추가했으므로
+          // 여기서는 UI만 refresh
+        });
+      },
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:danngam_app/core/widgets/root_tab.dart';
+import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/features/auth/views/splash_screen.dart';
 import 'package:danngam_app/features/auth/views/login_screen.dart';
 import 'package:danngam_app/features/auth/views/signup_screen.dart';
@@ -19,6 +20,7 @@ import 'package:danngam_app/features/my/views/settings_screen.dart';
 import 'package:danngam_app/features/my/views/notification_settings_screen.dart';
 import 'package:danngam_app/features/my/views/work_history_screen.dart';
 import 'package:danngam_app/features/my/views/equipment_management_screen.dart';
+import 'package:danngam_app/features/my/views/equipment_registration_screen.dart';
 import 'package:danngam_app/shared/models/work.dart';
 
 /// App Router (Wireframe Phase)
@@ -72,10 +74,17 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
-    // Job Application
+    // Job Application (파트너만 접근 가능)
     GoRoute(
       path: '/job/:jobId/apply',
       name: 'job-apply',
+      redirect: (context, state) {
+        final user = DummyData.dummyCurrentUser;
+        if (user.role != 'partner') {
+          return '/home'; // 파트너가 아니면 홈으로 리다이렉트
+        }
+        return null; // 파트너는 통과
+      },
       builder: (context, state) {
         final jobId = state.pathParameters['jobId']!;
         return JobApplicationScreen(jobId: jobId);
@@ -106,10 +115,17 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const NotificationScreen(),
     ),
 
-    // Job Create
+    // Job Create (농가만 접근 가능)
     GoRoute(
       path: '/job-create',
       name: 'job-create',
+      redirect: (context, state) {
+        final user = DummyData.dummyCurrentUser;
+        if (user.role != 'farm') {
+          return '/home'; // 농가가 아니면 홈으로 리다이렉트
+        }
+        return null; // 농가는 통과
+      },
       builder: (context, state) => const JobCreateScreen(),
     ),
 
@@ -185,8 +201,21 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const EquipmentManagementScreen(),
     ),
 
+    // MY - Equipment Registration (파트너만 접근 가능)
+    GoRoute(
+      path: '/equipment-registration',
+      name: 'equipment-registration',
+      redirect: (context, state) {
+        final user = DummyData.dummyCurrentUser;
+        if (user.role != 'partner') {
+          return '/home'; // 파트너가 아니면 홈으로 리다이렉트
+        }
+        return null; // 파트너는 통과
+      },
+      builder: (context, state) => const EquipmentRegistrationScreen(),
+    ),
+
     // 향후 추가 예정:
-    // - Equipment Registration
     // - Work Detail Bottom Sheet
     // - Review
   ],

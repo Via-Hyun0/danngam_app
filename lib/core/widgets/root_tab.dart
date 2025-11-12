@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/features/home/views/home_screen.dart';
 import 'package:danngam_app/features/partners/views/partners_screen.dart';
 import 'package:danngam_app/features/chats/views/chats_screen.dart';
@@ -29,7 +30,14 @@ class _RootTabState extends State<RootTab> {
   void _onTabTapped(int index) {
     // "등록" 버튼 (index 1)을 누르면 새 화면으로 이동
     if (index == 1) {
-      context.pushNamed('job-create');
+      final user = DummyData.dummyCurrentUser;
+      if (user.role == 'farm') {
+        // 농가: 작업 등록
+        context.pushNamed('job-create');
+      } else {
+        // 파트너: 장비 등록
+        context.pushNamed('equipment-registration');
+      }
       return;
     }
 

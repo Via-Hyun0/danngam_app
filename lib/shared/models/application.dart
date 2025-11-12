@@ -16,6 +16,11 @@ class Application {
   final String message; // 파트너 메시지
   final List<String> reviewSnippets; // 최근 리뷰 간략 텍스트 (최대 2개)
 
+  // Phase 2: Firebase 연동 준비 - 상태 추적 필드
+  final String status; // pending, accepted, rejected
+  final DateTime createdAt; // 신청 생성 시각
+  final DateTime? acceptedAt; // 수락 시각 (수락된 경우에만)
+
   const Application({
     required this.id,
     required this.jobId,
@@ -27,6 +32,9 @@ class Application {
     this.equipment = const [],
     required this.message,
     this.reviewSnippets = const [],
+    this.status = 'pending', // 기본값: 대기중
+    required this.createdAt,
+    this.acceptedAt,
   });
 
   Application copyWith({
@@ -40,6 +48,9 @@ class Application {
     List<Equipment>? equipment,
     String? message,
     List<String>? reviewSnippets,
+    String? status,
+    DateTime? createdAt,
+    DateTime? acceptedAt,
   }) {
     return Application(
       id: id ?? this.id,
@@ -52,6 +63,9 @@ class Application {
       equipment: equipment ?? this.equipment,
       message: message ?? this.message,
       reviewSnippets: reviewSnippets ?? this.reviewSnippets,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      acceptedAt: acceptedAt ?? this.acceptedAt,
     );
   }
 }

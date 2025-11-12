@@ -71,6 +71,8 @@ class _JobApplicationScreenState extends State<JobApplicationScreen> {
           ? '신청합니다'
           : _messageController.text.trim(),
       reviewSnippets: const ['신청자입니다'], // 더미
+      status: 'pending', // 초기 상태: 대기중
+      createdAt: DateTime.now(),
     );
 
     // 더미 데이터에 추가

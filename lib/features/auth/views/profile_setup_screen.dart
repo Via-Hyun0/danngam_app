@@ -76,9 +76,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       return;
     }
 
-    // 파트너로 시작 -> 홈으로 이동 (와이어프레임 단계)
-    // TODO: 향후 장비 등록 화면 완성 시 context.push('/equipment-registration')로 변경
-    context.go('/home');
+    // 파트너로 시작 -> 장비 등록 화면으로 이동
+    context.go('/equipment-registration');
   }
 
   @override

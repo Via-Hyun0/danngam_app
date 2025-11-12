@@ -2,33 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/work.dart';
+import '../../../shared/models/work_log.dart';
+import '../../../core/utils/dummy_data.dart';
 
 /// 작업 일지 작성 Bottom Sheet
 ///
 /// Features:
 /// - 작업 날짜 선택 (DatePicker)
-/// - 작업 시간 입력 (시간/분)
+/// - 작업 시간 선택 (TimePicker - 시작/종료)
 /// - 진행률 슬라이더 (0-100%)
-/// - 작업 내용 입력 (TextField)
-/// - 작업 완료 체크박스 (자동으로 100% 설정)
+/// - 작업 내용 입력 (TextField, 최대 500자)
+/// - 사진 첨부 버튼 (구현 예정)
 class WorkLogFormBottomSheet extends StatefulWidget {
   final Work work;
-  final int currentProgress;
-  final VoidCallback onSubmit;
+  final VoidCallback? onSubmit;
 
   const WorkLogFormBottomSheet({
     super.key,
     required this.work,
-    required this.currentProgress,
-    required this.onSubmit,
+    this.onSubmit,
   });
 
   /// Bottom Sheet 표시 헬퍼 메서드
   static Future<void> show(
     BuildContext context, {
     required Work work,
-    required int currentProgress,
-    required VoidCallback onSubmit,
+    VoidCallback? onSubmit,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -36,7 +35,6 @@ class WorkLogFormBottomSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (context) => WorkLogFormBottomSheet(
         work: work,
-        currentProgress: currentProgress,
         onSubmit: onSubmit,
       ),
     );
@@ -49,25 +47,26 @@ class WorkLogFormBottomSheet extends StatefulWidget {
 
 class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
   late DateTime _selectedDate;
-  final _hoursController = TextEditingController();
-  final _minutesController = TextEditingController();
+  late TimeOfDay _startTime;
+  late TimeOfDay _endTime;
   late double _progressValue;
   final _contentController = TextEditingController();
-  bool _isCompleted = false;
 
   @override
   void initState() {
     super.initState();
     _selectedDate = DateTime.now();
-    _progressValue = widget.currentProgress.toDouble();
-    _hoursController.text = '0';
-    _minutesController.text = '0';
+    _progressValue = widget.work.progress.toDouble();
+
+    // 기본값: 시작 시간은 4시간 전, 종료 시간은 현재
+    final now = DateTime.now();
+    final startDateTime = now.subtract(const Duration(hours: 4));
+    _startTime = TimeOfDay(hour: startDateTime.hour, minute: startDateTime.minute);
+    _endTime = TimeOfDay(hour: now.hour, minute: now.minute);
   }
 
   @override
   void dispose() {
-    _hoursController.dispose();
-    _minutesController.dispose();
     _contentController.dispose();
     super.dispose();
   }
@@ -76,7 +75,7 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime(2020),
+      firstDate: DateTime.now().subtract(const Duration(days: 30)),
       lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
@@ -99,31 +98,127 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
     }
   }
 
-  void _handleSubmit() {
-    // 유효성 검증
-    if (_contentController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('작업 내용을 입력해주세요'),
-          backgroundColor: AppTheme.grey900,
-          duration: Duration(seconds: 2),
-        ),
-      );
-      return;
+  Future<void> _selectStartTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: _startTime,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppTheme.grey900,
+              onPrimary: AppTheme.white,
+              surface: AppTheme.white,
+              onSurface: AppTheme.grey900,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null && picked != _startTime) {
+      setState(() {
+        _startTime = picked;
+      });
     }
+  }
 
-    // TODO: 실제로는 WorkLog 생성 및 저장
-    // 현재는 SnackBar만 표시
-    Navigator.pop(context);
-    widget.onSubmit();
+  Future<void> _selectEndTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: _endTime,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppTheme.grey900,
+              onPrimary: AppTheme.white,
+              surface: AppTheme.white,
+              onSurface: AppTheme.grey900,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null && picked != _endTime) {
+      setState(() {
+        _endTime = picked;
+      });
+    }
+  }
 
+  double _calculateTotalHours() {
+    final startMinutes = _startTime.hour * 60 + _startTime.minute;
+    final endMinutes = _endTime.hour * 60 + _endTime.minute;
+    final diff = endMinutes - startMinutes;
+    return diff > 0 ? diff / 60 : 0;
+  }
+
+  void _showPhotoInfo() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('작업 일지가 저장되었습니다'),
+        content: Text('사진 첨부 기능은 구현 예정입니다'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _handleSubmit() {
+    // WorkLog 객체 생성
+    final totalHours = _calculateTotalHours();
+    final startDateTime = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _startTime.hour,
+      _startTime.minute,
+    );
+    final endDateTime = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _endTime.hour,
+      _endTime.minute,
+    );
+
+    final newLog = WorkLog(
+      id: 'log_${DateTime.now().millisecondsSinceEpoch}',
+      workId: widget.work.id,
+      date:
+          '${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')}',
+      hours: totalHours,
+      progressBefore: widget.work.progress,
+      progressAfter: _progressValue.toInt(),
+      content: _contentController.text.trim().isEmpty
+          ? '작업 내용 미입력'
+          : _contentController.text.trim(),
+      photos: const [],
+      isCompleted: false,
+      createdAt: DateTime.now(),
+      startTime: startDateTime,
+      endTime: endDateTime,
+    );
+
+    // 더미 데이터에 추가 (와이어프레임 단계)
+    DummyData.dummyWorkLogs.add(newLog);
+
+    // Bottom Sheet 닫기
+    Navigator.pop(context);
+
+    // 성공 메시지
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('일지가 저장되었습니다'),
         duration: Duration(seconds: 2),
         backgroundColor: AppTheme.grey900,
       ),
     );
+
+    // 콜백 실행
+    if (widget.onSubmit != null) {
+      widget.onSubmit!();
+    }
   }
 
   @override
@@ -148,8 +243,6 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildWorkSummaryCard(),
-                      const SizedBox(height: 24),
                       _buildDatePicker(),
                       const SizedBox(height: 20),
                       _buildWorkTimeInput(),
@@ -158,7 +251,7 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
                       const SizedBox(height: 20),
                       _buildContentInput(),
                       const SizedBox(height: 20),
-                      _buildCompletionCheckbox(),
+                      _buildPhotoAttachment(),
                       const SizedBox(height: 24),
                       _buildActionButtons(),
                     ],
@@ -196,64 +289,6 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
             onPressed: () => Navigator.pop(context),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWorkSummaryCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.grey100,
-        border: Border.all(color: AppTheme.grey400, width: 1.5),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.location_on,
-                    size: 16,
-                    color: AppTheme.grey700,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    widget.work.location,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.grey700,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                '${widget.currentProgress}%',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.grey900,
-                ),
-              ),
-            ],
-          ),
-          const Divider(color: AppTheme.grey300, height: 20),
-          Row(
-            children: [
-              Text(
-                '시급 ${widget.work.hourlyRate}만원',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.grey700,
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -306,11 +341,13 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
   }
 
   Widget _buildWorkTimeInput() {
+    final totalHours = _calculateTotalHours();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          '오늘 작업 시간',
+          '작업 시간',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
@@ -320,77 +357,135 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
         const SizedBox(height: 8),
         Row(
           children: [
+            // 시작 시간
             Expanded(
-              child: TextField(
-                controller: _hoursController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: '시간',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppTheme.grey300,
-                      width: 1.5,
-                    ),
+              child: InkWell(
+                onTap: _selectStartTime,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
                   ),
-                  enabledBorder: OutlineInputBorder(
+                  decoration: BoxDecoration(
+                    color: AppTheme.grey100,
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppTheme.grey300,
-                      width: 1.5,
-                    ),
+                    border: Border.all(color: AppTheme.grey300, width: 1.5),
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppTheme.grey900,
-                      width: 1.5,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '시작 시간',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.grey600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.access_time,
+                            size: 18,
+                            color: AppTheme.grey700,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${_startTime.hour.toString().padLeft(2, '0')}:${_startTime.minute.toString().padLeft(2, '0')}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.grey900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  contentPadding: const EdgeInsets.all(12),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
+
+            // 종료 시간
             Expanded(
-              child: TextField(
-                controller: _minutesController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: '분',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppTheme.grey300,
-                      width: 1.5,
-                    ),
+              child: InkWell(
+                onTap: _selectEndTime,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
                   ),
-                  enabledBorder: OutlineInputBorder(
+                  decoration: BoxDecoration(
+                    color: AppTheme.grey100,
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppTheme.grey300,
-                      width: 1.5,
-                    ),
+                    border: Border.all(color: AppTheme.grey300, width: 1.5),
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppTheme.grey900,
-                      width: 1.5,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '종료 시간',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.grey600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.access_time,
+                            size: 18,
+                            color: AppTheme.grey700,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${_endTime.hour.toString().padLeft(2, '0')}:${_endTime.minute.toString().padLeft(2, '0')}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.grey900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  contentPadding: const EdgeInsets.all(12),
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        const Text(
-          '예: 3시간 20분 작업 시 → 시간: 3, 분: 20 입력',
-          style: TextStyle(
-            fontSize: 12,
-            color: AppTheme.grey600,
+        const SizedBox(height: 8),
+
+        // 총 시간 표시
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppTheme.grey100,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppTheme.grey300, width: 1.5),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                '총 작업 시간',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.grey700,
+                ),
+              ),
+              Text(
+                '${totalHours.toStringAsFixed(1)}시간',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.grey900,
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -420,9 +515,6 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
           onChanged: (value) {
             setState(() {
               _progressValue = value;
-              if (_isCompleted && value != 100) {
-                _isCompleted = false;
-              }
             });
           },
         ),
@@ -473,9 +565,9 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
         TextField(
           controller: _contentController,
           maxLines: 5,
+          maxLength: 500,
           decoration: InputDecoration(
-            hintText:
-                '오늘 수행한 작업 내용을 상세히 기록해주세요.\n예: 2구역 방제 완료, 약제 살포 진행',
+            hintText: '오늘 수행한 작업 내용을 작성해주세요',
             hintStyle: const TextStyle(
               fontSize: 14,
               color: AppTheme.grey500,
@@ -502,69 +594,43 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
               ),
             ),
             contentPadding: const EdgeInsets.all(12),
+            counterStyle: const TextStyle(
+              fontSize: 12,
+              color: AppTheme.grey500,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildCompletionCheckbox() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.grey200,
-        border: Border.all(color: AppTheme.grey500, width: 1.5),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: Checkbox(
-              value: _isCompleted,
-              onChanged: (value) {
-                setState(() {
-                  _isCompleted = value ?? false;
-                  if (_isCompleted) {
-                    _progressValue = 100;
-                  }
-                });
-              },
-              activeColor: AppTheme.grey900,
-              checkColor: AppTheme.white,
-              side: const BorderSide(
-                color: AppTheme.grey600,
-                width: 1.5,
-              ),
+  Widget _buildPhotoAttachment() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '사진 첨부 (선택)',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.grey900,
+          ),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _showPhotoInfo,
+          icon: const Icon(Icons.photo_camera, size: 20),
+          label: const Text('사진 추가'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppTheme.grey700,
+            side: const BorderSide(color: AppTheme.grey300, width: 1.5),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  '오늘 작업을 완료로 표시',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.grey900,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  '체크 시 진행률이 100%로 자동 설정되며, 검수 단계로 전환됩니다.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.grey700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -572,11 +638,10 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton(
+          child: TextButton(
             onPressed: () => Navigator.pop(context),
-            style: OutlinedButton.styleFrom(
+            style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
-              side: const BorderSide(color: AppTheme.grey300),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -604,7 +669,7 @@ class _WorkLogFormBottomSheetState extends State<WorkLogFormBottomSheet> {
               ),
             ),
             child: const Text(
-              '일지 저장하기',
+              '저장하기',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,

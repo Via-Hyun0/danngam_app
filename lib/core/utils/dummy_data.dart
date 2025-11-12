@@ -14,8 +14,8 @@ class DummyData {
   /// 현재 로그인한 사용자 (더미)
   static final User dummyCurrentUser = User(
     id: 'user1',
-    name: '김파트너',
-    role: 'partner', // 'farm' or 'partner'
+    name: '김농가',
+    role: 'farm', // 'farm' or 'partner'
     rating: 4.8,
     completedCount: 23,
     joinedAt: DateTime(2024, 3, 15),
@@ -692,6 +692,8 @@ class DummyData {
         '작업이 꼼꼼하고 정확해요',
         '시간 약속을 잘 지키십니다',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 10, 9, 30),
     ),
     Application(
       id: 'app2',
@@ -716,6 +718,8 @@ class DummyData {
         '일처리가 빠르고 확실해요',
         '친절하고 믿음직합니다',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 10, 10, 15),
     ),
     Application(
       id: 'app3',
@@ -740,6 +744,8 @@ class DummyData {
         '최고의 전문가입니다',
         '작업 후 정리까지 깔끔하게',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 10, 11, 0),
     ),
 
     // chat2 (드론 방제 작업)
@@ -766,6 +772,8 @@ class DummyData {
         '드론 실력이 뛰어납니다',
         '효과가 확실해요',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 9, 14, 20),
     ),
     Application(
       id: 'app5',
@@ -789,6 +797,8 @@ class DummyData {
       reviewSnippets: [
         '시간 약속 잘 지킴',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 9, 15, 45),
     ),
 
     // 기타 신청 (jobId별)
@@ -814,6 +824,8 @@ class DummyData {
       reviewSnippets: [
         '작업이 빠르고 깔끔합니다',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 8, 10, 30),
     ),
     Application(
       id: 'app7',
@@ -838,6 +850,8 @@ class DummyData {
         '정비 실력 최고',
         '가격도 합리적이에요',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 7, 16, 20),
     ),
     Application(
       id: 'app8',
@@ -861,6 +875,8 @@ class DummyData {
       reviewSnippets: [
         '꼼꼼하고 정확합니다',
       ],
+      status: 'pending', // Phase 2: 대기중
+      createdAt: DateTime(2025, 11, 6, 13, 50),
     ),
   ];
 

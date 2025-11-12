@@ -4,6 +4,8 @@ import 'package:danngam_app/core/utils/dummy_data.dart';
 import 'package:danngam_app/shared/models/chat_room.dart';
 import 'package:danngam_app/shared/models/message.dart';
 import 'package:danngam_app/shared/models/application.dart';
+import 'package:danngam_app/shared/models/work.dart';
+import 'package:danngam_app/shared/models/job.dart';
 import 'package:danngam_app/features/chats/components/message_bubble_widget.dart';
 import 'package:danngam_app/features/chats/components/application_list_widget.dart';
 import 'package:danngam_app/features/chats/views/dialogs/reject_application_dialog.dart';
@@ -393,11 +395,69 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       context,
       partnerName: application.partnerName,
       onConfirm: () {
-        // 수락 처리 (Wireframe: 더미)
+        // Phase 2: Work 생성 로직 구현
+        // 1. Job 정보 가져오기
+        final job = DummyData.dummyJobs.firstWhere(
+          (j) => j.id == _chatRoom.jobId,
+          orElse: () => throw Exception('Job not found'),
+        );
+
+        // 2. Work 객체 생성
+        final newWork = Work(
+          id: 'work_${DateTime.now().millisecondsSinceEpoch}',
+          jobId: job.id,
+          role: 'farm', // 농가 입장
+          status: 'scheduled', // 예정 상태로 시작
+          title: job.title,
+          location: job.location,
+          dateRange: job.date, // 날짜 텍스트 (예: "11.13~11.15")
+          partnerName: application.partnerName,
+          hourlyRate: _parsePriceToHourlyRate(job.price), // 가격 파싱
+          totalHours: 0,
+          progress: 0,
+          logCount: 0,
+          totalCost: _parsePrice(job.price), // 가격 파싱
+        );
+
         setState(() {
-          // TODO: Application 상태 변경 (Riverpod 도입 시 구현)
-          // - Application status: pending → accepted
-          // - ChatRoom status: pending → in-progress
+          // 3. Work를 더미 데이터에 추가
+          DummyData.dummyWorks.add(newWork);
+
+          // 4. Application 상태 업데이트: pending → accepted
+          final appIndex = DummyData.dummyApplications.indexWhere(
+            (app) => app.id == application.id,
+          );
+          if (appIndex != -1) {
+            DummyData.dummyApplications[appIndex] = application.copyWith(
+              status: 'accepted',
+              acceptedAt: DateTime.now(),
+            );
+          }
+
+          // 5. ChatRoom 상태 업데이트: pending → in-progress
+          final roomIndex = DummyData.dummyChatRooms.indexWhere(
+            (room) => room.id == _chatRoom.id,
+          );
+          if (roomIndex != -1) {
+            _chatRoom = _chatRoom.copyWith(status: 'in-progress');
+            DummyData.dummyChatRooms[roomIndex] = _chatRoom;
+          }
+
+          // 6. 다른 신청자들 자동 거절
+          for (var i = 0; i < DummyData.dummyApplications.length; i++) {
+            final app = DummyData.dummyApplications[i];
+            if (app.jobId == _chatRoom.jobId &&
+                app.id != application.id &&
+                app.status == 'pending') {
+              DummyData.dummyApplications[i] = app.copyWith(
+                status: 'rejected',
+              );
+            }
+          }
+
+          debugPrint('✅ Work created: ${newWork.id}');
+          debugPrint('✅ Application accepted: ${application.id}');
+          debugPrint('✅ ChatRoom status updated: ${_chatRoom.status}');
         });
 
         // 명확한 피드백
@@ -416,6 +476,22 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         );
       },
     );
+  }
+
+  /// 가격 문자열 파싱 (예: "35만원" → 35)
+  int _parsePrice(String priceText) {
+    final regex = RegExp(r'(\d+)만원');
+    final match = regex.firstMatch(priceText);
+    if (match != null) {
+      return int.parse(match.group(1)!);
+    }
+    return 0;
+  }
+
+  /// 시급 계산 (임시: 총 금액 / 10)
+  int _parsePriceToHourlyRate(String priceText) {
+    final total = _parsePrice(priceText);
+    return (total / 10).ceil(); // 10시간 기준으로 시급 계산
   }
 
   /// 작업자 선정 화면 (pending 상태)
