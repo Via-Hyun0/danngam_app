@@ -466,3 +466,19 @@ main (안정 버전)
 ---
 
 **Last Updated**: 2025-11-05 (상태 관리 설계 문서 추가: docs/STATE_MANAGEMENT.md, Job/Contract/WorkLog 3단계 분리 설계)
+- Enhanced Performance (Optional MCPs)
+For 2-3x faster execution and 30-50% fewer tokens, optionally install MCP servers:
+
+ Optional MCP servers for enhanced performance (via airis-mcp-gateway):
+# - Serena: Code understanding (2-3x faster)
+# - Sequential: Token-efficient reasoning (30-50% fewer tokens)
+# - Tavily: Web search for Deep Research
+# - Context7: Official documentation lookup
+# - Mindbase: Semantic search across all conversations (optional enhancement)
+
+# Note: Error learning available via built-in ReflexionMemory (no installation required)
+# Mindbase provides semantic search enhancement (requires "recommended" profile)
+# Install MCP servers: https://github.com/agiletec-inc/airis-mcp-gateway
+# See docs/mcp/mcp-integration-policy.md for details
+
+superclaude에서 추천하는 mcp인데 설치를 하고싶어
